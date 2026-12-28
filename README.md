@@ -1,68 +1,141 @@
+<p align="center">
+  <img src="docs/images/banniere.png" alt="AquaPresence : l’appel au bord du bassin et l’organisation du club de natation, dans une seule application" width="100%">
+</p>
+
+<p align="center">
+  <a href="docs/PRESENTATION.pdf"><strong>Présentation en PDF</strong></a> ·
+  <a href="#essayer-en-cinq-minutes"><strong>Essayer</strong></a> ·
+  <a href="docs/DEPLOIEMENT.md"><strong>Installer</strong></a> ·
+  <a href="docs/UTILISATION.md"><strong>Guides</strong></a> ·
+  <a href="docs/CHANGELOG.md"><strong>Nouveautés</strong></a>
+</p>
+
 # AquaPresence
 
-Gestion des présences d’un club de natation sur ordinateur, tablette et smartphone. L’appel fonctionne hors ligne après une première synchronisation. Les opérations d’administration utilisent le serveur.
+**AquaPresence remplace les feuilles d’appel, le planning envoyé par message et le décompte des heures en fin de mois.** L’entraîneur fait l’appel sur son téléphone, même sans réseau. Le bureau voit la semaine, les présences et les heures au même endroit.
 
-## Version 2.35.0
+Application web en français pour les clubs de natation. Libre, gratuite et hébergée par le club. Version actuelle : **2.35.0**.
 
-[Fiche de mise à jour](docs/RECETTE/RECETTE-2.35.0.md) · [Audit de sécurité](docs/AUDIT-SECURITE-2.33.0.md) · [Journal des versions](docs/CHANGELOG.md)
+## Au bord du bassin
 
-Un guide par type de compte, dans l’application et en PDF, et une présentation générale. Lignes d’eau en option, coupées par défaut. Migration automatique `0032`, une table ajoutée. Node.js 24, un Compose pour Synology et un modèle VPS avec Let's Encrypt automatique.
+<table>
+  <tr>
+    <td width="33%"><img src="docs/images/mobile-aujourdhui.png" alt="Écran Aujourd’hui sur téléphone : deux séances avec le bouton Faire l’appel"></td>
+    <td width="33%"><img src="docs/images/mobile-appel.png" alt="Appel d’un groupe sur téléphone : nageurs marqués présents ou absents"></td>
+    <td width="33%"><img src="docs/images/mobile-planning.png" alt="Planning de l’entraîneur sur téléphone"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Ouvrir</strong><br>La séance du moment est en haut de l’écran.</td>
+    <td align="center"><strong>Pointer</strong><br>« Tous présents », puis le nom des absents.</td>
+    <td align="center"><strong>Prévoir</strong><br>Ses séances, ses remplacements et ses heures.</td>
+  </tr>
+</table>
 
-## Démarrer
+Après une première synchronisation, l’appel se fait hors connexion. Il part quand le téléphone retrouve du réseau et que l’application est ouverte.
 
-| Besoin | Ressource |
-| --- | --- |
-| Héberger l’application sur Linux ou Synology | [Installation et configuration HTTPS](docs/DEPLOIEMENT.md) |
-| Présenter l’application au club | [Présentation générale](docs/PRESENTATION.pdf) |
-| Utiliser l’application, selon son type de compte | [Guides d’utilisation](docs/UTILISATION.md) |
-| Importer les membres | [Modèle CSV](docs/modele-membres.csv) et [instructions](docs/UTILISATION.md#importer-des-nageurs) |
-| Sauvegarder, restaurer, mettre à jour ou récupérer un accès | [Maintenance](docs/MAINTENANCE.md) |
-| Reprendre le développement | [Guide du développeur](docs/DEVELOPPEUR.md) |
-| Consulter les failles corrigées, les réglages à faire et les limites | [Audit de sécurité](docs/AUDIT-SECURITE-2.33.0.md) |
+## Au bureau
 
-## Essai Windows
+<img src="docs/images/planning.png" alt="Planning de la semaine par groupe : les séances sans responsable ressortent en orange" width="100%">
 
-Installer Node.js 24.11.0 ou ultérieur et pnpm 11.5.1. Double-cliquer sur **start.cmd** à la racine du projet de développement. Les lanceurs utilisent la politique RemoteSigned pour leur seul processus Windows PowerShell, sans modifier la configuration du poste.
+<p align="center"><em>La semaine du club. Les séances sans responsable ressortent.</em></p>
 
-| Choix | Effet |
-| --- | --- |
-| 1 | Installer si nécessaire et lancer la démo. Ouvrir http://localhost:5173 et garder la fenêtre ouverte. Ctrl+C arrête les serveurs. |
-| 2 | Installer les dépendances manquantes et créer les données fictives sans démarrer. Les données existantes sont conservées. |
-| 3 | Après arrêt, saisir `SUPPRIMER` pour effacer définitivement `data/demo/`, y compris ses archives et sauvegardes. |
-| 4 | Générer le ZIP propre et proposer la copie sur le NAS. Même action que **production.cmd**. |
-| 5 | Après arrêt, saisir `NETTOYER` pour retirer les seuls dossiers de compilation et de tests affichés. |
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/bilans.png" alt="Bilan de présence : taux de 86 %, retards, absences et courbe par semaine"></td>
+    <td width="50%"><img src="docs/images/heures.png" alt="Trésorerie : montants réalisés, à venir et budget estimé"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Présences</strong><br>Régularité par groupe ou par nageur.</td>
+    <td align="center"><strong>Heures et budget</strong><br>Calculés à partir des appels terminés.</td>
+  </tr>
+</table>
 
-Les comptes fictifs `admin`, `camille` et `julien` utilisent `demo-aquapresence`. Le serveur refuse ce mot de passe en production. Réserver la démo aux données fictives. Pour repartir de zéro, se déconnecter, fermer les onglets, arrêter les serveurs, sélectionner 3 puis effacer les données du site de démo dans le navigateur avant de relancer 1. Le script ne touche pas aux profils du navigateur.
+_Captures de la démonstration : les personnes et les montants sont fictifs._
 
-## Préparer le NAS depuis Windows
+## Ce que fait l’application
 
-Double-cliquer sur **production.cmd**. Indiquer un dossier de transfert existant accessible dans l’Explorateur, par exemple `\\NAS\partage\livraisons` ou `Z:\livraisons`. Appuyer directement sur Entrée pour conserver uniquement le ZIP local dans `livraison/`. Un dossier horodaté distinct reçoit le ZIP et sa somme SHA-256. En cas d’interruption, ignorer le fichier `.partial` et relancer l’export. Vérifier l’intégrité avant utilisation.
+| Domaine           | Contenu                                                                                                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Appel**         | Présents, absents, retards et excuses. Contact d’urgence à côté du nom. Affichage agrandi pour le bord du bassin.            |
+| **Planning**      | Séances, remplacements entre entraîneurs, fermetures de piscine. Lignes d’eau en option. Semaine et feuilles d’appel en PDF. |
+| **Nageurs**       | Groupes, inscriptions, liste d’attente, essais et stages. Import depuis un fichier CSV.                                      |
+| **Suivi**         | Taux de présence, absences répétées à relancer, comparaison entre saisons.                                                   |
+| **Heures**        | Heures réalisées et à venir, tarifs, relevé mensuel de chaque entraîneur, export Excel.                                      |
+| **Communication** | Annonces, consignes entre entraîneurs et messages privés au bureau.                                                          |
 
-Le nettoyage local proposé après l’export est facultatif. Il conserve les sources, les modules installés, la démo et les données du club. Le ZIP exclut déjà tous les fichiers de données et de test. Pour automatiser la copie sans nettoyage depuis PowerShell, exécuter `./scripts/assistant.ps1 -Action Export -Destination '\\NAS\partage\livraisons'`. Docker reste sous votre contrôle. Consulter le [guide d’hébergement](docs/DEPLOIEMENT.md) pour construire l’image et démarrer le service.
+### Un compte par personne, selon son rôle
 
-Les bases locales historiques dans `apps/api/data/` sont conservées et exclues de la livraison. Un lancement manuel de l’API sans `DATABASE_PATH` utilise ce dossier. Pour les essais, privilégier la démonstration isolée.
+| Compte              | Rôle                                                          | Guide                                     |
+| ------------------- | ------------------------------------------------------------- | ----------------------------------------- |
+| Entraîneur          | Fait l’appel, se fait remplacer, déclare ses heures           | [PDF](docs/GUIDE-COACH.pdf)               |
+| Responsable sportif | Suit ses groupes, gère les fermetures, exporte les effectifs  | [PDF](docs/GUIDE-RESPONSABLE-SPORTIF.pdf) |
+| Secrétaire          | Publie les annonces, prépare les listes                       | [PDF](docs/GUIDE-SECRETAIRE.pdf)          |
+| Trésorier           | Définit les tarifs, valide les relevés d’heures               | [PDF](docs/GUIDE-TRESORIER.pdf)           |
+| Président           | Réunit les trois rôles précédents                             | [PDF](docs/GUIDE-PRESIDENT.pdf)           |
+| Administrateur      | Gère les comptes, les nageurs, les saisons et les sauvegardes | [PDF](docs/GUIDE-ADMIN.pdf)               |
 
-## Développement
+### Ce qu’elle ne fait pas
 
-Commencer par le [guide du développeur](docs/DEVELOPPEUR.md). Le monorepo contient l’interface React et la PWA dans `apps/web`, les services Fastify et SQLite dans `apps/api` et les schémas de validation et règles partagées dans `packages/shared`. Les scripts de maintenance sont dans `scripts`, les tests navigateur dans `e2e` et les paramètres de livraison dans `deploy`. La [spécification initiale](docs/SPEC.md) documente la conception d’origine. Les guides ci-dessus décrivent la version actuelle.
+Elle ne propose pas de compte aux familles et ne leur envoie rien. Elle ne gère ni paiement, ni fiche de paie, ni résultats de compétition. Elle ne doit contenir aucune information de santé.
+
+## Données et sécurité
+
+- **Chez le club** : l’application et sa base sont installées sur le serveur choisi par le club.
+- **Accès limités** : chaque entraîneur voit seulement les nageurs de ses groupes.
+- **Téléphone perdu** : le compte est déconnecté et les données sont effacées à la prochaine ouverture en ligne.
+- **Sauvegardes** : copies automatiques, restauration depuis l’application et chiffrement possible des copies externes.
+- **Traçabilité** : les actions importantes sont inscrites dans un journal.
+
+Les failles corrigées, les réglages à faire et les limites connues sont décrits dans l’[audit de sécurité](docs/AUDIT-SECURITE-2.33.0.md). Le club reste responsable de son installation et de ses obligations sur les données personnelles.
+
+## Essayer en cinq minutes
+
+Il faut [Node.js](https://nodejs.org/) 24.11 ou plus récent et pnpm 11.5.1.
+
+**Sous Windows**, télécharger le projet, double-cliquer sur **start.cmd** et choisir **1**. Les autres choix sont expliqués dans le [guide Windows](docs/WINDOWS.md).
+
+**Sur les autres systèmes** :
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
-pnpm check:production
-pnpm attack
-pnpm exec playwright install --only-shell chromium
-pnpm e2e
-pnpm audit
+pnpm --filter @aquapresence/shared build
+pnpm --filter api db:seed
+pnpm dev
 ```
 
-Le contrôle de production s’appuie sur les fichiers compilés et une base temporaire. Playwright utilise une base d’essai indépendante et le port local 3196. Ne jamais déposer de données du club dans les dossiers de test. Lancer les tests après toute modification des dépendances ou des règles d’accès.
+Ouvrir ensuite http://localhost:5173 et se connecter avec `admin`, `camille` ou `julien`, mot de passe `demo-aquapresence`. Ces comptes sont fictifs et leur mot de passe est refusé en production.
 
-Pour générer le ZIP et sa somme SHA-256 sous PowerShell, exécuter `./scripts/package-release.ps1`. Le paquet construit dans `livraison/` contient les fichiers de construction et les guides utiles à l’hébergement. Il exclut les données de travail, les identifiants de test, les dépendances installées, les tests et la démonstration. Ne pas déployer l’intégralité du répertoire de développement.
+## Installer pour un club
+
+L’application s’installe avec Docker, derrière une adresse HTTPS.
+
+| Serveur             | Marche à suivre                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| NAS Synology        | [Container Manager](docs/DEPLOIEMENT.md#a-construction-dans-container-manager-sur-synology)                               |
+| VPS                 | [Docker Compose avec certificat Let’s Encrypt automatique](docs/DEPLOIEMENT.md#e-vps-cloud-avec-lets-encrypt-automatique) |
+| Autre serveur Linux | [Construction sur le serveur](docs/DEPLOIEMENT.md#b-construction-sur-le-serveur-linux)                                    |
+
+Commencer par un essai avec des données fictives, puis suivre la [recette avant ouverture](docs/DEPLOIEMENT.md#5-recette-avant-ouverture). Pour la suite : [maintenance et mises à jour](docs/MAINTENANCE.md), [sauvegardes](docs/SAUVEGARDES.md), [modèle d’import des membres](docs/modele-membres.csv).
+
+## Développer
+
+Le [guide du développeur](docs/DEVELOPPEUR.md) explique l’organisation, les règles à respecter et les contrôles à lancer.
+
+| Partie                                       | Technologies                      |
+| -------------------------------------------- | --------------------------------- |
+| Site et application installable (`apps/web`) | React, Vite, Tailwind, Dexie      |
+| Serveur (`apps/api`)                         | Node.js, Fastify, Drizzle, SQLite |
+| Règles communes (`packages/shared`)          | TypeScript, zod                   |
+| Tests                                        | Vitest, Playwright                |
+
+```sh
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+```
+
+Une question, une idée ou un problème : ouvrir un ticket dans l’onglet **Issues**, sans jamais y mettre de nom de nageur ni de capture contenant de vraies données.
 
 ## Licence
 
 Copyright (C) 2026 energiecos. AquaPresence est un logiciel libre, distribué sous la [licence GNU AGPL version 3](LICENSE), sans aucune garantie. Chacun peut l’utiliser, le modifier et le partager. Toute personne qui le distribue, ou qui en propose une version modifiée en ligne, doit fournir le code source sous la même licence. Les composants tiers gardent leur propre licence.
+
+Réalisé avec l’aide de l’IA.

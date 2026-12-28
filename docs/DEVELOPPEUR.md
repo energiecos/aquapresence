@@ -96,7 +96,7 @@ Dans les tests API, `adminWorld()` (`apps/api/src/test-utils.ts`) crée une base
 
 1. Changer le numéro dans `apps/api/package.json`, les fichiers Compose, `deploy/` et les guides. Rechercher l'ancien numéro dans le projet pour n'en oublier aucun.
 2. Ajouter la section dans [CHANGELOG.md](CHANGELOG.md), que les administrateurs lisent dans l'application, et la fiche dans `docs/RECETTE/`.
-3. Après `pnpm build`, régénérer les PDF avec `pnpm docs:pdf` : le numéro de version y figure. Le script crée une base jetable avec des personnes fictives, photographie les écrans puis écrit les fichiers dans `docs/`.
+3. Après `pnpm build`, régénérer les PDF avec `pnpm docs:pdf` : le numéro de version y figure. Le script crée une base jetable avec des personnes fictives, photographie les écrans puis écrit les fichiers dans `docs/`. Avec un dossier en plus, `pnpm docs:pdf <dossier>` y garde les captures : celles du README sont dans `docs/images/`.
 4. Lancer tous les contrôles, puis `./scripts/package-release.ps1` sous PowerShell. Il produit le ZIP et sa somme SHA-256 à partir d'une liste explicite de fichiers : y ajouter tout nouveau document.
 5. Ajouter le numéro dans `scripts/test-release-migrations.py` et l'exécuter. Il rejoue toutes les migrations à partir des ZIP livrés, conservés dans `livraison/` et absents du dépôt.
 
