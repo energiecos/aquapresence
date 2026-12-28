@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  better-sqlite3: true
+  esbuild: true
+# Correctifs de sécurité des dépendances transitives de génération Excel et PWA.
+overrides:
+  "exceljs>unzipper": 0.12.5
+  "exceljs>uuid": 11.1.1
+  "archiver-utils>glob": 14.0.6
+  "workbox-build>glob": 14.0.6
+  "@esbuild-kit/core-utils>esbuild": 0.25.12

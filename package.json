@@ -1,0 +1,29 @@
+{
+  "name": "aquapresence",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@11.5.1",
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "check:production": "node --conditions=compiled scripts/check-production.mjs",
+    "docs:pdf": "pnpm --filter api exec tsx ../../scripts/render-docs.ts",
+    "attack": "node --conditions=compiled scripts/attack-local.mjs",
+    "test": "pnpm -r test",
+    "e2e": "playwright test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}

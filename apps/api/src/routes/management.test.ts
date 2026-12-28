@@ -1,0 +1,124 @@
+import { addDays, isoWeekday, uuidv7 } from "@aquapresence/shared";
+import { expect, it } from "vitest";
+import { adminWorld, get, patch, post } from "../test-utils.js";
+import { sessions, swimmers } from "../db/schema.js";
+import { ensureSessionsForRange } from "../services/sessionFactory.js";
+
+it("manages team defaults, simultaneous groups and reversible overlapping closures", async () => {
+  const w = await adminWorld();
+  try {
+    const { db, app, groupId, adminCookie: admin } = w;
+    const team = { priority: 2, coachIds: [w.coach.id, w.coach2.id] };
+    const first = "/api/admin/groups/" + groupId;
+    expect((await patch(app, first, team, admin)).json().group).toMatchObject(team);
+    const second = await post(
+      app,
+      "/api/admin/groups",
+      { ...team, name: "Adultes", color: "#55aa22" },
+      admin,
+    );
+    const tomorrow = addDays(w.today, 1);
+    for (const id of [groupId, second.json().group.id]) {
+      const r = await post(
+        app,
+        "/api/admin/groups/" + id + "/slots",
+        {
+          weekday: isoWeekday(tomorrow),
+          startTime: "18:00",
+          endTime: "19:00",
+          location: "Bassin A",
+        },
+        admin,
+      );
+      expect(r.statusCode, r.body).toBe(201);
+    }
+    const generate = (d: string) => ensureSessionsForRange(db, d, d, w.admin.id);
+    generate(tomorrow);
+    const rows = () => db.select().from(sessions).all();
+    expect(rows().filter((r) => r.date === tomorrow && r.coachId === w.coach.id)).toHaveLength(2);
+    await patch(app, first, { coachIds: [w.coach2.id, w.coach.id] }, admin);
+    expect(rows().find((r) => r.date === tomorrow && r.groupId === groupId)?.coachId).toBe(
+      w.coach2.id,
+    );
+    const manual = w.addSession(1, {
+      status: "cancelled",
+      startTime: "18:30",
+      endTime: "20:00",
+      location: "Bassin A",
+    });
+    const path = "/api/admin/calendar/closures";
+    const next = addDays(tomorrow, 7);
+    const period = {
+      reason: "Travaux",
+      location: "bassin a",
+      startDate: tomorrow,
+      endDate: next,
+      startTime: "18:30",
+      endTime: "20:00",
+    };
+    expect((await post(app, path, period, w.coachCookie)).statusCode).toBe(403);
+    const a = await post(app, path, period, admin);
+    const b = await post(app, path, { ...period, location: "" }, admin);
+    const cancelled = () => rows().filter((r) => r.date === tomorrow && r.facilityClosed);
+    expect(cancelled()).toHaveLength(2);
+    expect(generate(next)).toBe(0);
+    for (const [i, res] of [a, b].entries()) {
+      const result = await app.inject({
+        method: "DELETE",
+        url: path + "/" + res.json().id,
+        headers: { cookie: admin, "x-requested-with": "test" },
+      });
+      expect(result.statusCode).toBe(200);
+      expect(cancelled()).toHaveLength(i === 0 ? 2 : 0);
+    }
+    expect(rows().find((r) => r.id === manual)?.status).toBe("cancelled");
+    expect(rows().filter((r) => r.date === tomorrow && r.status === "planned")).toHaveLength(2);
+  } finally {
+    await w.app.close();
+  }
+});
+
+it("limits messages to the chosen audience and exports an active roster for admins only", async () => {
+  const w = await adminWorld();
+  try {
+    const { db, app, groupId, adminCookie: admin, coachCookie: coach } = w;
+    const path = "/api/admin/calendar/notices";
+    const notice = {
+      title: "AG",
+      message: "Invitation",
+      level: "event",
+      audience: "coach",
+      enabled: true,
+      starts: "2020-01-01T00:00",
+      ends: "2090-01-01T00:00",
+    };
+    const r = await post(app, path, notice, admin);
+    expect(r.statusCode, r.body).toBe(200);
+    const read = async (cookie: string) => (await get(app, "/api/notices", cookie)).json().notices;
+    expect(await read(admin)).toEqual([]);
+    expect(await read(coach)).toHaveLength(1);
+    await patch(app, path + "/" + r.json().id, { ...notice, enabled: false }, admin);
+    expect(await read(coach)).toEqual([]);
+    const now = new Date().toISOString();
+    for (const archived of [false, true])
+      db.insert(swimmers)
+        .values({
+          id: uuidv7(),
+          groupId,
+          archived,
+          firstName: "Éloïse",
+          lastName: "Martin",
+          birthDate: "2015-03-01",
+          createdAt: now,
+          updatedAt: now,
+        })
+        .run();
+    const url = "/api/admin/roster/export";
+    expect((await post(app, url, {}, coach)).statusCode).toBe(403);
+    const data = (await post(app, url, { groupId }, admin)).json();
+    expect(data.count).toBe(1);
+    expect(data.parts[0]).toContain("Martin;Éloïse;01/03/2015;Poissons");
+  } finally {
+    await w.app.close();
+  }
+});

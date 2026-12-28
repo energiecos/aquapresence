@@ -1,0 +1,1 @@
+ALTER TABLE `swimmers` ADD `birth_date` text;

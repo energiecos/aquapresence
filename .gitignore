@@ -1,0 +1,27 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.partial
+data/
+secrets/
+test-results/
+playwright-report/
+e2e/.data/
+e2e/.auth/
+e2e/.preview/
+livraison/
+.DS_Store
+*.log
+Version Neutre/
+visuels-*/
+# Internal project notes, kept on the maintainer's computer only.
+docs/archives/
+docs/AUDIT-SECURITE-2.18.0.md
+docs/chantier/*
+!docs/chantier/ACCES-2.19.md
+!docs/chantier/DROITS-2.19.md

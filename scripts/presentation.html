@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>AquaPresence, présentation générale</title>
+    <style>
+      @page {
+        size: 13.333in 7.5in;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #0c2840;
+        font:
+          17pt/1.42 "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      section {
+        position: relative;
+        width: 13.333in;
+        height: 7.5in;
+        padding: 0.7in 0.8in 0.75in;
+        overflow: hidden;
+        break-after: page;
+        background: #fff;
+      }
+      section:last-of-type {
+        break-after: auto;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ul,
+      ol,
+      table {
+        margin: 0;
+      }
+      h2 {
+        max-width: 11in;
+        font-size: 32pt;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+      h3 {
+        margin-bottom: 0.04in;
+        color: #006d85;
+        font-size: 17pt;
+        line-height: 1.25;
+      }
+      .foot {
+        position: absolute;
+        right: 0.8in;
+        bottom: 0.34in;
+        left: 0.8in;
+        display: flex;
+        justify-content: space-between;
+        color: #51667b;
+        font-size: 10.5pt;
+      }
+      .body {
+        display: grid;
+        gap: 0.55in;
+        height: 5.15in;
+        margin-top: 0.38in;
+      }
+      .cols2 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .side {
+        grid-template-columns: 3.75in 1fr;
+      }
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 0.24in;
+      }
+      .grid6 {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.42in 0.5in;
+        align-content: start;
+      }
+      .grid6 > div,
+      .rule {
+        padding-top: 0.14in;
+        border-top: 3px solid #006d85;
+      }
+      .grid6,
+      .roomy {
+        font-size: 20pt;
+      }
+      .grid6 h3,
+      .roomy h3 {
+        font-size: 21pt;
+      }
+      .screen {
+        display: block;
+        width: 100%;
+        border: 1px solid #cbd6e1;
+        border-radius: 0.1in;
+      }
+      .phones {
+        display: flex;
+        gap: 0.4in;
+        justify-content: flex-end;
+      }
+      .phones img {
+        height: 5.15in;
+        border: 1px solid #cbd6e1;
+        border-radius: 0.2in;
+      }
+      .navy {
+        color: #fff;
+        background: #0c2840;
+      }
+      .navy h3,
+      .navy .foot {
+        color: #7fe0d6;
+      }
+      ol {
+        padding-left: 0.32in;
+      }
+      ol li {
+        padding: 0.05in 0 0.05in 0.06in;
+      }
+      ol li::marker {
+        color: #006d85;
+        font-weight: 700;
+      }
+      table {
+        width: 100%;
+        margin-top: 0.16in;
+        border-collapse: collapse;
+        font-size: 13.5pt;
+      }
+      th,
+      td {
+        padding: 0.056in 0.08in;
+        border-bottom: 1px solid #cbd6e1;
+        text-align: center;
+      }
+      thead th {
+        vertical-align: bottom;
+        border-bottom: 2px solid #0c2840;
+        line-height: 1.2;
+      }
+      tbody th {
+        width: 4.6in;
+        padding-left: 0;
+        font-weight: 400;
+        text-align: left;
+      }
+      .all,
+      .own {
+        color: #006d85;
+        font-weight: 700;
+      }
+      .own {
+        font-weight: 400;
+      }
+      .no {
+        color: #6d8093;
+      }
+      .cover h1 {
+        margin-top: 1.35in;
+        font-size: 62pt;
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
+      .cover .lead {
+        max-width: 5.6in;
+        margin-top: 0.3in;
+        font-size: 23pt;
+        line-height: 1.3;
+      }
+      .cover .desk {
+        position: absolute;
+        top: 1.05in;
+        left: 7.1in;
+        width: 7.6in;
+        border-radius: 0.12in;
+      }
+      .cover .mobile {
+        position: absolute;
+        bottom: -0.55in;
+        left: 6.45in;
+        height: 4.9in;
+        border: 0.07in solid #0c2840;
+        border-radius: 0.3in;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="navy cover">
+      <h1>AquaPresence</h1>
+      <p class="lead">
+        L’appel au bord du bassin et l’organisation du club de natation, dans une seule application.
+      </p>
+      <img class="desk" src="{{screen:planning}}" alt="Planning de la semaine sur ordinateur" />
+      <img class="mobile" src="{{screen:phone-call}}" alt="Appel d’un groupe sur téléphone" />
+      <p class="foot"><span>Présentation générale · version {{version}}</span></p>
+    </section>
+
+    <section>
+      <h2>Une séance saisie une fois sert à tout le club</h2>
+      <div class="body cols2 roomy">
+        <div class="stack">
+          <h3>Ce que l’application remplace</h3>
+          <p>Les feuilles d’appel à recopier.</p>
+          <p>Le planning envoyé par message, puis corrigé, puis renvoyé.</p>
+          <p>Le décompte des heures en fin de mois.</p>
+          <p>Les listes de nageurs qui diffèrent d’une personne à l’autre.</p>
+        </div>
+        <div class="stack">
+          <h3>Ce qui se passe à la place</h3>
+          <p>L’entraîneur fait l’appel sur son téléphone, même sans réseau.</p>
+          <p>Chacun voit le planning à jour, avec le nom du responsable.</p>
+          <p>Les heures de chaque séance terminée sont déjà comptées.</p>
+          <p>Le bureau et les entraîneurs partagent les mêmes listes.</p>
+        </div>
+      </div>
+      <p class="foot"><span>AquaPresence</span><span>2</span></p>
+    </section>
+
+    <section>
+      <h2>Six fonctions reliées entre elles</h2>
+      <div class="body grid6">
+        <div>
+          <h3>Appel</h3>
+          <p>
+            Un toucher pour noter présent ou absent. Retards, excuses et contact d’urgence à côté du
+            nom.
+          </p>
+        </div>
+        <div>
+          <h3>Planning</h3>
+          <p>Séances de la semaine, remplacements, fermetures et, en option, lignes d’eau.</p>
+        </div>
+        <div>
+          <h3>Nageurs</h3>
+          <p>Groupes, inscriptions, places disponibles, liste d’attente et essais.</p>
+        </div>
+        <div>
+          <h3>Suivi</h3>
+          <p>Taux de présence, absences répétées à relancer, bilans de saison en PDF.</p>
+        </div>
+        <div>
+          <h3>Heures et budget</h3>
+          <p>Heures réalisées et à venir, tarifs, relevé mensuel de chaque entraîneur.</p>
+        </div>
+        <div>
+          <h3>Communication</h3>
+          <p>Annonces, consignes entre entraîneurs, idées et messages privés au bureau.</p>
+        </div>
+      </div>
+      <p class="foot"><span>AquaPresence</span><span>3</span></p>
+    </section>
+
+    <section>
+      <h2>À chacun son compte, selon son rôle au club</h2>
+      <div class="body grid6">
+        <div>
+          <h3>Entraîneur</h3>
+          <p>Fait l’appel, prépare ses séances, se fait remplacer et déclare ses heures.</p>
+        </div>
+        <div>
+          <h3>Responsable sportif</h3>
+          <p>Suit le planning de ses groupes, gère les fermetures et exporte les effectifs.</p>
+        </div>
+        <div>
+          <h3>Secrétaire</h3>
+          <p>Publie les annonces, consulte le planning et prépare les listes.</p>
+        </div>
+        <div>
+          <h3>Trésorier</h3>
+          <p>Définit les tarifs, contrôle et valide les relevés d’heures.</p>
+        </div>
+        <div>
+          <h3>Président</h3>
+          <p>Réunit les trois rôles précédents et peut supprimer des séances.</p>
+        </div>
+        <div>
+          <h3>Administrateur</h3>
+          <p>Gère les comptes, les nageurs, le planning, les saisons et les sauvegardes.</p>
+        </div>
+      </div>
+      <p class="foot"><span>AquaPresence</span><span>4</span></p>
+    </section>
+
+    <section>
+      <h2>Au bord du bassin, l’appel tient en trois gestes</h2>
+      <div class="body cols2">
+        <div class="stack">
+          <ol>
+            <li>Ouvrir la séance, affichée en haut de l’écran 30 minutes avant.</li>
+            <li>Toucher <strong>Tous présents</strong>, puis le nom des absents.</li>
+            <li>Toucher <strong>Terminer l’appel</strong>.</li>
+          </ol>
+          <div class="rule">
+            <h3>Sans réseau</h3>
+            <p>
+              L’appel fonctionne hors connexion. Il part tout seul quand le téléphone retrouve du
+              réseau et que l’application est ouverte.
+            </p>
+          </div>
+          <div class="rule">
+            <h3>En plein soleil</h3>
+            <p>L’affichage bassin agrandit le texte et renforce le contraste.</p>
+          </div>
+        </div>
+        <div class="phones">
+          <img src="{{screen:phone-today}}" alt="Séances du jour" />
+          <img src="{{screen:phone-call}}" alt="Appel en cours" />
+        </div>
+      </div>
+      <p class="foot"><span>AquaPresence</span><span>5</span></p>
+    </section>
+
+    <section>
+      <h2>Une absence d’entraîneur se règle entre collègues</h2>
+      <div class="body cols2">
+        <div class="stack">
+          <ol>
+            <li>L’entraîneur déclare son indisponibilité, sur un ou plusieurs jours.</li>
+            <li>Les remplaçants de chaque groupe reçoivent la demande dans l’application.</li>
+            <li>L’un d’eux accepte. Le bureau valide si l’entraîneur l’a demandé.</li>
+            <li>Le planning affiche le nouveau responsable.</li>
+          </ol>
+          <div class="rule">
+            <h3>Une séance peut être réservée</h3>
+            <p>
+              Un administrateur verrouille la séance quand une personne précise doit l’assurer. Son
+              remplacement passe alors toujours par le bureau.
+            </p>
+          </div>
+        </div>
+        <div class="phones">
+          <img src="{{screen:phone-planning}}" alt="Planning personnel" />
+          <img src="{{screen:phone-replace}}" alt="Remplacements" />
+        </div>
+      </div>
+      <p class="foot"><span>AquaPresence</span><span>6</span></p>
+    </section>
+
+    <section>
+      <h2>Le bureau voit la semaine entière d’un coup d’œil</h2>
+      <div class="body side">
+        <div class="stack">
+          <div class="rule">
+            <h3>Repérer</h3>
+            <p>Les séances sans responsable et les appels manquants ressortent.</p>
+          </div>
+          <div class="rule">
+            <h3>Ajuster</h3>
+            <p>
+              Affecter ou supprimer plusieurs séances à la fois. Une suppression peut s’annuler.
+            </p>
+          </div>
+          <div class="rule">
+            <h3>Imprimer</h3>
+            <p>La semaine et les feuilles d’appel existent en PDF.</p>
+          </div>
+        </div>
+        <img class="screen" src="{{screen:planning}}" alt="Planning de la semaine" />
+      </div>
+      <p class="foot"><span>AquaPresence</span><span>7</span></p>
+    </section>
+
+    <section>
+      <h2>Fermer un bassin et prévenir le club</h2>
+      <div class="body side">
+        <div class="stack">
+          <div class="rule">
+            <h3>Fermeture</h3>
+            <p>Vidange, férié ou vacances : les séances prévues sont suspendues.</p>
+          </div>
+          <div class="rule">
+            <h3>Annonce</h3>
+            <p>Elle s’affiche à l’ouverture de l’application.</p>
+          </div>
+          <div class="rule">
+            <h3>Familles</h3>
+            <p>Sans compte, elles sont prévenues par le club comme aujourd’hui.</p>
+          </div>
+        </div>
+        <img class="screen" src="{{screen:closures}}" alt="Écran des fermetures" />
+      </div>
+      <p class="foot"><span>AquaPresence</span><span>8</span></p>
+    </section>
+
+    <section>
+      <h2>Les présences deviennent un suivi utile</h2>
+      <div class="body side">
+        <div class="stack">
+          <div class="rule">
+            <h3>Régularité</h3>
+            <p>Par groupe ou par nageur, sur la période choisie.</p>
+          </div>
+          <div class="rule">
+            <h3>Absences répétées</h3>
+            <p>Les nageurs à contacter sont listés, avec la date de relance.</p>
+          </div>
+          <div class="rule">
+            <h3>Bilans</h3>
+            <p>Comparaison entre saisons, à télécharger pour l’assemblée générale.</p>
+          </div>
+        </div>
+        <img class="screen" src="{{screen:history}}" alt="Bilan de présence" />
+      </div>
+      <p class="foot"><span>AquaPresence</span><span>9</span></p>
+    </section>
+
+    <section>
+      <h2>Les heures se calculent à partir des appels terminés</h2>
+      <div class="body side">
+        <div class="stack">
+          <div class="rule">
+            <h3>Entraîneur</h3>
+            <p>Relit son relevé du mois, corrige si besoin et le transmet.</p>
+          </div>
+          <div class="rule">
+            <h3>Trésorier</h3>
+            <p>
+              Contrôle, renvoie ou valide. Personne ne valide son propre relevé, sauf un
+              administrateur.
+            </p>
+          </div>
+          <div class="rule">
+            <h3>Paiement</h3>
+            <p>Il reste fait par le club, en dehors de l’application.</p>
+          </div>
+        </div>
+        <img class="screen" src="{{screen:payroll}}" alt="Heures et budget" />
+      </div>
+      <p class="foot"><span>AquaPresence</span><span>10</span></p>
+    </section>
+
+    <section>
+      <h2>Qui peut faire quoi</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col">Entraîneur</th>
+            <th scope="col">Responsable sportif</th>
+            <th scope="col">Secrétaire</th>
+            <th scope="col">Trésorier</th>
+            <th scope="col">Président</th>
+            <th scope="col">Administrateur</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Faire l’appel et voir les nageurs</th>
+            <td class="own">Les siens</td>
+            <td class="own">Les siens</td>
+            <td class="own">Les siens</td>
+            <td class="own">Les siens</td>
+            <td class="own">Les siens</td>
+            <td class="all">Club</td>
+          </tr>
+          <tr>
+            <th scope="row">Lire les bilans de présence</th>
+            <td class="own">Les siens</td>
+            <td class="own">Les siens</td>
+            <td class="own">Les siens</td>
+            <td class="own">Les siens</td>
+            <td class="own">Les siens</td>
+            <td class="all">Club</td>
+          </tr>
+          <tr>
+            <th scope="row">Consulter la semaine complète</th>
+            <td class="no">–</td>
+            <td class="own">Les siens</td>
+            <td class="own">Les siens</td>
+            <td class="no">–</td>
+            <td class="own">Les siens</td>
+            <td class="all">Club</td>
+          </tr>
+          <tr>
+            <th scope="row">Exporter la liste des nageurs</th>
+            <td class="no">–</td>
+            <td class="own">Les siens</td>
+            <td class="own">Les siens</td>
+            <td class="no">–</td>
+            <td class="own">Les siens</td>
+            <td class="all">Club</td>
+          </tr>
+          <tr>
+            <th scope="row">Supprimer des séances</th>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="own">Les siens</td>
+            <td class="all">Club</td>
+          </tr>
+          <tr>
+            <th scope="row">Enregistrer une fermeture</th>
+            <td class="no">–</td>
+            <td class="all">Club</td>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="all">Club</td>
+            <td class="all">Club</td>
+          </tr>
+          <tr>
+            <th scope="row">Publier une annonce</th>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="all">Club</td>
+            <td class="no">–</td>
+            <td class="all">Club</td>
+            <td class="all">Club</td>
+          </tr>
+          <tr>
+            <th scope="row">Suivre les heures et les relevés</th>
+            <td class="own">Les siens</td>
+            <td class="own">Les siens</td>
+            <td class="own">Les siens</td>
+            <td class="all">Club</td>
+            <td class="all">Club</td>
+            <td class="all">Club</td>
+          </tr>
+          <tr>
+            <th scope="row">Affecter les entraîneurs</th>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="all">Club</td>
+          </tr>
+          <tr>
+            <th scope="row">Licences, cotisations, contacts d’urgence</th>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="all">Club</td>
+          </tr>
+          <tr>
+            <th scope="row">Comptes, saisons et sauvegardes</th>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="no">–</td>
+            <td class="all">Club</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 0.14in; font-size: 13.5pt">
+        <span class="all">Club</span> : tout le club. <span class="own">Les siens</span> : ses
+        groupes, ou ses propres heures. Le bureau peut ajuster ces droits pour chaque personne.
+      </p>
+      <p class="foot"><span>AquaPresence</span><span>11</span></p>
+    </section>
+
+    <section class="navy">
+      <h2>Les données restent sous le contrôle du club</h2>
+      <div class="body grid6">
+        <div>
+          <h3>Hébergement</h3>
+          <p>L’application est installée sur un serveur choisi par le club.</p>
+        </div>
+        <div>
+          <h3>Informations gardées</h3>
+          <p>Nom, naissance, groupe, présences, contact d’urgence et suivi du dossier.</p>
+        </div>
+        <div>
+          <h3>À ne jamais écrire</h3>
+          <p>Aucune information de santé, même dans un commentaire ou un message.</p>
+        </div>
+        <div>
+          <h3>Accès</h3>
+          <p>
+            Un compte par personne. Chaque entraîneur voit seulement les nageurs de ses groupes.
+          </p>
+        </div>
+        <div>
+          <h3>Téléphone perdu</h3>
+          <p>
+            Le compte est déconnecté et les données sont effacées à la prochaine ouverture en ligne.
+          </p>
+        </div>
+        <div>
+          <h3>Sauvegardes</h3>
+          <p>Copies automatiques du serveur et journal des actions importantes.</p>
+        </div>
+      </div>
+      <p class="foot"><span>AquaPresence</span><span>12</span></p>
+    </section>
+
+    <section>
+      <h2>Ce que l’application ne fait pas</h2>
+      <div class="body cols2 roomy">
+        <div class="stack">
+          <div class="rule">
+            <h3>Pas de compte pour les familles</h3>
+            <p>Elle s’adresse aux entraîneurs et au bureau. Elle n’envoie rien aux parents.</p>
+          </div>
+          <div class="rule">
+            <h3>Pas de paiement</h3>
+            <p>Ni cotisation en ligne, ni virement, ni fiche de paie.</p>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="rule">
+            <h3>Pas d’appel automatique aux secours</h3>
+            <p>En cas d’accident, appeler le 15 ou le 112, puis le contact du nageur.</p>
+          </div>
+          <div class="rule">
+            <h3>Pas de résultats sportifs</h3>
+            <p>Les temps et les classements ne sont pas suivis dans cette version.</p>
+          </div>
+        </div>
+      </div>
+      <p class="foot"><span>AquaPresence</span><span>13</span></p>
+    </section>
+
+    <section>
+      <h2>Bien démarrer en quatre étapes</h2>
+      <div class="body cols2">
+        <div class="stack">
+          <ol>
+            <li>
+              Demander son identifiant et son mot de passe provisoire à un administrateur. Il est
+              valable 48 heures.
+            </li>
+            <li>Se connecter et choisir un mot de passe personnel de 15 caractères ou plus.</li>
+            <li>Installer l’application sur l’écran d’accueil depuis <strong>Profil</strong>.</li>
+            <li>Lire son guide et faire un appel d’essai avant la première vraie séance.</li>
+          </ol>
+          <div class="rule">
+            <h3>Où trouver de l’aide</h3>
+            <p>
+              Le guide de chaque type de compte est dans l’application : <strong>Aide</strong> sur
+              ordinateur, <strong>Profil → Aide et guides</strong> sur téléphone. Il se lit aussi
+              sans réseau.
+            </p>
+          </div>
+        </div>
+        <div class="phones" style="justify-content: center">
+          <img src="{{screen:phone-help}}" alt="Aide dans l’application" />
+        </div>
+      </div>
+      <p class="foot"><span>AquaPresence · version {{version}}</span><span>14</span></p>
+    </section>
+  </body>
+</html>

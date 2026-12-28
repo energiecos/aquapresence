@@ -1,0 +1,27 @@
+# Proxy HTTPS du VPS (docker-compose.vps.yml). Certificat Let's Encrypt obtenu et renouvelé automatiquement.
+{
+	servers {
+		# Une connexion laissée ouverte sans rien envoyer est coupée. read_body couvre la restauration d'une copie de 64 Mio.
+		timeouts {
+			read_header 10s
+			read_body 2m
+			idle 2m
+		}
+	}
+}
+
+{$AQUAPRESENCE_DOMAIN} {
+	encode zstd gzip
+	# Caddy remplace X-Forwarded-For par l'adresse réelle du visiteur et transmet Host et X-Forwarded-Proto.
+	reverse_proxy aquapresence:3000
+	log {
+		output stderr
+		# L'adresse d'un agenda contient sa clé : elle ne doit pas rester dans les journaux.
+		format filter {
+			fields {
+				request>uri regexp "^/api/calendar/feed/.*" "/api/calendar/feed/REDACTED"
+			}
+			wrap json
+		}
+	}
+}

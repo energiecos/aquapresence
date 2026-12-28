@@ -1,0 +1,60 @@
+# Image déjà construite (docker build, TAR importé ou registre du club) derrière un proxy de l'hôte :
+# DSM, Nginx ou Apache vers http://127.0.0.1:8095. Voir docs/DEPLOIEMENT.md.
+services:
+  aquapresence:
+    image: ${AQUAPRESENCE_IMAGE:-aquapresence:2.35.0}
+    restart: unless-stopped
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    mem_limit: 1536m
+    # Pas de limite "cpus" : le noyau Synology la refuse et le conteneur ne démarre pas.
+    pids_limit: 256
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=192m
+    stop_grace_period: 45s
+    environment:
+      # Un proxy de l'hôte arrive par la passerelle fixe du réseau ci-dessous.
+      TRUSTED_PROXY: "${TRUSTED_PROXY:-172.30.95.1}"
+      # Recommandé : copier data/mfa.key dans secrets/mfa.key, puis décommenter cette ligne et le secret mfa_key.
+      # MFA_KEY_FILE: /run/secrets/mfa_key
+      # Recommandé avec BACKUP_TARGETS : chiffre les copies externes. Créer la clé AVANT de décommenter (voir SAUVEGARDES.md)
+      # et en garder un double hors du serveur : sans elle, ces copies sont illisibles.
+      # BACKUP_KEY_FILE: /run/secrets/backup_key
+      REQUIRE_PRIVILEGED_MFA: "${REQUIRE_PRIVILEGED_MFA:-false}"
+      AUTO_PURGE_TRASH: "${AUTO_PURGE_TRASH:-true}"
+      MANUAL_KEEP_DAYS: "${MANUAL_KEEP_DAYS:-}"
+      APP_ORIGIN: "${APP_ORIGIN:-}"
+      WEB_PUSH_ENABLED: "${WEB_PUSH_ENABLED:-false}"
+      ADMIN_INITIAL_USERNAME: ${ADMIN_INITIAL_USERNAME:-admin}
+      ADMIN_INITIAL_PASSWORD_FILE: /run/secrets/initial_admin_password
+    secrets:
+      - initial_admin_password
+      # - mfa_key
+      # - backup_key
+    volumes:
+      - ./data:/data
+    ports:
+      - "127.0.0.1:8095:3000"
+    networks: [aquapresence]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "7"
+networks:
+  aquapresence:
+    # Sous-réseau fixe pour connaître l'adresse du proxy. À changer seulement s'il chevauche le réseau local.
+    ipam:
+      config:
+        - subnet: 172.30.95.0/24
+          gateway: 172.30.95.1
+secrets:
+  initial_admin_password:
+    file: ./secrets/admin_password.txt
+  # mfa_key:
+  #   file: ./secrets/mfa.key
+  # backup_key:
+  #   file: ./secrets/backup.key

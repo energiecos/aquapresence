@@ -1,0 +1,98 @@
+/* Guides in A4. The presentation has its own style, in presentation.html. */
+body {
+  margin: 0;
+  color: #132c41;
+  font:
+    10.5pt/1.5 "Segoe UI",
+    Arial,
+    sans-serif;
+}
+.cover {
+  break-after: page;
+  height: 255mm;
+  position: relative;
+  overflow: hidden;
+}
+.brand {
+  margin: 0 0 22mm;
+  color: #006d85;
+  font-size: 15pt;
+  font-weight: 700;
+}
+.cover h1 {
+  margin: 0;
+  font-size: 34pt;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.intro {
+  max-width: 125mm;
+  margin: 6mm 0 14mm;
+  color: #51667b;
+  font-size: 14pt;
+}
+.cover img {
+  display: block;
+  width: 100%;
+  border: 1px solid #cbd6e1;
+  border-radius: 3mm;
+}
+.cover img.phone {
+  width: 68mm;
+  border-radius: 6mm;
+}
+.toc {
+  break-after: page;
+}
+.toc h2 {
+  margin-top: 0;
+}
+.toc h3 {
+  break-after: avoid;
+}
+.toc ol {
+  margin: 0;
+  padding-left: 7mm;
+}
+.toc li {
+  padding: 0.8mm 0;
+}
+.toc a {
+  color: inherit;
+  text-decoration: none;
+}
+h1.part {
+  break-before: page;
+  margin: 0 0 6mm;
+  font-size: 24pt;
+}
+main section + section {
+  margin-top: 10mm;
+}
+h2 {
+  margin: 0 0 3mm;
+  padding-bottom: 1.5mm;
+  border-bottom: 0.6mm solid #006d85;
+  font-size: 17pt;
+  line-height: 1.25;
+  break-after: avoid;
+}
+h3 {
+  margin: 5mm 0 1mm;
+  color: #006d85;
+  font-size: 12pt;
+  break-after: avoid;
+}
+p {
+  margin: 0 0 2.4mm;
+  break-inside: avoid;
+}
+main ol,
+main ul {
+  margin: 0 0 2.4mm;
+  padding-left: 6mm;
+}
+main li {
+  margin-bottom: 1mm;
+  break-inside: avoid;
+}

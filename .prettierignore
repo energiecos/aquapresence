@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+dist
+node_modules
+data
+test-results
+livraison
+e2e/.*
+**/db/migrations
+docs/SPEC.md
