@@ -9,7 +9,7 @@ import {
 } from "./constants.js";
 import { toParisDate } from "./dates.js";
 import { permissionFields } from "./permissions.js";
-import { laneList, lanePlan, laneSettings, laneUseSchema } from "./lanes.js";
+import { laneList, lanePlan, laneSettings, laneSteps, laneUseSchema } from "./lanes.js";
 import { trainingText } from "./trainings.js";
 import { fitsOpening, venueChain, venueKey, venueList, type Venue } from "./venues.js";
 
@@ -584,6 +584,7 @@ export const saveLanesInput = z.strictObject({
 export const sessionLanesInput = z.strictObject({
   sessionId: idSchema,
   lanes: laneList.nullable(),
+  steps: laneSteps.optional(),
 });
 const planningSessionSchema = sessionSchema.extend({
   groupPriority: z.number().optional(),

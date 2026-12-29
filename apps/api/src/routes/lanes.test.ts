@@ -78,6 +78,51 @@ it("plans lanes, shows them to the coach, changes one session and goes away when
   }
 });
 
+it("changes lanes during a session, for one weekly slot or one session only", async () => {
+  const w = await adminWorld();
+  try {
+    const { app, groupId, today, adminCookie: admin } = w;
+    const next = w.addSession(1);
+    const slot = await post(
+      app,
+      `/api/admin/groups/${groupId}/slots`,
+      { weekday: 1, startTime: "18:00", endTime: "19:00", location: "Bassin" },
+      admin,
+    );
+    const slotId: string = slot.json().id ?? slot.json().slot.id;
+    const steps = [{ at: 30, lanes: [1] }];
+    const plan = {
+      enabled: true,
+      pools: [{ name: "Bassin", count: 6 }],
+      groups: { [groupId]: [1, 2] },
+      slots: { [slotId]: [1, 2, 3] },
+    };
+    const save = (revision: string | null, p: object) =>
+      post(app, path, { revision, plan: p }, admin);
+    const first = await save(null, { ...plan, slotSteps: { [slotId]: steps, [uuidv7()]: steps } });
+    expect(first.statusCode, first.body).toBe(200);
+    expect(first.json().plan.slotSteps).toEqual({ [slotId]: steps });
+    // A page still open on the previous version sends no steps: they are kept.
+    const old = await save(first.json().revision, plan);
+    expect(old.json().plan.slotSteps).toEqual({ [slotId]: steps });
+    // Back to the usual lanes: nothing is left behind.
+    const usual = await save(old.json().revision, { ...plan, slots: {}, slotSteps: {} });
+    expect(usual.json().plan.slotSteps).toEqual({});
+
+    const one = (body: object) => post(app, path + "/session", { sessionId: next, ...body }, admin);
+    expect((await one({ lanes: [1, 2], steps })).json().laneUse).toMatchObject({ steps });
+    expect((await one({ lanes: [1], steps: [{ at: 7, lanes: [1] }] })).statusCode).toBe(400);
+    expect(
+      (await get(app, "/api/sync/bootstrap", w.coachCookie)).json().lanes.sessions[next].steps,
+    ).toEqual(steps);
+    for (const url of [`/api/admin/planning.pdf?week=${today}`, `/api/sessions/${next}/sheet.pdf`])
+      expect((await get(app, url, admin)).statusCode, url).toBe(200);
+    expect((await one({ lanes: null })).json().laneUse).toMatchObject({ lanes: [1, 2], steps: [] });
+  } finally {
+    await w.app.close();
+  }
+});
+
 it("forgets the exceptions of past sessions at the next change", async () => {
   const w = await adminWorld();
   try {

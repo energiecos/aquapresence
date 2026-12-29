@@ -1,12 +1,16 @@
 import {
   busyLanes,
   formatDateFr,
-  laneLabel,
+  LANE_STEP,
+  laneText,
+  laneTime,
   type LaneBlock,
+  type LaneSteps,
   type PlanningSession,
 } from "@aquapresence/shared";
 import { useState } from "react";
 import { Button } from "../../components/ui/Button";
+import { Select } from "../../components/ui/Select";
 import { Sheet } from "../../components/ui/Sheet";
 import { cn } from "../../lib/cn";
 import { dayLabel } from "./lib";
@@ -72,6 +76,110 @@ export function LanePicker({
   );
 }
 
+/** Lanes at the start, then from any quarter of an hour on. `block` gives the hours and the pool. */
+export function LaneTimeline({
+  label,
+  block,
+  blocks,
+  value,
+  onChange,
+}: {
+  label: string;
+  block: LaneBlock;
+  blocks: LaneBlock[];
+  value: { lanes: number[]; steps: LaneSteps };
+  onChange(value: { lanes: number[]; steps: LaneSteps }): void;
+}) {
+  const { lanes } = value;
+  const time = (at: number) => laneTime(block.startTime, at);
+  const quarters: number[] = [];
+  for (let at = LANE_STEP; time(at) < block.endTime; at += LANE_STEP) quarters.push(at);
+  // A slot made shorter leaves changes after its end: they are not shown, nor saved again.
+  const steps = value.steps.filter((s) => quarters.includes(s.at));
+  const free = quarters.filter((at) => at > (steps.at(-1)?.at ?? 0));
+  const setStep = (i: number, patch: Partial<LaneSteps[number]>) =>
+    onChange({ lanes, steps: steps.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
+  const busy = (from: number, to: number | undefined) =>
+    busyLanes(blocks, {
+      ...block,
+      startTime: time(from),
+      endTime: to === undefined ? block.endTime : time(to),
+    });
+  const count = block.use!.count;
+  return (
+    <div className="space-y-3">
+      {!!steps.length && (
+        <p className="text-sm font-semibold">
+          De {block.startTime} à {time(steps[0]!.at)}
+        </p>
+      )}
+      <LanePicker
+        label={label}
+        count={count}
+        value={lanes}
+        busy={busy(0, steps[0]?.at)}
+        onChange={(v) => onChange({ lanes: v, steps })}
+      />
+      {steps.map((s, i) => {
+        const next = steps[i + 1]?.at;
+        return (
+          <div key={i} className="space-y-2 border-l-2 border-line pl-3">
+            <div className="flex flex-wrap items-end gap-2">
+              <div className="w-36">
+                <Select
+                  label="À partir de"
+                  value={s.at}
+                  onChange={(e) => setStep(i, { at: Number(e.target.value) })}
+                >
+                  {quarters
+                    .filter((at) => at > (steps[i - 1]?.at ?? 0) && at < (next ?? Infinity))
+                    .map((at) => (
+                      <option key={at} value={at}>
+                        {time(at)}
+                      </option>
+                    ))}
+                </Select>
+              </div>
+              <Button
+                variant="ghost"
+                aria-label={`Retirer le changement de ${time(s.at)}`}
+                onClick={() => onChange({ lanes, steps: steps.filter((_, j) => j !== i) })}
+              >
+                Retirer
+              </Button>
+            </div>
+            <LanePicker
+              label={`${label} · à partir de ${time(s.at)}`}
+              count={count}
+              value={s.lanes}
+              busy={busy(s.at, next)}
+              onChange={(v) => setStep(i, { lanes: v })}
+            />
+          </div>
+        );
+      })}
+      {!!free.length && (
+        <Button
+          variant="secondary"
+          aria-label={`Changer de lignes en cours de séance · ${label}`}
+          onClick={() =>
+            onChange({
+              lanes,
+              // Half of what is left: 18:30 for a session from 18:00 to 19:00.
+              steps: [
+                ...steps,
+                { at: free[(free.length - 1) >> 1]!, lanes: steps.at(-1)?.lanes ?? lanes },
+              ],
+            })
+          }
+        >
+          Changer de lignes en cours de séance
+        </Button>
+      )}
+    </div>
+  );
+}
+
 type Props = { blocks: LaneBlock[]; onClose(): void; onSaved(message: string): void };
 
 /** Lanes of one session. The group's usual lanes stay as they are. */
@@ -85,15 +193,17 @@ export function LaneSheet({ session, ...rest }: Props & { session: PlanningSessi
 function Fields({ session, blocks, onClose, onSaved }: Props & { session: PlanningSession }) {
   const save = useAdminWrite("POST");
   const use = session.laneUse!;
-  const [lanes, setLanes] = useState(use.lanes);
-  const send = (value: number[] | null) =>
+  const [value, setValue] = useState({ lanes: use.lanes, steps: use.steps });
+  const send = (next: typeof value | null) =>
     save.mutate(
-      { path: "/lanes/session", body: { sessionId: session.id, lanes: value } },
+      { path: "/lanes/session", body: { sessionId: session.id, ...(next ?? { lanes: null }) } },
       {
         onSuccess: () => {
           onSaved(
             `Séance du ${formatDateFr(`${session.date}T12:00:00Z`)} · ` +
-              (value ? laneLabel(value) || "Aucune ligne" : "Lignes habituelles") +
+              (next
+                ? laneText({ ...use, ...next }, session) || "Aucune ligne"
+                : "Lignes habituelles") +
               ".",
           );
           onClose();
@@ -105,12 +215,12 @@ function Fields({ session, blocks, onClose, onSaved }: Props & { session: Planni
       <p className="font-semibold">
         {session.groupName} · {dayLabel(session.date)} · {session.startTime}–{session.endTime}
       </p>
-      <LanePicker
+      <LaneTimeline
         label={`Lignes du bassin ${use.pool}`}
-        count={use.count}
-        value={lanes}
-        busy={busyLanes(blocks, laneBlock(session))}
-        onChange={setLanes}
+        block={laneBlock(session)}
+        blocks={blocks}
+        value={value}
+        onChange={setValue}
       />
       <p className="text-sm text-muted">
         Cette séance seulement. Les entraîneurs voient le changement à leur prochaine
@@ -118,7 +228,7 @@ function Fields({ session, blocks, onClose, onSaved }: Props & { session: Planni
       </p>
       <ErrorNote error={save.error} />
       <div className="grid gap-3">
-        <Button loading={save.isPending} onClick={() => send(lanes)}>
+        <Button loading={save.isPending} onClick={() => send(value)}>
           Enregistrer
         </Button>
         {use.special && (

@@ -4,7 +4,7 @@ import {
   callLabel,
   canAccess,
   dateSchema,
-  laneLabel,
+  laneText,
   sharedLanes,
   planningResponseSchema,
   toParisDate,
@@ -74,11 +74,12 @@ export function PlanningPage() {
   // Every session of the week, whatever the filters: a hidden one still takes its lanes.
   const blocks = (q.data?.sessions ?? []).filter((s) => s.status !== "cancelled").map(laneBlock);
   const lanes = (s: PlanningSession) => {
-    if (s.status === "cancelled" || !s.laneUse?.lanes.length) return null;
+    const words = s.status === "cancelled" ? "" : laneText(s.laneUse, s);
+    if (!words) return null;
     const shared = sharedLanes(blocks, laneBlock(s)).length > 0;
     return (
       <span className={cn("block text-xs font-semibold", shared ? "text-warn" : "text-brand")}>
-        {laneLabel(s.laneUse.lanes)}
+        {words}
         {shared && " · partagé"}
       </span>
     );

@@ -278,7 +278,7 @@ test("group clearly identifies the lead and substitute, with an accessible relea
   page,
 }) => {
   await page.goto("/admin/versions");
-  await expect(page.getByText("AquaPresence 2.35.0")).toBeVisible();
+  await expect(page.getByText("AquaPresence 2.36.0")).toBeVisible();
   await expect(page.getByText("AquaPresence 1.0.0")).toBeVisible();
   await page.goto("/admin/groupes");
   await page.getByRole("button", { name: "Nouveau", exact: true }).click();
@@ -1130,11 +1130,19 @@ test("lanes: switched on, set by group and by day, changed for one session, swit
   await day.click();
   await lane(5, page.getByRole("group", { name: label, exact: true })).click();
   await expect(page.getByRole("table").getByText("Occupée").first()).toBeAttached();
+  // The same day, other lanes from a quarter of an hour after the start.
+  await page
+    .getByRole("button", { name: `Changer de lignes en cours de séance · ${label}`, exact: true })
+    .click();
+  await page.getByRole("combobox", { name: "À partir de" }).selectOption({ index: 0 });
+  const later = page.getByRole("group", { name: `${label} · à partir de ` });
+  await lane(4, later).click();
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Lignes d’eau enregistrées.")).toBeVisible();
   await page.reload();
   await expect(lane(2, group("E2E Lignes desktop"))).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("group", { name: label, exact: true })).toBeVisible();
+  await expect(lane(4, later)).toHaveAttribute("aria-pressed", "true");
 
   // The coach's screens read the phone's copy.
   await page.goto("/");
@@ -1156,6 +1164,20 @@ test("lanes: switched on, set by group and by day, changed for one session, swit
   await card(page, "E2E Lignes").click({ button: "right" });
   await page.getByRole("menuitem", { name: /l’appel$/ }).click();
   await expect(page.locator("header").getByText("Lignes 1 et 2")).toBeVisible();
+
+  // One session gives a lane back before its end.
+  await page.goto("/admin/planning");
+  await session.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Lignes d’eau de cette séance" }).click();
+  await page.getByRole("button", { name: /^Changer de lignes en cours de séance/ }).click();
+  await page.getByRole("combobox", { name: "À partir de" }).selectOption("00:15");
+  await lane(2, page.getByRole("group", { name: /à partir de 00:15$/ })).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Enregistrer" }).click();
+  await expect(session).toContainText("Lignes 1 et 2, puis à 00:15 ligne 1");
+  await page.goto("/");
+  await expect(
+    card(page, "E2E Lignes").getByText("Lignes 1 et 2, puis à 00:15 ligne 1"),
+  ).toBeVisible();
 
   await page.goto("/admin/lignes");
   await page.getByRole("checkbox", { name: "Utiliser les lignes d’eau" }).uncheck();

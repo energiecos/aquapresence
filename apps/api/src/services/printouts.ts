@@ -5,7 +5,7 @@ import {
   addDays,
   formatDateTimeFr,
   isoWeekday,
-  laneLabel,
+  laneText,
   weekRange,
   type AttendanceStatus,
 } from "@aquapresence/shared";
@@ -92,7 +92,7 @@ export async function rollCallPdf(db: Db, user: AuthUser, sessionId: string) {
         a.lastName.localeCompare(b.lastName, "fr") || a.firstName.localeCompare(b.firstName, "fr"),
     );
 
-  const lanes = laneLabel(laneReader(db)(s)?.lanes);
+  const lanes = laneText(laneReader(db)(s), s);
   const { doc, body, bold, clean } = await newPdf("Feuille d’appel");
   const left = 40,
     right = 555,
@@ -109,14 +109,11 @@ export async function rollCallPdf(db: Db, user: AuthUser, sessionId: string) {
     text(`${dayName(s.date)} ${dayFr(s.date)} · ${s.startTime} - ${s.endTime}`, left, 11);
     y -= 15;
     const where = [s.location, lanes, "Responsable : " + (coach || "à désigner")];
-    text(
-      wrap(clean(where.filter(Boolean).join(" · ")), body, 11, right - left, 1)[0]!,
-      left,
-      11,
-      body,
-      grey,
-    );
-    y -= 24;
+    for (const t of wrap(clean(where.filter(Boolean).join(" · ")), body, 11, right - left, 3)) {
+      text(t, left, 11, body, grey);
+      y -= 14;
+    }
+    y -= 10;
     text("Nageur", left, 10, bold);
     ATTENDANCE_STATUSES.forEach((k, i) => text(COLUMNS[k], columns + i * 56 + 8, 10, bold));
     y -= 6;
@@ -219,7 +216,7 @@ export async function weekPdf(db: Db, user: AuthUser, date: string) {
           ? part(s.facilityClosed ? "FERMETURE" : "ANNULÉE", bold, 9, 1)
           : [
               ...part(s.location ?? "", body, 8, 2, grey),
-              ...part(laneLabel(s.laneUse?.lanes), bold, 8, 2),
+              ...part(laneText(s.laneUse, s), bold, 8, 5),
               ...part(s.coachName ?? "Sans responsable", body, 8, 1),
             ]),
       ];

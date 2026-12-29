@@ -8,7 +8,7 @@ import {
   endedForCoach,
   isClosed,
   isoWeekday,
-  laneLabel,
+  laneText,
   laneUse,
   MAX_ATTENDANCE_ENTRIES,
   registeredOn,
@@ -529,7 +529,8 @@ export async function resolveConflict(
 /** Lanes in words, empty when there is nothing to show. Read once for a whole list. */
 async function laneWords() {
   const [plan, venues = []] = await Promise.all([getMeta("lanes"), getMeta("venues")]);
-  return (event: Parameters<typeof laneUse>[2]) => laneLabel(laneUse(plan, venues, event)?.lanes);
+  return (event: Parameters<typeof laneUse>[2] & Parameters<typeof laneText>[1]) =>
+    laneText(laneUse(plan, venues, event), event);
 }
 
 export type TodaySession = Session & {
@@ -819,7 +820,7 @@ export async function groupDetail(
       .sort((a, b) => a.weekday - b.weekday || a.startTime.localeCompare(b.startTime))
       .map((s) => ({
         ...s,
-        lanes: lanes({ groupId, slotId: s.id, location: s.location }),
+        lanes: lanes({ ...s, id: undefined, slotId: s.id }),
         coachName: coaches.find((c) => c.id === s.defaultCoachId)?.displayName ?? null,
       })),
     upcoming: await sessionViews(

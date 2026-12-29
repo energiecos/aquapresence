@@ -43,7 +43,7 @@ Dans **Aujourd’hui**, le bouton **Séance** en ajoute une pour un de ses group
 
 ### Trouver ses lignes d’eau
 
-Si le bureau utilise les lignes d’eau, elles s’affichent avec la séance, par exemple « Lignes 1 à 3 », dans **Aujourd’hui**, **Planning** et en haut de l’appel. Elles restent lisibles sans réseau après une synchronisation. Seul un administrateur peut les changer.
+Si le bureau utilise les lignes d’eau, elles s’affichent avec la séance, par exemple « Lignes 1 à 3 » ou « Lignes 1 à 3, puis à 18:30 lignes 1 et 2 », dans **Aujourd’hui**, **Planning** et en haut de l’appel. Elles restent lisibles sans réseau après une synchronisation. Seul un administrateur peut les changer.
 
 ### Lieux et fermetures
 

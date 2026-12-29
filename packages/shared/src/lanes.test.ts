@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { busyLanes, laneLabel, lanePlan, laneUse, sharedLanes, type LanePlan } from "./lanes.js";
+import {
+  busyLanes,
+  laneLabel,
+  laneParts,
+  lanePlan,
+  laneText,
+  laneUse,
+  sharedLanes,
+  type LanePlan,
+} from "./lanes.js";
 import { uuidv7 } from "./uuid.js";
 import type { Venue } from "./venues.js";
 
@@ -81,7 +90,13 @@ describe("lanes", () => {
       startTime,
       endTime,
       name: id,
-      use: { pool: "A", count: 6, lanes, special: false },
+      use: {
+        pool: "A",
+        count: 6,
+        lanes,
+        steps: [] as { at: number; lanes: number[] }[],
+        special: false,
+      },
       ...o,
     });
     const own = block("Poissons", "18:00", "19:00", [1, 2]);
@@ -91,7 +106,7 @@ describe("lanes", () => {
       block("Avant", "17:00", "18:00", [1]),
       block("Autre jour", "18:00", "19:00", [1], { day: 2 }),
       block("Autre bassin", "18:00", "19:00", [1], {
-        use: { pool: "B", count: 6, lanes: [1], special: false },
+        use: { pool: "B", count: 6, lanes: [1], steps: [], special: false },
       }),
     ];
     expect([...busyLanes(others, own)]).toEqual([
@@ -99,6 +114,49 @@ describe("lanes", () => {
       [3, ["Dauphins"]],
     ]);
     expect(sharedLanes(others, own)).toEqual([2]);
+
+    // Lane 2 is given back at 18:30, when the other group arrives: nobody shares any more.
+    const early = { ...own, use: { ...own.use, steps: [{ at: 30, lanes: [1] }] } };
+    expect(sharedLanes(others, early)).toEqual([]);
+    const late = { ...own, use: { ...own.use, steps: [{ at: 45, lanes: [1] }] } };
+    expect(sharedLanes(others, late)).toEqual([2]);
+    // Seen from the other group, the same answer.
+    expect(sharedLanes([early, others[1]!], others[1]!)).toEqual([]);
+    expect(sharedLanes([late, others[1]!], others[1]!)).toEqual([2]);
+  });
+  it("changes lanes during a session, from any quarter of an hour on", () => {
+    const steps = [
+      { at: 45, lanes: [] },
+      { at: 15, lanes: [2, 1] },
+    ];
+    const day = { ...plan, slotSteps: { [slot]: steps } };
+    const hours = { startTime: "18:00", endTime: "19:00" };
+    const event = { groupId: group, slotId: slot };
+    const use = laneUse(day, venues, event);
+    expect(laneText(use, hours)).toBe(
+      "Ligne 3, puis à 18:15 lignes 1 et 2, puis à 18:45 aucune ligne",
+    );
+    expect(laneParts({ ...hours, use }).map((p) => [p.startTime, p.endTime])).toEqual([
+      ["18:00", "18:15"],
+      ["18:15", "18:45"],
+      ["18:45", "19:00"],
+    ]);
+    // The changes follow a slot moved to another time, and those after its end are ignored.
+    expect(laneText(use, { startTime: "18:10", endTime: "18:55" })).toBe(
+      "Ligne 3, puis à 18:25 lignes 1 et 2",
+    );
+    // One session changed on its own does not inherit the changes of its usual day.
+    expect(laneUse(day, venues, { ...event, id: session })?.steps).toEqual([]);
+    // Without lanes chosen for that day, the changes left over do not apply.
+    expect(laneUse({ ...day, slots: {} }, venues, event)?.steps).toEqual([]);
+    expect(laneText(laneUse(plan, venues, event), hours)).toBe("Ligne 3");
+    expect(laneText(null, hours)).toBe("");
+    const valid = (s: object[]) =>
+      lanePlan.safeParse({ ...plan, slotSteps: { [slot]: s } }).success;
+    expect(valid(steps)).toBe(true);
+    expect(valid([{ at: 20, lanes: [1] }])).toBe(false);
+    expect(valid([{ at: 0, lanes: [1] }])).toBe(false);
+    expect(valid([steps[0]!, steps[0]!])).toBe(false);
   });
   it("refuses a lane listed twice, out of range, and two pools with one name", () => {
     const bad = (o: object) => lanePlan.safeParse({ ...plan, ...o }).success;

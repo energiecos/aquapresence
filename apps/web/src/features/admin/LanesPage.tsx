@@ -1,14 +1,16 @@
 import {
   busyLanes,
   laneBoard,
-  laneLabel,
+  laneParts,
   laneSettings,
+  laneText,
   laneUse,
   MAX_LANES,
   sharedLanes,
   type LaneBlock,
   type LaneBoard,
   type LaneSettings,
+  type LaneSteps,
   type Slot,
 } from "@aquapresence/shared";
 import { useId, useState } from "react";
@@ -17,7 +19,7 @@ import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
 import { cn } from "../../lib/cn";
-import { LanePicker } from "./Lanes";
+import { LanePicker, LaneTimeline } from "./Lanes";
 import { WEEKDAYS } from "./lib";
 import { useAdminQuery, useAdminWrite } from "./query";
 import { Async, CheckRow, ErrorNote } from "./ui";
@@ -140,6 +142,7 @@ function Editor({ data }: { data: LaneBoard }) {
             <h3 className="text-lg font-bold">Groupes et jours d’entraînement</h3>
             <p className="text-sm text-muted">
               Choisis les lignes habituelles du groupe, puis change seulement les jours différents.
+              Un jour changé peut avoir d’autres lignes en cours de séance, au quart d’heure près.
               En pointillé : ligne déjà prise au même moment.
             </p>
             {!data.groups.length && (
@@ -161,11 +164,15 @@ function Editor({ data }: { data: LaneBoard }) {
                     count={Math.max(1, ...plan.pools.map((p) => p.count || 0))}
                     special={plan.slots}
                     onUsual={(lanes) => change({ groups: { ...plan.groups, [g.id]: lanes } })}
-                    onSpecial={(id, lanes) => {
+                    steps={plan.slotSteps ?? {}}
+                    onSpecial={(id, value) => {
                       const slots = { ...plan.slots };
-                      if (lanes) slots[id] = lanes;
-                      else delete slots[id];
-                      change({ slots });
+                      const slotSteps = { ...plan.slotSteps };
+                      delete slots[id];
+                      delete slotSteps[id];
+                      if (value) slots[id] = value.lanes;
+                      if (value?.steps.length) slotSteps[id] = value.steps;
+                      change({ slots, slotSteps });
                     }}
                   />
                 </li>
@@ -235,6 +242,7 @@ function GroupLanes({
   usual,
   count,
   special,
+  steps,
   onUsual,
   onSpecial,
 }: {
@@ -245,8 +253,9 @@ function GroupLanes({
   usual: number[];
   count: number;
   special: Record<string, number[]>;
+  steps: Record<string, LaneSteps>;
   onUsual(lanes: number[]): void;
-  onSpecial(slotId: string, lanes: number[] | null): void;
+  onSpecial(slotId: string, value: { lanes: number[]; steps: LaneSteps } | null): void;
 }) {
   return (
     <Card className="space-y-3">
@@ -265,8 +274,10 @@ function GroupLanes({
         {slots.map((s) => {
           const own = blocks.find((b) => b.id === s.id)!;
           const when = `${WEEKDAYS[s.weekday - 1]} · ${s.startTime}–${s.endTime}`;
-          const busy = busyLanes(blocks, own);
-          const shared = sharedLanes(blocks, own);
+          const shared = laneParts(own).flatMap((part) => {
+            const busy = busyLanes(blocks, part);
+            return sharedLanes(blocks, part).flatMap((n) => busy.get(n)!);
+          });
           const lanes = special[s.id];
           if (!own.use)
             return (
@@ -280,25 +291,26 @@ function GroupLanes({
                 <p>
                   <strong>{when}</strong>
                   <span className={cn("block text-sm", shared.length ? "text-warn" : "text-muted")}>
-                    {laneLabel(own.use.lanes) || "Aucune ligne"}
-                    {!!shared.length &&
-                      ` · avec ${[...new Set(shared.flatMap((n) => busy.get(n)!))].join(", ")}`}
+                    {laneText(own.use, s) || "Aucune ligne"}
+                    {!!shared.length && ` · avec ${[...new Set(shared)].join(", ")}`}
                   </span>
                 </p>
                 <Button
                   variant="secondary"
                   aria-label={`${lanes ? "Lignes habituelles" : "Changer ce jour"} · ${name} · ${when}`}
-                  onClick={() => onSpecial(s.id, lanes ? null : own.use!.lanes)}
+                  onClick={() =>
+                    onSpecial(s.id, lanes ? null : { lanes: own.use!.lanes, steps: [] })
+                  }
                 >
                   {lanes ? "Lignes habituelles" : "Changer ce jour"}
                 </Button>
               </div>
               {lanes && (
-                <LanePicker
+                <LaneTimeline
                   label={`${name} · ${when}`}
-                  count={own.use.count}
-                  value={lanes}
-                  busy={busy}
+                  block={own}
+                  blocks={blocks}
+                  value={{ lanes, steps: steps[s.id] ?? [] }}
                   onChange={(v) => onSpecial(s.id, v)}
                 />
               )}
@@ -346,6 +358,7 @@ function Occupation({
       {plan.pools.map((p) => {
         const rows = today
           .filter((b) => b.use!.pool === p.name)
+          .flatMap(laneParts)
           .sort((a, b) => a.startTime.localeCompare(b.startTime));
         if (!rows.length) return null;
         return (
@@ -373,7 +386,7 @@ function Occupation({
                   const shared = sharedLanes(blocks, b);
                   const swimmers = group?.swimmerCount ?? 0;
                   return (
-                    <tr key={b.id}>
+                    <tr key={b.id + b.startTime}>
                       <th scope="row" className="text-left font-normal">
                         <strong className="block">
                           {b.startTime}–{b.endTime} · {b.name}

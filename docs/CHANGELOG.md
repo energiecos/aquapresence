@@ -4,8 +4,14 @@ Historique reconstitué à partir des livraisons du club. Les numéros correspon
 
 ## À venir
 
-- **Licence** : AquaPresence est distribué sous la licence libre GNU AGPL version 3. Le texte complet accompagne le projet et les prochaines archives.
 - Ajouts, corrections et migrations à renseigner lors des prochains changements.
+
+## 2.36.0 · Lignes d'eau en cours de séance du 29 décembre 2026
+
+- **Lignes d'eau en cours de séance** : un groupe peut changer de lignes pendant son créneau, à partir de n'importe quel quart d'heure, pour un jour de la semaine ou une seule séance. Exemple : « Lignes 1 à 3, puis à 18:30 lignes 1 et 2 ».
+- Les lignes partagées et l'occupation du bassin tiennent compte de chaque période.
+- **Licence** : AquaPresence est distribué sous la licence libre GNU AGPL version 3. Le texte complet accompagne le projet et cette archive.
+- Aucune migration. Les réglages existants ne changent pas. En cas de retour à la 2.35.0, les changements en cours de séance ne s'affichent plus, et un enregistrement des lignes dans cette version les efface.
 
 ## 2.35.0 · Lignes d'eau du 23 décembre 2026
 

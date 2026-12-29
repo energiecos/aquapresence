@@ -95,13 +95,23 @@ Donner à chaque bassin le nom utilisé comme lieu sur les créneaux, ou choisir
 
 Une ligne en pointillé est déjà prise par un autre groupe au même moment. Le partage reste possible : l’application prévient sans bloquer.
 
+### Changer de lignes en cours de séance
+
+Un groupe peut rendre ou prendre des lignes avant la fin, par exemple les lignes 1 à 3 à 18:00, puis 1 et 2 à 18:30.
+
+1. À côté du créneau, choisir **Changer ce jour**, puis les lignes du début.
+2. Choisir **Changer de lignes en cours de séance**, régler **À partir de**, de quart d’heure en quart d’heure, puis les nouvelles lignes.
+3. Recommencer pour un autre changement, puis enregistrer.
+
+**Retirer** supprime un changement. Si le créneau est déplacé, les changements suivent : une demi-heure après le début reste une demi-heure après le début. Un changement prévu après la fin du créneau est ignoré.
+
 ### Changer une seule séance
 
-Dans **Planning**, faire un clic droit ou un appui long sur la séance, puis choisir **Lignes d’eau de cette séance**. Les autres semaines ne changent pas. **Revenir aux lignes habituelles** retire l’exception.
+Dans **Planning**, faire un clic droit ou un appui long sur la séance, puis choisir **Lignes d’eau de cette séance**. Les lignes peuvent aussi y changer en cours de séance. Les autres semaines ne changent pas. **Revenir aux lignes habituelles** retire l’exception.
 
 ### Lire l’occupation du bassin
 
-Le tableau en bas de page montre, jour par jour, les lignes occupées, libres ou partagées, et le nombre approximatif de nageurs par ligne. Dans le **Planning**, la mention « partagé » signale une ligne prise deux fois.
+Le tableau en bas de page montre, jour par jour, les lignes occupées, libres ou partagées, et le nombre approximatif de nageurs par ligne. Un créneau qui change de lignes occupe une rangée par période. Dans le **Planning**, la mention « partagé » signale une ligne prise deux fois.
 
 ### Où les lignes s’affichent
 

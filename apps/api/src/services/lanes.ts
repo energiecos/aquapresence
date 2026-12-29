@@ -105,6 +105,11 @@ export function registerLanes(app: FastifyInstance, db: Db) {
             ...plan,
             groups: keep(plan.groups, known(groups)),
             slots: keep(plan.slots, known(slots)),
+            // A page still open on 2.35 does not know them: keep what is stored.
+            slotSteps: keep(
+              plan.slotSteps ?? current.plan.slotSteps ?? {},
+              new Set(Object.keys(keep(plan.slots, known(slots)))),
+            ),
             sessions: current.plan.sessions,
           },
           next,
@@ -120,7 +125,7 @@ export function registerLanes(app: FastifyInstance, db: Db) {
   });
   // The revision stays: this never touches what the settings page edits.
   app.post("/lanes/session", async (req) => {
-    const { sessionId, lanes } = sessionLanesInput.parse(req.body);
+    const { sessionId, lanes, steps } = sessionLanesInput.parse(req.body);
     return db.transaction(
       (tx) => {
         const session = loadSessionForWrite(tx, sessionId);
@@ -128,10 +133,10 @@ export function registerLanes(app: FastifyInstance, db: Db) {
         if (!revision || !laneReader(tx)(session))
           throw new AppError("CONFLICT", "Cette séance n’utilise pas de lignes d’eau.");
         const sessions = { ...plan.sessions };
-        if (lanes) sessions[sessionId] = { date: session.date, lanes };
+        if (lanes) sessions[sessionId] = { date: session.date, lanes, steps };
         else delete sessions[sessionId];
         write(tx, { ...plan, sessions }, revision);
-        audit(tx, req.user!.id, "lanes.session", "session", sessionId, { lanes });
+        audit(tx, req.user!.id, "lanes.session", "session", sessionId, { lanes, steps });
         return { laneUse: laneReader(tx)(session) };
       },
       { behavior: "immediate" },
