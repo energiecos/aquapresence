@@ -192,6 +192,20 @@ test("club tools: roster, payroll, exceptional closure and login announcement", 
   await dialog.getByLabel("Début").fill(day);
   await button("Enregistrer").click();
   await expect(page.getByRole("heading", { name: "Bassin test en entretien" })).toBeVisible();
+  // No new session there meanwhile, nor one that hides its place.
+  await page.goto("/");
+  await expect(page.getByText("Synchronisé")).toBeVisible();
+  await button("Séance ponctuelle").click();
+  await dialog.getByLabel("Date").fill(day);
+  await dialog.getByLabel("Début").fill("21:00");
+  await dialog.getByLabel("Fin").fill("22:00");
+  const create = dialog.getByRole("button", { name: /^Créer/ });
+  await expect(dialog.getByText(/Précise le lieu/)).toBeVisible();
+  await expect(create).toBeDisabled();
+  await dialog.getByLabel(/^Lieu/).fill("site de test");
+  await expect(dialog.getByText("L’établissement est fermé sur ce créneau.")).toBeVisible();
+  await dialog.getByLabel(/^Lieu/).fill("Autre site");
+  await expect(create).toBeEnabled();
   await page.goto(`/admin/planning?semaine=${day}`);
   await expect(page.getByText("1 séance masquée : lieu fermé.")).toBeVisible();
   await expect(session).toHaveCount(0);
@@ -311,7 +325,7 @@ test("group clearly identifies the lead and substitute, with an accessible relea
   page,
 }) => {
   await page.goto("/admin/versions");
-  await expect(page.getByText("AquaPresence 2.37.0")).toBeVisible();
+  await expect(page.getByText("AquaPresence 2.38.0")).toBeVisible();
   await expect(page.getByText("AquaPresence 1.0.0")).toBeVisible();
   await page.goto("/admin/groupes");
   await page.getByRole("button", { name: "Nouveau", exact: true }).click();
@@ -1178,17 +1192,30 @@ test("lanes: switched on, set by group and by day, changed for one session, swit
   await page.getByRole("spinbutton", { name: "Lignes" }).fill("0");
   await expect(page.getByRole("button", { name: "Enregistrer" })).toBeDisabled();
   await page.getByRole("spinbutton", { name: "Lignes" }).fill("5");
+  const tab = (name: string) => page.getByRole("tab", { name, exact: true });
+  const list = page.getByRole("list", { name: "Groupes", exact: true });
+  await tab("Groupes").click();
+  await list.getByRole("button", { name: /^E2E Lignes desktop/ }).click();
   for (const n of [1, 2, 3]) await lane(n, group("E2E Lignes desktop")).click();
+  await list.getByRole("button", { name: /^E2E Voisin desktop/ }).click();
+  await expect(group("E2E Lignes desktop")).toHaveCount(0); // one group at a time
   await lane(3, group("E2E Voisin desktop")).click();
+  await expect(list.getByRole("button", { name: /^E2E Lignes desktop/ })).toContainText(
+    "Lignes 1 à 3",
+  );
   // One day of a demo group differs from its usual lanes.
+  const demo = list.getByRole("button", { name: /^(?!E2E)/ }).first();
+  await demo.click();
   const day = page.getByRole("button", { name: /^Changer ce jour · / }).first();
   const label = (await day.getAttribute("aria-label"))!.replace("Changer ce jour · ", "");
   await day.click();
   await lane(5, page.getByRole("group", { name: label, exact: true })).click();
   const preview = page.getByRole("region", { name: "Aperçu de la semaine" });
   const weekday = /(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche)/i.exec(label)![0];
+  await tab("Semaine").click();
   await preview.getByRole("button", { name: weekday, exact: false }).click();
   await expect(preview.getByText("Ligne 5", { exact: true })).toBeVisible();
+  await tab("Groupes").click();
   // The same day, other lanes from a quarter of an hour after the start.
   await page
     .getByRole("button", { name: `Changer de lignes en cours de séance · ${label}`, exact: true })
@@ -1196,11 +1223,15 @@ test("lanes: switched on, set by group and by day, changed for one session, swit
   await page.getByRole("combobox", { name: "À partir de" }).selectOption({ index: 0 });
   const later = page.getByRole("group", { name: `${label} · à partir de ` });
   await lane(4, later).click();
+  await tab("Semaine").click();
+  await preview.getByRole("button", { name: weekday, exact: false }).click();
   await expect(preview.getByText("Lignes 4 et 5", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Lignes d’eau enregistrées.")).toBeVisible();
   await page.reload();
+  await list.getByRole("button", { name: /^E2E Lignes desktop/ }).click();
   await expect(lane(2, group("E2E Lignes desktop"))).toHaveAttribute("aria-pressed", "true");
+  await demo.click();
   await expect(page.getByRole("group", { name: label, exact: true })).toBeVisible();
   await expect(lane(4, later)).toHaveAttribute("aria-pressed", "true");
 

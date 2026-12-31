@@ -65,6 +65,8 @@ Les séances prévues sont suspendues : elles disparaissent du planning et perso
 
 Une séance qui touche la plage fermée est suspendue en entier : une fermeture de 17 h à 18 h suspend un cours de 16 h 30 à 17 h 30. Sur plusieurs jours, la plage se répète chaque jour.
 
+Personne ne peut créer une séance pendant la fermeture, ni un entraîneur ni le bureau. L’application indique le motif.
+
 Les heures suspendues ne comptent plus dans les prévisions de la trésorerie. Une fermeture concerne **tout le club**, même les groupes que ce compte ne voit pas.
 
 ### La limite de dix séances
@@ -99,13 +101,17 @@ Il contient des noms d’enfants. Ne l’envoyer qu’à une personne autorisée
 
 Ouvrir **Bilans et exports**, choisir la période et le groupe. Les retards comptent comme des présences. Un appel oublié fausse le taux : contrôler les appels manquants avant de conclure.
 
+### Valider les nageurs à l’essai
+
+Le référent d’un groupe est son titulaire. Il donne son accord dans **Groupes → Nageurs à l’essai**, le président donne le second. Un administrateur peut aussi confier cette validation à ce compte.
+
 ### Traiter les absences répétées
 
 **Suivi des absences** rassemble les nageurs qui dépassent les seuils fixés par le bureau. Ouvrir **Contact et relance**, choisir le résultat, la date et une éventuelle relance. Aucun message n’est envoyé automatiquement.
 
 ### Partager les entraînements
 
-Dans **Cahier d’entraînement**, ajouter les séances types utiles à toute l’équipe. Tous les comptes peuvent les lire. Chacun modifie seulement les siennes, et un administrateur peut toutes les corriger.
+Dans **Cahier d’entraînement**, ajouter les séances types utiles à toute l’équipe, avec un PDF, une image ou un document si besoin. Tous les comptes peuvent les lire. Chacun modifie seulement les siennes, et un administrateur peut toutes les corriger.
 
 ### Préparer la rentrée
 

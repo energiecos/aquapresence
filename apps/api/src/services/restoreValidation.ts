@@ -17,6 +17,7 @@ import {
   hourDeclaration,
   intakeChoices,
   planInput,
+  trainingFileName,
   trainingInput,
   trainingText,
   emergencyContact,
@@ -107,6 +108,7 @@ export function validateRestoredData(db: Db) {
       lanePlan.parse(JSON.parse(String(row.payload)));
     section = "Cahier d’entraînement";
     for (const row of rows("SELECT title,content FROM trainings")) trainingInput.parse(row);
+    for (const row of rows("SELECT name FROM training_files")) trainingFileName.parse(row.name);
     section = "Présences";
     for (const row of rows("SELECT DISTINCT status FROM attendance"))
       attendanceStates.parse(row.status);

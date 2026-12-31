@@ -1,10 +1,12 @@
 import {
   plain,
+  registeredOn,
   availableActions,
   canAssign,
   checkAction,
   formatDateFr,
   type AttendanceStatus,
+  type CreateSwimmerInput,
   type Swimmer,
 } from "@aquapresence/shared";
 import { useState, type FormEvent } from "react";
@@ -15,6 +17,7 @@ import { Card } from "../../components/ui/Card";
 import { CoachChip } from "../../components/ui/CoachChip";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { Input } from "../../components/ui/Input";
+import { Select } from "../../components/ui/Select";
 import { Sheet } from "../../components/ui/Sheet";
 import {
   assignmentInput,
@@ -26,17 +29,20 @@ import {
   updateSession,
   upsertAttendance,
   useCallView,
+  useMembers,
   useTodaySessions,
   type CallView,
   type MarksBefore,
 } from "../../db/repository";
 import { AssignSheet, type AssignTarget } from "../admin/AssignSheet";
+import { CheckRow } from "../admin/ui";
 import { useAuth } from "../auth/AuthContext";
 import { usePdf } from "../exports/usePdf";
 import { SessionMessages } from "../communications/CommunicationsPage";
 import { ConflictPanel } from "../sync/ConflictPanel";
 import { SyncIndicator } from "../sync/SyncIndicator";
 import { SessionTrainingSheet } from "../trainings/SessionTrainingSheet";
+import { TrialSheet } from "../trials/TrialSheet";
 import { usePoolMode } from "./poolMode";
 import { StatusSheet } from "./StatusSheet";
 import { SwimmerRow } from "./SwimmerRow";
@@ -48,23 +54,72 @@ const toggled = "grow text-sm aria-pressed:border-brand aria-pressed:bg-soft";
 
 type Ask = null | "all" | "finish" | "takeover";
 
+type Newcomer = Pick<CreateSwimmerInput, "firstName" | "lastName" | "sourceId" | "trial">;
+
+/** Someone new, or a swimmer of another group who tries this one. */
 function AddSwimmerSheet({
+  session,
+  office,
   onAdd,
   onClose,
 }: {
-  onAdd(a: string, b: string): void;
+  session: CallView["session"];
+  office: boolean; // may also register straight away
+  onAdd(swimmer: Newcomer): void;
   onClose(): void;
 }) {
+  const [chosen, choose] = useState("");
+  const [trial, setTrial] = useState(true);
+  const others = (useMembers() ?? []).filter(
+    (s) => s.groupId !== session.groupId && !s.trial && registeredOn(s, session.date),
+  );
+  const known = others.find((s) => s.id === chosen);
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    onAdd(String(f.get("firstName")), String(f.get("lastName")));
+    onAdd(
+      known
+        ? { firstName: known.firstName, lastName: known.lastName, sourceId: known.id }
+        : {
+            firstName: String(f.get("firstName")),
+            lastName: String(f.get("lastName")),
+            ...(office && { trial }),
+          },
+    );
   };
   return (
-    <Sheet open onClose={onClose} title="Ajouter un nageur">
+    <Sheet open onClose={onClose} title="Ajouter un nageur à l’essai">
       <form onSubmit={submit} className="space-y-4">
-        <Input label="Prénom" name="firstName" required maxLength={100} autoFocus />
-        <Input label="Nom" name="lastName" required maxLength={100} />
+        {!!others.length && (
+          <Select label="Nageur" value={chosen} onChange={(e) => choose(e.target.value)}>
+            <option value="">Nouveau au club</option>
+            {[...new Set(others.map((s) => s.groupName))].map((group) => (
+              <optgroup key={group} label={group}>
+                {others
+                  .filter((s) => s.groupName === group)
+                  .map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.lastName} {s.firstName}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </Select>
+        )}
+        {!known && (
+          <>
+            <Input label="Prénom" name="firstName" required maxLength={100} autoFocus />
+            <Input label="Nom" name="lastName" required maxLength={100} />
+          </>
+        )}
+        {office && !known && (
+          <CheckRow label="À l’essai, à valider" checked={trial} onChange={setTrial} />
+        )}
+        <p className="text-sm text-muted">
+          {office && !known && !trial
+            ? "Il est inscrit tout de suite dans ce groupe."
+            : "Il figure dans cet appel tout de suite. Le référent du groupe et le président valident ensuite son inscription."}
+        </p>
         <div className="grid gap-3">
           <Button type="submit">Ajouter</Button>
           <Button variant="secondary" onClick={onClose}>
@@ -93,6 +148,7 @@ function RollCall({ view }: { view: CallView }) {
   const pdf = usePdf();
   const [details, setDetails] = useState<Swimmer | null>(null);
   const [adding, setAdding] = useState(false);
+  const [trying, setTrying] = useState<Swimmer | null>(null);
   const [planning, setPlanning] = useState(false);
   const [target, setTarget] = useState<AssignTarget | null>(null);
   const [ask, setAsk] = useState<Ask>(null);
@@ -170,14 +226,30 @@ function RollCall({ view }: { view: CallView }) {
       await updateSession(user, session.id, { status: "done" });
       await navigate("/");
     });
-  const add = (firstName: string, lastName: string) => {
+  const add = (swimmer: Newcomer) => {
     setAdding(false);
     void run(async () => {
-      const id = await createSwimmer(user, { groupId: session.groupId, firstName, lastName });
+      const id = await createSwimmer(user, { groupId: session.groupId, ...swimmer });
       if (!readOnly)
         await upsertAttendance(user, session.id, [{ swimmerId: id, status: "present" }]);
     });
   };
+
+  const rows = (list: Swimmer[]) => (
+    <ul className="grid gap-2 md:grid-cols-2 2xl:grid-cols-3">
+      {list.map((s) => (
+        <SwimmerRow
+          key={s.id}
+          swimmer={s}
+          mark={marks.get(s.id)}
+          absences={view.absences.get(s.id)}
+          readOnly={readOnly}
+          onToggle={() => toggle(s)}
+          onDetails={() => setDetails(s)}
+        />
+      ))}
+    </ul>
+  );
 
   const banner = !write.ok && (
     <Card role="status" className="mb-4 space-y-3 border-warn">
@@ -337,23 +409,25 @@ function RollCall({ view }: { view: CallView }) {
             Affichage bassin
           </Button>
         </div>
-        <ul className="grid gap-2 md:grid-cols-2 2xl:grid-cols-3">
-          {shown.map((s) => (
-            <SwimmerRow
-              key={s.id}
-              swimmer={s}
-              mark={marks.get(s.id)}
-              absences={view.absences.get(s.id)}
-              readOnly={readOnly}
-              onToggle={() => toggle(s)}
-              onDetails={() => setDetails(s)}
-            />
-          ))}
-        </ul>
+        {rows(shown.filter((s) => !s.trial))}
         {!shown.length && <p className="text-muted">Aucun nageur.</p>}
+        {shown.some((s) => s.trial) && (
+          <section aria-label="À l’essai" className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-bold">À l’essai</h2>
+              <Link
+                to="/essais"
+                className="inline-flex min-h-11 items-center font-semibold text-brand"
+              >
+                Validations ›
+              </Link>
+            </div>
+            {rows(shown.filter((s) => s.trial))}
+          </section>
+        )}
         {!readOnly && (
           <Button variant="secondary" className="w-full" onClick={() => setAdding(true)}>
-            Ajouter un nageur
+            Ajouter un nageur à l’essai
           </Button>
         )}
         {!readOnly &&
@@ -391,6 +465,14 @@ function RollCall({ view }: { view: CallView }) {
           swimmer={details}
           mark={marks.get(details.id)}
           readOnly={readOnly}
+          onTry={
+            details.trial
+              ? undefined
+              : () => {
+                  setTrying(details);
+                  setDetails(null);
+                }
+          }
           onClose={() => setDetails(null)}
           onSave={(status, comment) => {
             void mark([{ swimmerId: details.id, status, comment }]);
@@ -408,7 +490,15 @@ function RollCall({ view }: { view: CallView }) {
           }}
         />
       )}
-      {adding && <AddSwimmerSheet onAdd={add} onClose={() => setAdding(false)} />}
+      {adding && (
+        <AddSwimmerSheet
+          session={session}
+          office={user.role === "admin"}
+          onAdd={add}
+          onClose={() => setAdding(false)}
+        />
+      )}
+      {trying && <TrialSheet swimmer={trying} onClose={() => setTrying(null)} />}
       <ConfirmDialog
         open={ask === "all"}
         title="Tout mettre à présent ?"

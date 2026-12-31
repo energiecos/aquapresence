@@ -34,9 +34,6 @@ export type Places = {
     peak: number;
     limit: Capacity | null;
     waiting: number;
-    trials: number;
-    converted: number;
   }[];
   queue: Candidate[];
-  sessions: { id: string; groupId: string; date: string; start: string }[];
 };

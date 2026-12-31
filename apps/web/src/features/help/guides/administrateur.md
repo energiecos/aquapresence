@@ -79,19 +79,24 @@ Dans **Créneaux**, choisir **Ajouter un créneau** et cocher tous les jours con
 
 ### Activer ou couper l’option
 
-L’option est coupée au départ. Ouvrir **Organisation → Lignes d’eau**, cocher **Utiliser les lignes d’eau**, régler les bassins, puis **Enregistrer**.
+L’option est coupée au départ. Ouvrir **Organisation → Lignes d’eau**, cocher **Utiliser les lignes d’eau**, régler l’onglet **Bassins**, puis **Enregistrer**.
+
+L’écran a trois onglets : **Groupes** pour choisir les lignes, **Semaine** pour voir le bassin, **Bassins** pour les lieux et le nombre de lignes. Changer d’onglet ne perd pas les choix en cours. **Enregistrer** vaut pour les trois.
 
 Pour la couper, décocher la case et enregistrer. Plus aucune ligne n’apparaît chez personne. Les réglages sont gardés pour une reprise ultérieure.
 
 ### Indiquer les bassins
 
-Donner à chaque bassin le nom utilisé comme lieu sur les créneaux, ou choisir un nom proposé, puis son nombre de lignes, 20 au maximum. Avec un seul bassin, un créneau sans lieu l’utilise d’office. Avec plusieurs bassins, préciser le lieu sur chaque créneau.
+Dans l’onglet **Bassins**, donner à chaque bassin le nom utilisé comme lieu sur les créneaux, ou choisir un nom proposé, puis son nombre de lignes, 20 au maximum. Avec un seul bassin, un créneau sans lieu l’utilise d’office. Avec plusieurs bassins, préciser le lieu sur chaque créneau.
 
 ### Choisir les lignes d’un groupe
 
-1. Dans la carte du groupe, toucher ses **Lignes habituelles**. Elles valent pour tous ses créneaux.
-2. Pour un jour différent, choisir **Changer ce jour** à côté du créneau, puis les lignes de ce jour.
-3. Enregistrer.
+1. Dans l’onglet **Groupes**, choisir le groupe. Sur ordinateur, la liste est à gauche et indique les lignes de chacun. Sur téléphone, utiliser **Groupe à régler**.
+2. Toucher ses **Lignes habituelles**. Elles valent pour tous ses créneaux.
+3. Pour un jour différent, choisir **Changer ce jour** à côté du créneau, puis les lignes de ce jour.
+4. Enregistrer.
+
+La mention **ligne partagée** signale dans la liste les groupes à vérifier.
 
 Une ligne en pointillé est déjà prise par un autre groupe au même moment. Le partage reste possible : l’application prévient sans bloquer.
 
@@ -119,7 +124,7 @@ Dans **Planning**, faire un clic droit ou un appui long sur la séance, puis cho
 
 L’aperçu dessine le bassin heure par heure : une colonne par ligne, une couleur par groupe. Un espace vide est une ligne libre. Une ligne partagée est coupée en deux. La liste placée dessous donne le nombre approximatif de nageurs par ligne.
 
-- **Lignes d’eau → Aperçu de la semaine** montre la semaine habituelle. Il suit les choix en cours, avant l’enregistrement.
+- L’onglet **Semaine** de **Lignes d’eau** montre la semaine habituelle. Il suit les choix en cours, avant l’enregistrement.
 - **Planning → Aperçu des lignes d’eau** montre les vraies séances de la semaine affichée, sans les séances supprimées ni les lieux fermés.
 - En changeant un jour ou une séance, un petit aperçu montre aussi les groupes voisins.
 
@@ -150,11 +155,11 @@ Un compte correspond à une seule personne. Un compte partagé empêche de savoi
 - **Président** · toutes les délégations, dont la suppression de séances.
 - **Administrateur** · tous les droits. À réserver aux personnes qui gèrent réellement l’application.
 
-Le rôle remplit les délégations par défaut. Les cases cochées comptent seules : elles peuvent être ajoutées ou retirées une par une.
+Le président valide aussi les nageurs à l’essai. Le rôle remplit les délégations par défaut. Les cases cochées comptent seules : elles peuvent être ajoutées ou retirées une par une.
 
 ### Comprendre les délégations
 
-- **Trésorerie**, **fermetures** et **annonces** couvrent toujours tout le club. Elles ne peuvent pas être limitées à certains groupes.
+- **Trésorerie**, **fermetures**, **annonces** et **validation des nageurs à l’essai** couvrent toujours tout le club. Elles ne peuvent pas être limitées à certains groupes.
 - **Planning**, **suppression de séances** et **export des effectifs** portent seulement sur les groupes où la personne est titulaire ou remplaçante.
 - **Restreindre ces délégations à certains groupes** réduit encore cette liste.
 
@@ -343,7 +348,7 @@ Ouvrir la fiche qui doit redevenir indépendante. Choisir Séparer cette fiche e
 
 ### Comparer les effectifs
 
-Dans **Groupes et créneaux → Places et essais**, comparer les effectifs du jour et les maximums prévus. Les inscriptions sans dates occupent une place en continu. Les réservations d’essai mobilisent une place le jour prévu. Une séance suspendue pour fermeture temporaire conserve sa réservation tant que le bureau ne l’annule pas.
+Dans **Groupes et créneaux → Places et essais**, comparer les effectifs du jour et les maximums prévus. Les inscriptions sans dates occupent une place en continu. Un nageur à l’essai occupe une place, comme un inscrit.
 
 ### Régler une capacité
 
@@ -353,17 +358,28 @@ Ouvrir **Gérer les places**, puis **Régler la capacité**. Le minimum sert à 
 
 Dans **Nouvelle demande**, saisir le nom et le prénom. L’année de naissance est facultative. L’ordre initial suit les ajouts. **Remonter d’une place** modifie la priorité. Un signal dans la gestion des groupes indique les groupes avec un plafond, de la marge et une file d’attente. L’écran se met à jour toutes les minutes lorsqu’il est ouvert.
 
-Pour proposer un autre groupe, vérifier le niveau et l’accord de la personne avant de transférer sa demande en fin de file. Il faut d’abord annuler un essai réservé. Aucune inscription et aucun message externe ne partent automatiquement.
+Pour proposer un autre groupe, vérifier le niveau et l’accord de la personne avant de transférer sa demande en fin de file. Aucune inscription et aucun message externe ne partent automatiquement.
 
-### Réserver puis convertir un essai
+### Mettre une demande à l’essai
 
-Choisir une séance enregistrée de la saison active. La liste présente les trente jours passés et les quatre-vingt-dix prochains jours. Après le début, saisir le résultat. Un essai ne produit aucun pointage ordinaire. Une réservation future peut être annulée.
+Dans la file, **Mettre à l’essai** crée la fiche du nageur dans le groupe et le place dans l’appel, sans attendre une date. La suite se passe dans **Nageurs à l’essai**. **Inscrire** l’ajoute directement comme membre. Vérifier tout homonyme avant de confirmer.
 
-Seul un essai réalisé peut être converti. La fiche créée conserve l’identifiant de la demande. L’inscription couvre le reste de la saison à partir d’aujourd’hui, ou de demain si l’essai a lieu aujourd’hui. Vérifier tout homonyme avant confirmation. Le retrait d’une simple demande efface celle-ci et son essai, sans passer par la corbeille des fiches inscrites.
+Une séance d’essai réservée avec une ancienne version reste visible et peut être annulée. On ne réserve plus de nouvelle séance de cette façon.
+
+### Valider les nageurs à l’essai
+
+**Gestion sportive → Nageurs à l’essai** réunit les essais de tout le club : ceux proposés par les entraîneurs pendant l’appel et ceux du bureau. L’inscription demande l’accord du référent du groupe et celui du président. Un administrateur peut donner l’accord du président.
+
+- **Référent** · le titulaire du groupe, choisi dans **Groupes et créneaux**. Sans titulaire, un seul accord suffit.
+- **Forcer le groupe** · inscrit tout de suite dans le groupe choisi, sans l’accord du référent.
+- **Refuser** · un nouveau nageur va dans la corbeille, un nageur venu d’un autre groupe y reste. Une fiche restaurée depuis la corbeille redevient une fiche ordinaire du groupe, sans validation à demander.
+- **C’est la même personne** · relie l’essai à une fiche du même nom dans un autre groupe. Après validation, une seule fiche reste active.
+
+La délégation **Validation des nageurs à l’essai** est cochée pour les présidents. Elle peut être donnée à une autre personne. Une fiche créée par un administrateur n’est à l’essai que si la case **À l’essai, à valider** est cochée.
 
 ### Être prévenu quand une place se libère
 
-Dans **Profil**, cocher **Place disponible en liste d’attente** sur les appareils souhaités. Le lien ouvre **Places, attente et essais**. Vérifier l’ordre de la file, les essais et l’effectif maximal prévu. La place reste libre jusqu’à la confirmation d’une inscription.
+Dans **Profil**, cocher **Place disponible en liste d’attente** sur les appareils souhaités. Le lien ouvre **Places, attente et essais**. Vérifier l’ordre de la file et l’effectif maximal prévu. La place reste libre jusqu’à la confirmation d’une inscription.
 
 ## Piloter le planning de la semaine
 
@@ -435,7 +451,7 @@ Pour une piscine fermée, préférer **Fermetures**, qui suspend toutes les séa
 
 ### Planifier une vidange
 
-Ouvrir **Fermetures**, puis **Nouvelle fermeture**. Saisir le motif et les dates de début et de fin incluses. Garder **Journée entière** pour une vidange du lundi au vendredi. Un lieu vide couvre tous les sites, y compris les séances sans lieu.
+Ouvrir **Fermetures**, puis **Nouvelle fermeture**. Saisir le motif et les dates de début et de fin incluses. Garder **Journée entière** pour une vidange du lundi au vendredi. Un lieu vide couvre tous les sites, y compris les séances sans lieu. Personne ne peut créer de séance ponctuelle pendant la plage fermée.
 
 Pour un seul bassin, reprendre le libellé exact du créneau. La casse et les espaces extérieurs sont ignorés. Une séance sans lieu ne correspond pas à un bassin nommé. Contrôler les créneaux concernés avant de publier.
 

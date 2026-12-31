@@ -274,6 +274,65 @@ test("coach adds, edits and deletes a personal swimmer on mobile", async ({ brow
   await context.close();
 });
 
+test("a swimmer on trial: added at the call, found by name, approved by the lead then the office", async ({
+  browser,
+}, info) => {
+  const p = info.project.name;
+  const { context, page } = await phone(browser, "camille");
+  await card(page, "E2E Essai").getByRole("button", { name: "Prendre et faire l'appel" }).click();
+  const add = page.getByRole("button", { name: "Ajouter un nageur à l’essai" });
+  const sheet = page.getByRole("dialog");
+  const zone = page.getByRole("region", { name: "À l’essai" });
+  await add.click();
+  await sheet.getByLabel("Prénom").fill("Zoé");
+  await sheet.getByLabel("Nom", { exact: true }).fill(`Nouvelle-${p}`);
+  await sheet.getByRole("button", { name: "Ajouter", exact: true }).click();
+  await expect(zone.getByRole("listitem")).toHaveCount(1);
+  // Someone of another group tries this one, and keeps their place.
+  await add.click();
+  const other = sheet.locator(`optgroup[label="E2E Online ${p}"] option`).first();
+  await sheet.getByLabel("Nageur").selectOption((await other.getAttribute("value"))!);
+  await expect(sheet.getByLabel("Prénom")).toHaveCount(0);
+  await sheet.getByRole("button", { name: "Ajouter", exact: true }).click();
+  await expect(zone.getByRole("listitem")).toHaveCount(2);
+  await synced(page);
+
+  await page.goto("/groupes");
+  await page.getByRole("searchbox").fill(`nouvelle-${p} zo`);
+  await page.getByRole("link", { name: /ZOÉ|Zoé/ }).click();
+  await expect(page.getByRole("heading", { name: `E2E Essai ${p}` })).toBeVisible();
+  await expect(page.getByText("À l’essai", { exact: true })).toHaveCount(1); // that card alone
+
+  const upper = p.toLocaleUpperCase("fr");
+  const lead = await phone(browser, "julien");
+  await lead.page.goto("/essais");
+  const mine = lead.page.getByRole("region", { name: "À valider par toi" });
+  await expect(
+    mine.getByRole("listitem").filter({ hasText: `E2E Essai ${p} · vient de E2E Online ${p}` }),
+  ).toBeVisible();
+  await mine.getByRole("button", { name: `Refuser E2E01 Nageur` }).first().click();
+  await lead.page.getByRole("button", { name: "Refuser l’essai", exact: true }).click();
+  await expect(lead.page.getByText(/essai refusé\.$/)).toBeVisible();
+  await mine.getByRole("button", { name: `Valider NOUVELLE-${upper} Zoé` }).click();
+  await expect(lead.page.getByText(/ta validation est enregistrée/)).toBeVisible();
+  await lead.context.close();
+
+  const office = await phone(browser, "admin");
+  await office.page.goto("/essais");
+  await office.page.getByRole("button", { name: `Valider NOUVELLE-${upper} Zoé` }).click();
+  await expect(office.page.getByText(`inscrit dans E2E Essai ${p}.`)).toBeVisible();
+  await office.context.close();
+
+  // The roll call follows: an ordinary member now, and the other one is back in one group only.
+  await page.goto("/");
+  await card(page, "E2E Essai").getByRole("link", { name: "Faire l'appel" }).click();
+  await expect(
+    page.getByRole("button", { name: new RegExp(`^NOUVELLE-${upper}`, "i") }),
+  ).toBeVisible();
+  await expect(zone).toHaveCount(0);
+  await context.close();
+});
+
 test("the office removes a session from today's screen on a phone, then undoes it", async ({
   browser,
 }) => {
@@ -391,12 +450,30 @@ test("shared training library: read by all, changed by its author, copied to a c
   await sheet.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 
+  // A picture shows on the phone; what is not a document is refused before it leaves.
+  await page.getByRole("button", { name: `Modifier ${title}` }).click();
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  const documents = sheet.getByLabel("Ajouter des documents");
+  await documents.setInputFiles({ name: "a.html", mimeType: "text/html", buffer: png });
+  await expect(sheet.getByText(/a\.html n’est pas accepté/)).toBeVisible();
+  await documents.setInputFiles({ name: "plan.png", mimeType: "image/png", buffer: png });
+  await sheet.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(sheet).toHaveCount(0);
+
   const other = await phone(browser, "julien");
   await other.page.goto("/entrainements");
   await other.page.getByRole("searchbox").fill(title.toUpperCase());
   await expect(other.page.getByRole("heading", { name: title })).toBeVisible();
   await expect(other.page.getByRole("button", { name: `Modifier ${title}` })).toHaveCount(0);
   await expect(other.page.getByRole("button", { name: `Supprimer ${title}` })).toHaveCount(0);
+  await other.page.getByRole("button", { name: /^plan\.png/ }).click();
+  await expect(other.page.getByRole("img", { name: "plan.png" })).toHaveJSProperty(
+    "naturalWidth",
+    1,
+  );
 
   await page.goto("/");
   await card(page, "E2E Cahier").getByRole("button", { name: "Prendre et faire l'appel" }).click();
@@ -405,7 +482,9 @@ test("shared training library: read by all, changed by its author, copied to a c
     .getByLabel("Séance type du cahier")
     .selectOption({ label: `${title} · Camille Roche` });
   await sheet.getByRole("button", { name: "Utiliser cette séance type" }).click();
-  await expect(sheet.getByRole("textbox", { name: "Entraînement" })).toHaveValue(/8 × 50 m dos$/);
+  await expect(sheet.getByRole("textbox", { name: "Entraînement" })).toHaveValue(
+    new RegExp(`8 × 50 m dos\\n\\nDocument dans le cahier : ${title}$`),
+  );
   await sheet.getByRole("button", { name: "Enregistrer" }).click();
   await page.locator("summary", { hasText: "Entraînement" }).click();
   await expect(page.getByText("8 × 50 m dos")).toBeVisible();

@@ -1,5 +1,5 @@
 // Swimmer cards: a coach manages those of their own teams, the office all of them. Every action is audited.
-import { type CreateSwimmerInput, type UpdateSwimmerInput } from "@aquapresence/shared";
+import { canAccess, type CreateSwimmerInput, type UpdateSwimmerInput } from "@aquapresence/shared";
 import { and, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import type { Db, DbLike } from "../db/index.js";
 import {
@@ -10,6 +10,7 @@ import {
   seasons,
   sessions,
   swimmers,
+  trials,
   watchContacts,
 } from "../db/schema.js";
 import { AppError } from "../errors.js";
@@ -89,11 +90,105 @@ export function insertSwimmer(
   return visibleSwimmer(user, swimmer);
 }
 
-export function createSwimmer(db: Db, user: AuthUser, input: CreateSwimmerInput) {
+const onTrial = (tx: DbLike, id: string) =>
+  !!tx.select({ id: trials.swimmerId }).from(trials).where(eq(trials.swimmerId, id)).get();
+export function assertNotOnTrial(tx: DbLike, id: string) {
+  if (onTrial(tx, id))
+    throw new AppError(
+      "CONFLICT",
+      "Ce nageur est à l’essai. Termine d’abord l’essai depuis « Nageurs à l’essai ».",
+    );
+}
+
+/** The card of a swimmer who tries another group: only their own team, or the office, may send them. */
+export function trialSource(tx: DbLike, user: AuthUser, id: string, groupId: string) {
+  const source = tx
+    .select()
+    .from(swimmers)
+    .where(and(eq(swimmers.id, id), eq(swimmers.archived, false), isNull(swimmers.deletedAt)))
+    .get();
+  if (!source) throw new AppError("NOT_FOUND", "Nageur introuvable.");
+  if (!canAccess(user, "trials")) requireTeam(tx, user, source.groupId);
+  assertNotOnTrial(tx, id);
+  const person = tx.select().from(enrollments).where(eq(enrollments.swimmerId, id)).get();
+  const there =
+    source.groupId === groupId ||
+    (person &&
+      tx
+        .select({ id: swimmers.id })
+        .from(swimmers)
+        .innerJoin(enrollments, eq(enrollments.swimmerId, swimmers.id))
+        .where(
+          and(
+            eq(enrollments.personId, person.personId),
+            eq(enrollments.seasonId, person.seasonId),
+            eq(swimmers.groupId, groupId),
+            eq(swimmers.archived, false),
+            isNull(swimmers.deletedAt),
+          ),
+        )
+        .get());
+  if (there) throw new AppError("CONFLICT", "Ce nageur est déjà inscrit dans ce groupe.");
+  const running = tx
+    .select({ id: trials.swimmerId })
+    .from(trials)
+    .innerJoin(swimmers, eq(swimmers.id, trials.swimmerId))
+    .where(and(eq(trials.sourceId, id), eq(swimmers.archived, false)))
+    .get();
+  if (running) throw new AppError("CONFLICT", "Un essai est déjà en cours pour ce nageur.");
+  return source;
+}
+
+/** Same person, two cards: name, birth and emergency contact come from the first one. */
+export const copyIdentity = (tx: DbLike, from: typeof swimmers.$inferSelect, id: string) =>
+  tx
+    .update(swimmers)
+    .set({
+      firstName: from.firstName,
+      lastName: from.lastName,
+      birthYear: from.birthYear,
+      birthDate: from.birthDate,
+      emergency: from.emergency,
+    })
+    .where(eq(swimmers.id, id))
+    .run();
+
+/** Call inside the transaction that has just created the card. */
+export function openTrial(
+  tx: DbLike,
+  user: AuthUser,
+  card: { id: string; groupId: string },
+  source?: typeof swimmers.$inferSelect,
+) {
+  if (source) copyIdentity(tx, source, card.id);
+  tx.insert(trials)
+    .values({
+      swimmerId: card.id,
+      sourceId: source?.id,
+      proposedBy: user.id,
+      createdAt: new Date().toISOString(),
+    })
+    .run();
+  audit(tx, user.id, "trial.create", "swimmer", card.id, {
+    groupId: card.groupId,
+    from: source?.groupId ?? null,
+  });
+}
+
+/** A coach never registers alone: their new swimmers are on trial, whatever their app says. */
+export function createSwimmer(
+  db: Db,
+  user: AuthUser,
+  { trial, sourceId, ...input }: CreateSwimmerInput,
+) {
   return db.transaction((tx) => {
-    requireTeam(tx, user, input.groupId);
+    const source = sourceId ? trialSource(tx, user, sourceId, input.groupId) : undefined;
+    if (!source) requireTeam(tx, user, input.groupId);
     assertGroup(db, input.groupId);
-    return insertSwimmer(tx, user, input, "manual");
+    const swimmer = insertSwimmer(tx, user, input, "manual");
+    if (!source && !trial && user.role === "admin") return swimmer;
+    openTrial(tx, user, input, source);
+    return { ...swimmer, trial: true };
   });
 }
 
@@ -106,6 +201,7 @@ export function updateSwimmer(db: Db, user: AuthUser, id: string, input: UpdateS
   const { groupId, archived, ...fields } = input;
   if (groupId !== undefined) assertGroup(db, groupId);
   const moved = groupId !== undefined && groupId !== cur.groupId;
+  if (moved) assertNotOnTrial(db, id);
   const enrollment = db.select().from(enrollments).where(eq(enrollments.swimmerId, id)).get();
   if (enrollment && moved)
     throw new AppError(
@@ -185,16 +281,22 @@ export function deleteSwimmer(db: Db, user: AuthUser, id: string, expectedUpdate
           "CONFLICT",
           "Cette fiche a changé. Vérifie-la avant de confirmer à nouveau.",
         );
-      rememberDeletion(tx, user, "swimmer", id);
-      const hasAttendance = eraseSwimmerProfile(tx, user, id, current.groupId);
-      audit(tx, user.id, "swimmer.delete", "swimmer", id, {
-        groupId: current.groupId,
-        hasAttendance,
-      });
+      discardSwimmer(tx, user, current);
       return { deleted: true };
     },
     { behavior: "immediate" },
   );
+}
+
+/** To the bin of the office. The caller has checked the rights. */
+export function discardSwimmer(
+  tx: DbLike,
+  user: AuthUser,
+  { id, groupId }: typeof swimmers.$inferSelect,
+) {
+  rememberDeletion(tx, user, "swimmer", id);
+  const hasAttendance = eraseSwimmerProfile(tx, user, id, groupId);
+  audit(tx, user.id, "swimmer.delete", "swimmer", id, { groupId, hasAttendance });
 }
 
 // The caller owns authorization, transaction and audit. Only surviving marks need a placeholder.
@@ -207,6 +309,7 @@ export function eraseSwimmerProfile(tx: DbLike, user: AuthUser, id: string, grou
   tx.delete(watchContacts).where(eq(watchContacts.swimmerId, id)).run();
   tx.delete(memberFiles).where(eq(memberFiles.swimmerId, id)).run();
   tx.delete(enrollments).where(eq(enrollments.swimmerId, id)).run();
+  tx.delete(trials).where(eq(trials.swimmerId, id)).run();
   // A transferred swimmer may have marks only in a previous group.
   const history = tx
     .select({ groupId: sessions.groupId })

@@ -215,6 +215,7 @@ export function AlertPreferences({ owner, admin }: Props) {
 const links: Record<Category, string> = {
   message: "/messages",
   replacement: "/messages?vue=remplacements",
+  trial: "/essais",
   vacancy: "/admin/groupes?places=1",
   backup: "/admin/sauvegardes",
   closed: "/planning",

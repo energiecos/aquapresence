@@ -49,6 +49,13 @@ export function DashboardPage() {
             <div className="grid items-start gap-5 md:grid-cols-2">
               <h2 className="text-2xl font-bold md:col-span-2">Saison {o.season.label}</h2>
 
+              {!!o.trials && (
+                <Card className="md:col-span-2">
+                  <Link className={action} to="/essais">
+                    Nageurs à l’essai à valider : {o.trials}
+                  </Link>
+                </Card>
+              )}
               {!!o.incompleteFiles && (
                 <Card className="md:col-span-2">
                   <Link className={action} to="/admin/dossiers?afficher=incomplets">

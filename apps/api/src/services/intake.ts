@@ -23,6 +23,7 @@ import {
   seasonIntakes,
   sessions,
   swimmers,
+  trials,
 } from "../db/schema.js";
 import { AppError } from "../errors.js";
 import { requireAuth } from "../plugins/auth.js";
@@ -78,9 +79,11 @@ function snapshot(db: DbLike) {
     .select({ s: swimmers, p: enrollments })
     .from(swimmers)
     .leftJoin(enrollments, eq(enrollments.swimmerId, swimmers.id))
+    .leftJoin(trials, eq(trials.swimmerId, swimmers.id))
     .innerJoin(groups, eq(swimmers.groupId, groups.id))
     .where(
       and(
+        isNull(trials.swimmerId),
         eq(swimmers.archived, false),
         eq(groups.archived, false),
         isNull(swimmers.deletedAt),

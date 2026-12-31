@@ -146,11 +146,11 @@ La restauration est transactionnelle et conserve les données indépendantes. Le
 
 ## Places et essais · Recette 2.7
 
-L’administrateur fixe, par groupe, un minimum indicatif et un plafond facultatif. Le contrôle porte sur les périodes simultanées et les réservations d’essai. Les nouvelles inscriptions, les réactivations, les transferts, les importations et les restaurations respectent ce plafond. Un conflit annule la transaction.
+L’administrateur fixe, par groupe, un minimum indicatif et un plafond facultatif. Le contrôle porte sur les périodes simultanées et compte les nageurs à l’essai. Les nouvelles inscriptions, les réactivations, les transferts, les importations et les restaurations respectent ce plafond. Un conflit annule la transaction.
 
 La liste d’attente ordonnée reste sous le contrôle du bureau. Les places disponibles apparaissent dans la gestion des groupes, sans inscription automatique. La proposition de transfert s’appuie sur les disponibilités. Le bureau vérifie le niveau et l’accord de la personne.
 
-Un essai se rattache à une séance et conserve son résultat indépendamment des appels réguliers. La conversion crée l’inscription avec le même identifiant et conserve la trace de l’essai sans dupliquer les informations nominatives dans la file. Le groupe placé en corbeille conserve ses demandes et ses limites dans sa copie de récupération.
+Depuis la 2.38, un entraîneur ajoute un nageur à l’essai pendant l’appel, qu’il soit nouveau ou inscrit dans un autre groupe. Le nageur figure dans l’appel du groupe et occupe une place. L’inscription définitive demande l’accord du titulaire du groupe et celui du président ou d’un administrateur. Le président peut forcer l’inscription dans un autre groupe. Un refus laisse un nageur déjà inscrit dans son groupe d’origine. Chaque décision est journalisée.
 
 ## Préparation de la saison suivante
 

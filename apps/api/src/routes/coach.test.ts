@@ -519,7 +519,7 @@ describe("swimmers", () => {
       { comment: null, status: "present" },
     ]);
   });
-  it("a team coach creates, edits, moves and archives; each action is audited", async () => {
+  it("a team coach creates, edits, moves once approved, and archives; each action is audited", async () => {
     const w = await world();
     const other = uuidv7();
     const now = new Date().toISOString();
@@ -569,6 +569,18 @@ describe("swimmers", () => {
     expect(
       body(await patch(w.app, url, { lastName: "Durand" }, w.coachCookie)).swimmer,
     ).toMatchObject({ lastName: "Durand", updatedBy: w.coach.id });
+    // On trial until approved: it changes group through its trial only.
+    expect(code(await patch(w.app, url, { groupId: other }, w.coachCookie))).toBe("CONFLICT");
+    expect(
+      (
+        await post(
+          w.app,
+          `/api/trials/${id}`,
+          { action: "force", groupId: w.groupId },
+          w.adminCookie,
+        )
+      ).statusCode,
+    ).toBe(200);
     expect(body(await patch(w.app, url, { groupId: other }, w.coachCookie)).swimmer.groupId).toBe(
       other,
     );

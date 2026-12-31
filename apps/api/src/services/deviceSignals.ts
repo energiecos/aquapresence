@@ -11,6 +11,7 @@ import { parisNow } from "./sessionFactory.js";
 import { calendarEvents } from "./personalCalendar.js";
 import { unreadRevisions } from "./communications.js";
 import { replacementBoard } from "./substitutions.js";
+import { awaiting } from "./trials.js";
 import type { AuthUser } from "./auth.js";
 const fingerprint = (items: string[]) =>
   items.length
@@ -90,6 +91,7 @@ export function signals(db: Db, user: AuthUser, now = new Date()) {
     closed: fingerprint(closed),
     replacement: fingerprint(changes),
     message: fingerprint(messages),
+    trial: fingerprint(awaiting(db, user)),
     ...(user.role === "admin" && {
       backup: fingerprint(failed),
       vacancy: availablePlaces(db, date),

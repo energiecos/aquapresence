@@ -16,9 +16,9 @@ import { useMemo, useState } from "react";
 import { Card } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
+import { TabButton } from "../../components/ui/TabButton";
 import { useActiveGroups, useCoaches, useHistoryTables } from "../../db/repository";
 import { api, ApiError } from "../../lib/api";
-import { cn } from "../../lib/cn";
 import { useAuth } from "../auth/AuthContext";
 import { computeHistory, personalWeeks, weekOf, type Week } from "./compute";
 import { PeriodPicker } from "./PeriodPicker";
@@ -335,30 +335,5 @@ function HistoryContent() {
         </div>
       )}
     </>
-  );
-}
-
-function TabButton({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick(): void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={active}
-      onClick={onClick}
-      className={cn(
-        "min-h-12 rounded-xl border-2 px-2 font-semibold",
-        active ? "border-brand bg-brand text-on-brand" : "border-line text-fg",
-      )}
-    >
-      {children}
-    </button>
   );
 }

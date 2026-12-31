@@ -1,6 +1,6 @@
 import { PersonalRecord, range } from "./PersonalRecord";
 import { plain, formatDateFr, type Swimmer } from "@aquapresence/shared";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Link, useParams, useLocation } from "react-router";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -23,6 +23,7 @@ import { deleteSwimmer } from "../../db/sync";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "../../lib/cn";
 import { useAuth } from "../auth/AuthContext";
+import { TrialSheet } from "../trials/TrialSheet";
 import { SwimmerSheet } from "./SwimmerSheet";
 
 const WEEKDAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
@@ -106,6 +107,7 @@ function SwimmersTab({ detail }: { detail: GroupDetail }) {
     openRecord(s);
   };
   const [moving, setMoving] = useState<Swimmer | null>(null);
+  const [trying, setTrying] = useState<Swimmer | null>(null);
   const [deleting, setDeleting] = useState<Swimmer | null>(null);
   const [removing, setRemoving] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -146,7 +148,7 @@ function SwimmersTab({ detail }: { detail: GroupDetail }) {
     ...(!s.period || user.role === "admin"
       ? [{ label: "Modifier", icon: "edit" as const, onSelect: () => setEditing(s) }]
       : []),
-    ...(!s.period
+    ...(!s.period && !s.trial
       ? [{ label: "Déplacer", icon: "groups" as const, onSelect: () => setMoving(s) }]
       : []),
     s.archived
@@ -198,83 +200,118 @@ function SwimmersTab({ detail }: { detail: GroupDetail }) {
         </p>
       )}
       {!list.length && <Card className="text-muted">Aucun nageur.</Card>}
-      <ul className="space-y-3">
-        {list.map((s) => (
-          <li key={s.id}>
-            <Card
-              {...menu.on(`${s.lastName.toLocaleUpperCase("fr")} ${s.firstName}`, [
-                { label: "Dossier individuel", icon: "account", onSelect: () => open(s) },
-                user.role === "admin" &&
-                  !s.archived && {
-                    label: "Ajouter à un autre groupe",
-                    icon: "groups",
-                    onSelect: () => open(s, true),
-                  },
-                ...actions(s),
-              ])}
-              className={cn(
-                "grid items-center gap-3 lg:grid-cols-[minmax(0,1fr)_27rem]",
-                s.archived && "opacity-70",
-              )}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="text-lg font-bold wrap-anywhere">
-                    {s.lastName.toLocaleUpperCase("fr")} {s.firstName}
-                  </h3>
-                  {s.period && <p className="text-sm text-muted">{range(s.period)}</p>}
-                  <button
-                    type="button"
-                    className="text-brand font-semibold min-h-11 underline underline-offset-4"
-                    onClick={() => open(s)}
+      {[false, true].map((trial) => {
+        const part = list.filter((s) => !!s.trial === trial);
+        return (
+          <Fragment key={String(trial)}>
+            {trial && !!part.length && (
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <h2 className="text-lg font-bold">À l’essai ({part.length})</h2>
+                <Link
+                  to="/essais"
+                  className="inline-flex min-h-11 items-center font-semibold text-brand"
+                >
+                  Validations ›
+                </Link>
+              </div>
+            )}
+            <ul className="space-y-3">
+              {part.map((s) => (
+                <li key={s.id}>
+                  <Card
+                    {...menu.on(`${s.lastName.toLocaleUpperCase("fr")} ${s.firstName}`, [
+                      { label: "Dossier individuel", icon: "account", onSelect: () => open(s) },
+                      !s.archived &&
+                        !s.trial && {
+                          label: "Tester dans un autre groupe",
+                          icon: "check",
+                          onSelect: () => setTrying(s),
+                        },
+                      user.role === "admin" &&
+                        !s.archived &&
+                        !s.trial && {
+                          label: "Ajouter à un autre groupe",
+                          icon: "groups",
+                          onSelect: () => open(s, true),
+                        },
+                      ...actions(s),
+                    ])}
+                    className={cn(
+                      "grid items-center gap-3 lg:grid-cols-[minmax(0,1fr)_27rem]",
+                      s.archived && "opacity-70",
+                    )}
                   >
-                    Dossier individuel
-                  </button>
-                  {user.role === "admin" && !s.archived && (
-                    <button
-                      type="button"
-                      className="ml-4 min-h-11 font-semibold text-brand underline underline-offset-4"
-                      onClick={() => open(s, true)}
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="text-lg font-bold wrap-anywhere">
+                          {s.lastName.toLocaleUpperCase("fr")} {s.firstName}
+                        </h3>
+                        {s.period && <p className="text-sm text-muted">{range(s.period)}</p>}
+                        <button
+                          type="button"
+                          className="text-brand font-semibold min-h-11 underline underline-offset-4"
+                          onClick={() => open(s)}
+                        >
+                          Dossier individuel
+                        </button>
+                        {user.role === "admin" && !s.archived && !s.trial && (
+                          <button
+                            type="button"
+                            className="ml-4 min-h-11 font-semibold text-brand underline underline-offset-4"
+                            onClick={() => open(s, true)}
+                          >
+                            Autre groupe
+                          </button>
+                        )}
+                        {!s.archived && !s.trial && (
+                          <button
+                            type="button"
+                            className="ml-4 min-h-11 font-semibold text-brand underline underline-offset-4"
+                            onClick={() => setTrying(s)}
+                          >
+                            Tester ailleurs
+                          </button>
+                        )}
+                        {(s.birthYear || s.notes) && (
+                          <p className="text-muted">
+                            {[
+                              user.role === "admin" && s.birthDate
+                                ? formatDateFr(s.birthDate)
+                                : s.birthYear,
+                              s.notes,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </p>
+                        )}
+                      </div>
+                      {s.archived && <Badge>Archivé</Badge>}
+                      {s.trial && <Badge tone="warn">À l’essai</Badge>}
+                    </div>
+                    <div
+                      className={cn(
+                        "grid gap-2",
+                        actions(s).length > 3 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3",
+                      )}
                     >
-                      Autre groupe
-                    </button>
-                  )}
-                  {(s.birthYear || s.notes) && (
-                    <p className="text-muted">
-                      {[
-                        user.role === "admin" && s.birthDate
-                          ? formatDateFr(s.birthDate)
-                          : s.birthYear,
-                        s.notes,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  )}
-                </div>
-                {s.archived && <Badge>Archivé</Badge>}
-              </div>
-              <div
-                className={cn(
-                  "grid gap-2",
-                  canDelete(s) ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3",
-                )}
-              >
-                {actions(s).map(({ label, danger, onSelect }) => (
-                  <Button
-                    key={label}
-                    variant="secondary"
-                    className={cn("px-2", danger && "text-danger")}
-                    onClick={onSelect}
-                  >
-                    {label}
-                  </Button>
-                ))}
-              </div>
-            </Card>
-          </li>
-        ))}
-      </ul>
+                      {actions(s).map(({ label, danger, onSelect }) => (
+                        <Button
+                          key={label}
+                          variant="secondary"
+                          className={cn("px-2", danger && "text-danger")}
+                          onClick={onSelect}
+                        >
+                          {label}
+                        </Button>
+                      ))}
+                    </div>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          </Fragment>
+        );
+      })}
       {menu.view}
       {record && (
         <PersonalRecord
@@ -327,6 +364,7 @@ function SwimmersTab({ detail }: { detail: GroupDetail }) {
           onClose={() => setEditing(null)}
         />
       )}
+      {trying && <TrialSheet swimmer={trying} onClose={() => setTrying(null)} />}
       {moving && (
         <MoveSheet
           swimmer={moving}

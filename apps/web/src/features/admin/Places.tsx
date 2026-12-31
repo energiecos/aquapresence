@@ -33,8 +33,8 @@ export function Places({ back }: { back: () => void }) {
       </Button>
       <h2 className="text-xl font-bold">Places, attente et essais</h2>
       <p className="text-sm text-muted">
-        L’effectif inclut les essais réservés. Le maximum prévu tient compte des inscriptions datées
-        et des réservations à venir. Une place libérée ne déclenche aucune inscription automatique.
+        L’effectif inclut les nageurs à l’essai. Le maximum prévu tient compte des inscriptions
+        datées. Une place libérée ne déclenche aucune inscription automatique.
       </p>
       {message && (
         <p role="status" className="font-semibold">
@@ -74,9 +74,6 @@ export function Places({ back }: { back: () => void }) {
                     )}
                     <span className="block text-sm">
                       Maximum prévu {g.peak} · {g.waiting} en attente
-                    </span>
-                    <span className="block text-sm">
-                      {g.trials} essais enregistrés · {g.converted} convertis
                     </span>
                     {g.limit && g.count < g.limit.minimum && (
                       <span className="block text-warn font-semibold">
@@ -270,11 +267,9 @@ function Request({
   previous?: Candidate;
   act: (args: object, success: string) => void;
 }) {
-  const [session, pick] = useState(r.trialSession ?? "");
   const [destination, move] = useState("");
   const [acceptNamesake, accept] = useState(false);
-  const [confirm, ask] = useState("");
-  const options = data.sessions.filter((s) => s.groupId === r.groupId);
+  const [confirm, ask] = useState<"admit" | "trial" | "remove">();
   const outcome = r.outcome
     ? ({ present: "Essai réalisé", absent: "Absent", declined: "Sans suite" } as const)[r.outcome]
     : "Essai prévu";
@@ -296,47 +291,18 @@ function Request({
           Remonter d’une place
         </Button>
       )}
-      <details>
-        <summary className="min-h-11 font-semibold cursor-pointer">Séance d’essai</summary>
-        <div className="space-y-2">
-          {r.trialSession && !r.outcome && !options.some((s) => s.id === r.trialSession) && (
-            <p className="text-danger">
-              Séance suspendue, annulée ou hors de la période affichée. Vérifie le planning ou
-              annule la réservation.
-            </p>
-          )}
-          {!r.outcome && (
-            <>
-              <p className="text-sm text-muted">
-                Séances enregistrées de la saison active, des 30 derniers jours aux 90 prochains. Un
-                essai ne compte pas dans l’assiduité.
-              </p>
-              <Select label="Séance" value={session} onChange={(e) => pick(e.target.value)}>
-                <option value="">Choisir une séance</option>
-                {options.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {formatDateFr(s.date)} · {s.start}
-                  </option>
-                ))}
-              </Select>
+      {r.trialSession && (
+        <details>
+          <summary className="min-h-11 font-semibold cursor-pointer">Séance d’essai</summary>
+          <div className="space-y-2">
+            {!r.outcome && (
               <Button
-                variant="secondary"
-                disabled={!session}
-                onClick={() => act({ action: "trial", sessionId: session }, "Essai réservé.")}
+                variant="ghost"
+                onClick={() => act({ action: "trial", sessionId: null }, "Réservation annulée.")}
               >
-                Réserver l’essai
+                Annuler l’essai
               </Button>
-              {r.trialSession && (
-                <Button
-                  variant="ghost"
-                  onClick={() => act({ action: "trial", sessionId: null }, "Réservation annulée.")}
-                >
-                  Annuler l’essai
-                </Button>
-              )}
-            </>
-          )}
-          {r.trialSession && (
+            )}
             <div className="flex flex-wrap gap-2">
               {(["present", "absent", "declined"] as const).map((result) => (
                 <Button
@@ -349,9 +315,9 @@ function Request({
                 </Button>
               ))}
             </div>
-          )}
-        </div>
-      </details>
+          </div>
+        </details>
+      )}
       {!r.trialSession && (
         <details>
           <summary className="min-h-11 font-semibold cursor-pointer">
@@ -390,17 +356,23 @@ function Request({
             {r.trialSession ? "Convertir l’essai" : "Inscrire"}
           </Button>
         )}
+        {!r.trialSession && (
+          <Button variant="secondary" onClick={() => ask("trial")}>
+            Mettre à l’essai
+          </Button>
+        )}
         <Button variant="ghost" onClick={() => ask("remove")}>
           Retirer la demande
         </Button>
       </div>
       {confirm && (
         <>
-          {confirm === "admit" ? (
+          {confirm !== "remove" ? (
             <>
               <p>
-                L’inscription va jusqu’à la fin de la saison active. Elle commence aujourd’hui ou
-                demain si l’essai a lieu aujourd’hui.
+                {confirm === "trial"
+                  ? "Le nageur figure tout de suite dans l’appel du groupe, à l’essai, jusqu’à la validation du référent et du président."
+                  : "L’inscription va jusqu’à la fin de la saison active. Elle commence aujourd’hui ou demain si l’essai a lieu aujourd’hui."}
               </p>
               <label className="flex items-start gap-2">
                 <input
@@ -419,14 +391,20 @@ function Request({
             variant={confirm === "remove" ? "danger" : "primary"}
             onClick={() =>
               act(
-                { action: confirm, acceptNamesake, confirm: true },
-                confirm === "remove" ? "Demande retirée." : "Inscription confirmée.",
+                confirm === "remove"
+                  ? { action: "remove", confirm: true }
+                  : { action: "admit", acceptNamesake, trial: confirm === "trial" },
+                {
+                  remove: "Demande retirée.",
+                  admit: "Inscription confirmée.",
+                  trial: "Nageur à l’essai.",
+                }[confirm],
               )
             }
           >
             Confirmer
           </Button>
-          <Button variant="ghost" onClick={() => ask("")}>
+          <Button variant="ghost" onClick={() => ask(undefined)}>
             Annuler
           </Button>
         </>

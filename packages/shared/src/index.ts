@@ -66,6 +66,7 @@ export * from "./venues.js";
 export * from "./lanes.js";
 export * from "./holidays.js";
 export * from "./trainings.js";
+export * from "./trials.js";
 export * from "./memberFiles.js";
 
 export * from "./supervision.js";

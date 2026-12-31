@@ -65,7 +65,7 @@ export function buildApp(db: Db, webDir?: string) {
       .header("Permissions-Policy", "geolocation=(), camera=(), microphone=()")
       .header(
         "Content-Security-Policy",
-        "default-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; " +
+        "default-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; frame-src blob:; " +
           "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
       );
     if (req.routeOptions.url?.startsWith("/api/") || req.url.startsWith("/api/")) {

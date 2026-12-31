@@ -32,6 +32,7 @@ import { SeasonsPage } from "./features/admin/SeasonsPage";
 import { UsersPage } from "./features/admin/UsersPage";
 import { RollCallPage } from "./features/roll-call/RollCallPage";
 import { TrainingsPage } from "./features/trainings/TrainingsPage";
+import { TrialsPage } from "./features/trials/TrialsPage";
 import { TodayPage } from "./features/today/TodayPage";
 import { ProfilePage } from "./features/layout/ProfilePage";
 
@@ -50,6 +51,7 @@ export function App() {
             <Route path="groupes" element={<GroupsPage />} />
             <Route path="groupes/:groupId" element={<GroupDetailPage />} />
             <Route path="entrainements" element={<TrainingsPage />} />
+            <Route path="essais" element={<TrialsPage />} />
             <Route path="historique" element={<HistoryPage />} />
             <Route path="messages" element={<CommunicationsPage />} />
             <Route path="exports" element={<ExportsPage />} />

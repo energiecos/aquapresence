@@ -10,7 +10,7 @@ import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { Db } from "../db/index.js";
-import { enrollments, groups, swimmers } from "../db/schema.js";
+import { enrollments, groups, swimmers, trials } from "../db/schema.js";
 import { AppError } from "../errors.js";
 import { scopedGroups } from "./access.js";
 import { audit } from "./audit.js";
@@ -45,12 +45,14 @@ export function registerRoster(app: FastifyInstance, db: Db) {
         })
         .from(swimmers)
         .leftJoin(enrollments, eq(enrollments.swimmerId, swimmers.id))
+        .leftJoin(trials, eq(trials.swimmerId, swimmers.id))
         .innerJoin(groups, eq(groups.id, swimmers.groupId))
         .where(
           and(
             eq(groups.archived, false),
             eq(swimmers.archived, false),
             isNull(swimmers.deletedAt),
+            isNull(trials.swimmerId), // not a member yet
             sql`(${enrollments.swimmerId} IS NULL OR ${asOf} BETWEEN ${enrollments.startDate} AND ${enrollments.endDate})`,
             allowed ? inArray(groups.id, allowed) : undefined,
           ),

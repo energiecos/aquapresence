@@ -5,15 +5,29 @@ import { Card } from "../../components/ui/Card";
 import { useContextMenu } from "../../components/ui/ContextMenu";
 import { Icon } from "../../components/ui/Icon";
 import { useAuth } from "../auth/AuthContext";
-import { useGroupSummaries } from "../../db/repository";
+import { useGroupSummaries, useMembers } from "../../db/repository";
+import { useTrials } from "../trials/useTrials";
+import { range } from "./PersonalRecord";
+
+const MAX_FOUND = 30;
 
 export function GroupsPage() {
   const groups = useGroupSummaries();
+  const members = useMembers();
+  const trials = useTrials().data?.trials ?? [];
   const { user } = useAuth();
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const menu = useContextMenu();
-  const shown = groups?.filter((g) => plain(g.name).includes(plain(query.trim())));
+  const text = plain(query.trim());
+  const shown = groups?.filter((g) => plain(g.name).includes(text));
+  // One line per registration: someone who swims with two groups shows both.
+  const found =
+    text.length < 2
+      ? []
+      : (members ?? []).filter((s) =>
+          text.split(/\s+/).every((t) => plain(`${s.firstName} ${s.lastName}`).includes(t)),
+        );
 
   return (
     <>
@@ -26,9 +40,14 @@ export function GroupsPage() {
             </p>
           )}
         </div>
-        <Link className="font-semibold text-brand py-3" to="/historique">
-          Bilans et exports ›
-        </Link>
+        <div className="flex flex-wrap gap-x-5">
+          <Link className="py-3 font-semibold text-brand" to="/essais">
+            Nageurs à l’essai{!!trials.length && ` (${trials.length})`} ›
+          </Link>
+          <Link className="py-3 font-semibold text-brand" to="/historique">
+            Bilans et exports ›
+          </Link>
+        </div>
         {user?.role === "admin" && (
           <div className="flex flex-wrap gap-2">
             <Link
@@ -50,17 +69,51 @@ export function GroupsPage() {
       <label className="mb-5 flex max-w-lg items-center gap-2 rounded-xl border border-line bg-surface px-4 text-muted focus-within:ring-2 focus-within:ring-brand">
         <Icon name="search" />
         <input
-          aria-label="Rechercher un groupe"
-          placeholder="Rechercher un groupe"
+          aria-label="Rechercher un groupe ou un nageur"
+          placeholder="Rechercher un groupe ou un nageur"
           type="search"
           className="min-h-12 flex-1 text-fg outline-none"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
-      {shown && !shown.length && (
+      {!!found.length && (
+        <section aria-label="Nageurs trouvés" className="mb-6">
+          <h2 className="mb-2 text-lg font-bold">Nageurs ({found.length})</h2>
+          <Card className="py-1">
+            <ul className="divide-y divide-line/60">
+              {found.slice(0, MAX_FOUND).map((s) => (
+                <li key={s.id}>
+                  <Link
+                    to={`/groupes/${s.groupId}`}
+                    state={{ person: s.id }}
+                    className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 py-2"
+                  >
+                    <span className="font-semibold wrap-anywhere">
+                      {s.lastName.toLocaleUpperCase("fr")} {s.firstName}
+                    </span>
+                    <span className="text-brand">
+                      {s.groupName}
+                      {s.trial && " · à l’essai"}
+                      {s.period && (
+                        <span className="block text-sm text-muted">{range(s.period)}</span>
+                      )}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
+          {found.length > MAX_FOUND && (
+            <p className="mt-2 text-sm text-muted">
+              Les {MAX_FOUND} premiers sont affichés. Précise le nom.
+            </p>
+          )}
+        </section>
+      )}
+      {shown && !shown.length && !found.length && (
         <Card className="text-muted">
-          {groups?.length ? "Aucun groupe trouvé." : "Aucun groupe."}
+          {groups?.length ? "Aucun groupe ni nageur trouvé." : "Aucun groupe."}
         </Card>
       )}
       <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">

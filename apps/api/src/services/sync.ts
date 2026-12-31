@@ -35,6 +35,7 @@ import {
   sessions,
   slots,
   swimmers,
+  trials,
   users,
 } from "../db/schema.js";
 import { AppError } from "../errors.js";
@@ -343,14 +344,20 @@ export function bootstrap(db: Db, user: AuthUser, since?: string) {
           endDate: enrollments.endDate,
           days: enrollments.days,
         },
+        trial: trials.swimmerId,
       })
       .from(swimmers)
       .leftJoin(enrollments, eq(swimmers.id, enrollments.swimmerId))
+      .leftJoin(trials, eq(swimmers.id, trials.swimmerId))
       .where(
         and(visible ? inArray(swimmers.groupId, visible) : undefined, changed(swimmers.updatedAt)),
       )
       .all()
-      .map(({ row, period }) => ({ ...visibleSwimmer(user, row), period: period ?? undefined })),
+      .map(({ row, period, trial }) => ({
+        ...visibleSwimmer(user, row),
+        period: period ?? undefined,
+        ...(trial && { trial: true }),
+      })),
     completeRoster: true,
     coaches: db
       .select({ id: users.id, displayName: users.displayName, active: users.active })

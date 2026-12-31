@@ -5,6 +5,7 @@ import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
 import { Sheet } from "../../components/ui/Sheet";
 import { createSwimmer, updateSwimmer } from "../../db/repository";
+import { CheckRow } from "../admin/ui";
 import { useAuth } from "../auth/AuthContext";
 
 // Same limits as the server: the shared schema, minus what the form does not ask for.
@@ -30,6 +31,7 @@ type Props = { groupId: string; swimmer?: Swimmer; onClose(): void };
 export function SwimmerSheet({ groupId, swimmer, onClose }: Props) {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
+  const [trial, setTrial] = useState(false);
   const [note, updateNote] = useState(swimmer?.notes ?? "");
   const privateDate = !isAdmin && !!swimmer?.birthDatePrivate;
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -84,7 +86,7 @@ export function SwimmerSheet({ groupId, swimmer, onClose }: Props) {
           if ("birthDate" in changes) changes.birthYear = birth.birthYear;
           await updateSwimmer(user, swimmer.id, changes);
         }
-      } else await createSwimmer(user, { groupId, ...parsed.data });
+      } else await createSwimmer(user, { groupId, ...parsed.data, ...(trial && { trial }) });
       onClose();
     } catch (err) {
       setSaving(false);
@@ -160,6 +162,12 @@ export function SwimmerSheet({ groupId, swimmer, onClose }: Props) {
         />
         <PrivacyHint value={note} />
         <p className="text-muted">Aucune information médicale dans les notes.</p>
+        {!swimmer &&
+          (isAdmin ? (
+            <CheckRow label="À l’essai, à valider" checked={trial} onChange={setTrial} />
+          ) : (
+            <p>Il sera à l’essai jusqu’à la validation du référent du groupe et du président.</p>
+          ))}
         {failure && (
           <p role="alert" className="font-medium text-danger">
             {failure}

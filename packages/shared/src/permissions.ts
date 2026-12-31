@@ -8,6 +8,7 @@ export const PERMISSIONS = [
   "roster",
   "closures",
   "notices",
+  "trials",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 export const STAFF_PROFILES = ["coach", "president", "treasurer", "secretary", "sports"] as const;
@@ -29,7 +30,7 @@ export const permissionFields = {
 };
 export const delegationSchema = z.object(permissionFields);
 export type Delegation = z.infer<typeof delegationSchema>;
-export const clubWide = (p: string) => ["payroll", "notices", "closures"].includes(p);
+export const clubWide = (p: string) => ["payroll", "notices", "closures", "trials"].includes(p);
 export function canAccess(
   user:
     | { role: string; grantGroups?: readonly string[] | null; permissions?: readonly string[] }

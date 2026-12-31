@@ -52,6 +52,13 @@ const pages: Item[] = [
   { to: "/admin/lignes", label: "Lignes d’eau", icon: "lanes", section: "Organisation" },
   { to: "/groupes", label: "Groupes", icon: "groups", section: "Gestion sportive" },
   {
+    to: "/essais",
+    label: "Nageurs à l’essai",
+    icon: "check",
+    section: "Gestion sportive",
+    permission: "trials",
+  },
+  {
     to: "/entrainements",
     label: "Cahier d’entraînement",
     icon: "edit",

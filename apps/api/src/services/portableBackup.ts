@@ -176,7 +176,8 @@ async function decode(db: Db, bytes: Buffer, passphrase: string) {
       JSON.parse(gunzipSync(compressed, { maxOutputLength: MAX }).toString("utf8")),
     );
     // Recognize only exact legacy table layouts. A legacy copy grants no new privileges.
-    const layout34 = ["lane_plan"];
+    const layout37 = ["trials", "training_files"];
+    const layout34 = [...layout37, "lane_plan"];
     const layout30 = [...layout34, "member_files"];
     const layout29 = [...layout30, "trainings"];
     const layout15 = [...layout29, "report_jobs", "report_budgets", "report_settings"];
@@ -209,7 +210,8 @@ async function decode(db: Db, bytes: Buffer, passphrase: string) {
       for (const row of copy.tables[table]!) row.splice(at, 0, null);
     };
     for (const [i, missing] of [
-      [], // 2.35 and 2.36
+      layout37, // 2.37
+      layout37, // 2.35 and 2.36
       layout34, // 2.32 to 2.34
       layout34, // 2.31
       layout30,
@@ -231,22 +233,17 @@ async function decode(db: Db, bytes: Buffer, passphrase: string) {
       [...plans, "coach_absences", "substitutions", "user_delegations", "message_reads"],
     ].entries()) {
       const old = missing.includes("trainings");
+      const columns = i === 0 ? current : i < 3 ? before37 : old ? before30 : before32;
       if (
         missing.every((t) => !Object.hasOwn(copy.tables, t)) &&
         copy.schema ===
           createHash("sha256")
-            .update(
-              JSON.stringify(
-                (i > 1 ? (old ? before30 : before32) : before37).filter(
-                  (t) => !missing.includes(t.table),
-                ),
-              ),
-            )
+            .update(JSON.stringify(columns.filter((t) => !missing.includes(t.table))))
             .digest("hex")
       ) {
         for (const table of missing) copy.tables[table] = [];
-        fill("enrollments", "days");
-        if (i > 1) fill("swimmers", "emergency");
+        if (i > 0) fill("enrollments", "days");
+        if (i > 2) fill("swimmers", "emergency");
         if (old) fill("sessions", "training");
         copy.schema = fingerprint(db);
         break;

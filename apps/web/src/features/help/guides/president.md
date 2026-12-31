@@ -5,6 +5,7 @@
 ### Ce que permet ce compte
 
 - Consulter le planning de ses groupes et supprimer des séances, sans motif.
+- Valider les nageurs à l’essai de tous les groupes.
 - Enregistrer les fermetures et publier les annonces du club.
 - Suivre les heures, les tarifs et les relevés mensuels de tous les entraîneurs.
 - Exporter les effectifs de ses groupes.
@@ -20,14 +21,15 @@ Sur téléphone, toucher **Gestion**, puis choisir dans la liste en haut de l’
 
 ### Ce qui dépend de ses groupes
 
-Le planning, la suppression de séances et l’export des effectifs portent sur les groupes dont le compte est titulaire ou remplaçant. Pour voir tout le club, demander à un administrateur d’ajouter le compte comme remplaçant dans chaque groupe. Les fermetures, les annonces et la trésorerie couvrent toujours tout le club.
+Le planning, la suppression de séances et l’export des effectifs portent sur les groupes dont le compte est titulaire ou remplaçant. Pour voir tout le club, demander à un administrateur d’ajouter le compte comme remplaçant dans chaque groupe. Les nageurs à l’essai, les fermetures, les annonces et la trésorerie couvrent toujours tout le club.
 
 ### En dix minutes par semaine
 
 1. **Planning** · repérer les séances sans responsable et les appels manquants.
 2. **Fermetures** · vérifier les deux semaines à venir.
 3. **Heures et budget** · lire les trois montants et les alertes.
-4. **Messages** · lire les annonces et les réponses.
+4. **Nageurs à l’essai** · donner les accords attendus.
+5. **Messages** · lire les annonces et les réponses.
 
 ## Suivre le planning et supprimer une séance
 
@@ -58,6 +60,32 @@ La séance quitte le planning, les statistiques et les heures de l’entraîneur
 
 **À retenir** · Pour un bassin indisponible, préférer **Fermetures** : toutes les séances concernées sont suspendues d’un coup et le motif est visible.
 
+## Valider les nageurs à l’essai
+
+### Le principe
+
+Un entraîneur ajoute un nageur à l’essai pendant l’appel, pour un nouveau venu ou une montée de niveau. Le nageur figure aussitôt dans l’appel du groupe. Son inscription demande deux accords : celui du référent du groupe, c’est-à-dire son titulaire, et celui du président ou d’un administrateur.
+
+### Donner son accord
+
+1. Ouvrir **Nageurs à l’essai**, dans le menu ou depuis **Groupes**.
+2. Lire le groupe demandé, le groupe d’origine, l’auteur et le nombre de présences à l’essai.
+3. Toucher **Valider**. S’il manque l’accord du référent, le nageur reste à l’essai.
+
+Un groupe sans titulaire n’a besoin que de cet accord. Une personne qui a les deux rôles valide pour les deux.
+
+### Choisir un autre groupe ou passer outre
+
+**Forcer le groupe** inscrit le nageur tout de suite dans le groupe choisi, sans attendre le référent. Le journal du club garde la trace de ce choix.
+
+### Refuser
+
+**Refuser** retire le nageur de l’appel. S’il vient d’un autre groupe, il y reste. S’il est nouveau, sa fiche va dans la corbeille du bureau.
+
+### Être prévenu
+
+Dans **Profil**, cocher **Nageur à l’essai à valider**. En haut de **Groupes**, le lien **Nageurs à l’essai** indique aussi le nombre d’essais en cours.
+
 ## Fermer un bassin
 
 ### Enregistrer la fermeture
@@ -67,7 +95,7 @@ La séance quitte le planning, les statistiques et les heures de l’entraîneur
 3. Indiquer les dates, puis les heures si la fermeture ne dure pas toute la journée.
 4. **Enregistrer** et vérifier la semaine dans **Planning**.
 
-Les séances suspendues disparaissent du planning et leur appel est bloqué. Les appels terminés sont conservés. Supprimer la fermeture rétablit les séances suspendues.
+Les séances suspendues disparaissent du planning et leur appel est bloqué. Les appels terminés sont conservés. Supprimer la fermeture rétablit les séances suspendues. Pendant la fermeture, personne ne peut créer de séance sur le lieu et aux heures concernés.
 
 ### La limite de dix séances
 

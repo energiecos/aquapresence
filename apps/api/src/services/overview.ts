@@ -9,6 +9,7 @@ import { laneReader } from "./lanes.js";
 import { incompleteFiles } from "./memberFiles.js";
 import { ensureSessionsForRange, notStarted, parisNow } from "./sessionFactory.js";
 import { restorable } from "./sessionRemoval.js";
+import { awaiting } from "./trials.js";
 
 const HAS_ATTENDANCE = sql`EXISTS (SELECT 1 FROM attendance WHERE attendance.session_id = ${sessions.id})`;
 const live = and(isNull(sessions.deletedAt), ne(sessions.status, "cancelled"));
@@ -170,6 +171,7 @@ export function overview(db: Db, admin: AuthUser) {
 
   return {
     incompleteFiles: incompleteFiles(db, season),
+    trials: awaiting(db, admin).length,
     season,
     incompatible: assignmentIssues(db),
     freeSessions,

@@ -21,6 +21,7 @@ import { verifyRecovery } from "../services/recovery.js";
 import {
   scenarios,
   sessions,
+  trainingFiles,
   trainings,
   watchSettings,
   trash,
@@ -120,6 +121,15 @@ it("round-trips an encrypted PC copy with a preview, admin password, retained au
       updatedAt: meta.updatedAt,
     };
     db.insert(trainings).values(training).run();
+    const document = {
+      id: uuidv7(),
+      trainingId: training.id,
+      name: "Dos.pdf",
+      size: 5,
+      content: Buffer.from("%PDF-").toString("base64"),
+      createdAt: meta.updatedAt,
+    };
+    db.insert(trainingFiles).values(document).run();
     w.addSession(0);
     db.update(sessions).set({ training: training.content }).run();
     const discarded = uuidv7();
@@ -205,6 +215,7 @@ it("round-trips an encrypted PC copy with a preview, admin password, retained au
     ).toEqual({ name: "Anne, mère", phone: "06 00 00 00 01" });
     expect(db.select().from(trash).get()?.targetId).toBe(discarded);
     expect(db.select().from(trainings).get()).toEqual(training);
+    expect(db.select().from(trainingFiles).get()).toEqual(document);
     expect(db.select().from(sessions).get()?.training).toBe("8 × 50 m dos");
     expect(db.select().from(planRevisions).get()).toEqual({ ...meta, scenarioId });
     expect(db.select().from(userDelegations).all()).toEqual([]);
@@ -342,6 +353,7 @@ it("restores a local server backup only after preview and rejects a different di
 }, 20000);
 
 it.each([
+  "2.37",
   "2.36",
   "2.34",
   "2.31",
@@ -390,7 +402,8 @@ it.each([
           updatedAt: at,
         })
         .run();
-      sql.exec("ALTER TABLE enrollments DROP COLUMN days;");
+      sql.exec("DROP TABLE trials; DROP TABLE training_files;");
+      if (minor < 37) sql.exec("ALTER TABLE enrollments DROP COLUMN days;");
       if (minor < 35) sql.exec("DROP TABLE lane_plan;");
       if (minor < 32) sql.exec("ALTER TABLE swimmers DROP COLUMN emergency;");
       if (minor < 31) sql.exec("DROP TABLE member_files;");

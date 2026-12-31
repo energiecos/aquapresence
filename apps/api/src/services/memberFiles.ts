@@ -12,7 +12,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { Db } from "../db/index.js";
-import { enrollments, groups, memberFiles, seasons, swimmers } from "../db/schema.js";
+import { enrollments, groups, memberFiles, seasons, swimmers, trials } from "../db/schema.js";
 import { AppError } from "../errors.js";
 import { audit } from "./audit.js";
 import { listSeasons } from "./seasons.js";
@@ -40,7 +40,7 @@ const adultOn = (day: string, birthDate: string | null, birthYear: number | null
     ? `${Number(birthDate.slice(0, 4)) + 18}${birthDate.slice(4)}` <= day
     : birthYear !== null && Number(day.slice(0, 4)) - birthYear > 18;
 
-/** Cards of a season: dated ones by their enrollment, undated ones in every open season. */
+/** Cards of a season, trials aside: dated ones by their enrollment, undated ones in every open season. */
 function cards(db: Db, season: Season) {
   return db
     .select({ s: swimmers, group: groups.name, e: enrollments, f: memberFiles })
@@ -51,7 +51,8 @@ function cards(db: Db, season: Season) {
       memberFiles,
       and(eq(memberFiles.swimmerId, swimmers.id), eq(memberFiles.seasonId, season.id)),
     )
-    .where(isNull(swimmers.deletedAt))
+    .leftJoin(trials, eq(trials.swimmerId, swimmers.id))
+    .where(and(isNull(swimmers.deletedAt), isNull(trials.swimmerId)))
     .orderBy(swimmers.lastName, swimmers.firstName, groups.priority, groups.name)
     .all()
     .filter(({ s, e, f }) =>

@@ -633,6 +633,34 @@ export const trainings = sqliteTable("trainings", {
   updatedAt: text("updated_at").notNull(),
 });
 
+/** Documents of the library, in base64: the database backups carry them, and the PC copy holds text only. */
+export const trainingFiles = sqliteTable(
+  "training_files",
+  {
+    id: text("id").primaryKey(),
+    trainingId: text("training_id")
+      .notNull()
+      .references(() => trainings.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    size: integer("size").notNull(),
+    content: text("content").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [index("training_files_idx").on(t.trainingId)],
+);
+
+/** A card tried in its group. The row goes once the lead coach and the office have approved it. */
+export const trials = sqliteTable("trials", {
+  swimmerId: text("swimmer_id")
+    .primaryKey()
+    .references(() => swimmers.id, { onDelete: "cascade" }),
+  sourceId: text("source_id").references(() => swimmers.id, { onDelete: "set null" }),
+  proposedBy: text("proposed_by").references(() => users.id),
+  createdAt: text("created_at").notNull(),
+  leadBy: text("lead_by").references(() => users.id),
+  officeBy: text("office_by").references(() => users.id),
+});
+
 /** Office only: never in a sync pull, an export or a coach answer. Erased by purgeMemberFiles. */
 export const memberFiles = sqliteTable(
   "member_files",

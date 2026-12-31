@@ -4,6 +4,7 @@ import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
 import { Sheet } from "../../components/ui/Sheet";
 import { ErrorNote } from "../admin/ui";
+import { TrainingFiles } from "./TrainingFiles";
 import { TrainingText } from "./TrainingText";
 import { useTrainings, useTrainingWrite } from "./useTrainings";
 
@@ -23,7 +24,9 @@ export function SessionTrainingSheet({
   const share = useTrainingWrite("POST");
   const q = useTrainings();
   const model = q.data?.trainings.find((t) => t.id === chosen);
-  const next = model && [text.trim(), model.content].filter(Boolean).join("\n\n");
+  // A document stays in the library: the session says where to find it.
+  const pointer = model?.files.length && `Document dans le cahier : ${model.title}`;
+  const next = model && [text.trim(), model.content, pointer].filter(Boolean).join("\n\n");
   const tooLong = !!next && next.length > 4000;
   return (
     <Sheet open onClose={onClose} title="Entraînement de la séance">
@@ -46,6 +49,7 @@ export function SessionTrainingSheet({
                 </option>
               ))}
             </Select>
+            {model && <TrainingFiles files={model.files} />}
             <Button
               variant="secondary"
               className="w-full"

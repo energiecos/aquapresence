@@ -1,11 +1,13 @@
 import {
   busyLanes,
   laneBoard,
+  laneLabel,
   isoWeekday,
   laneParts,
   laneSettings,
   laneText,
   laneUse,
+  sharedLanes,
   MAX_LANES,
   toParisDate,
   type LaneBlock,
@@ -19,12 +21,16 @@ import { Link } from "react-router";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
+import { Select } from "../../components/ui/Select";
+import { TabButton } from "../../components/ui/TabButton";
 import { cn } from "../../lib/cn";
 import { LaneDays } from "./LaneMap";
 import { FreedLanes, LanePicker, LanesAround, LaneTimeline } from "./Lanes";
 import { WEEKDAYS } from "./lib";
 import { useAdminQuery, useAdminWrite } from "./query";
 import { Async, CheckRow, ErrorNote } from "./ui";
+
+const TABS = ["Groupes", "Semaine", "Bassins"] as const;
 
 export function LanesPage() {
   const q = useAdminQuery(["lanes"], "/lanes", laneBoard);
@@ -43,6 +49,10 @@ function Editor({ data }: { data: LaneBoard }) {
     plan: { ...data.plan, slotSteps: data.plan.slotSteps ?? {} },
   });
   const [plan, setPlan] = useState<LaneSettings>(base.plan);
+  // The first time, the pools come first: the groups choose among their lanes.
+  const [tab, show] = useState<(typeof TABS)[number]>(data.plan.enabled ? "Groupes" : "Bassins");
+  const [chosen, choose] = useState("");
+  const group = data.groups.find((g) => g.id === chosen) ?? data.groups[0];
   const write = useAdminWrite("POST", laneBoard);
   const places = useId();
   const change = (patch: Partial<LaneSettings>) => {
@@ -68,6 +78,22 @@ function Editor({ data }: { data: LaneBoard }) {
     color: groups.get(s.groupId)?.color,
     swimmers: s.swimmers,
   }));
+  const own = (id: string) => data.slots.filter((s) => s.groupId === id);
+  const summary = (id: string) => {
+    const days = own(id).filter((s) => plan.slots[s.id]).length;
+    return (
+      (laneLabel(plan.groups[id]) || "Aucune ligne") +
+      (days ? ` · ${days} jour${days > 1 ? "s" : ""} à part` : "")
+    );
+  };
+  const clash = (id: string) =>
+    own(id).some(
+      (s) =>
+        sharedLanes(
+          blocks,
+          blocks.find((b) => b.id === s.id)!,
+        ).length,
+    );
   const pool = (i: number, patch: Partial<LaneSettings["pools"][number]>) =>
     change({ pools: plan.pools.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
   const nextPlace = () =>
@@ -98,106 +124,168 @@ function Editor({ data }: { data: LaneBoard }) {
 
       {plan.enabled && (
         <>
-          <Card className="space-y-3">
-            <h3 className="text-lg font-bold">Bassins</h3>
-            <datalist id={places}>
-              {data.places.map((p) => (
-                <option key={p} value={p} />
-              ))}
-            </datalist>
-            {plan.pools.map((p, i) => (
-              <div key={i} className="grid grid-cols-[1fr_7rem] items-end gap-3 sm:max-w-xl">
-                <Input
-                  label="Nom du bassin"
-                  list={places}
-                  maxLength={100}
-                  value={p.name}
-                  onChange={(e) => pool(i, { name: e.target.value })}
-                />
-                <Input
-                  label="Lignes"
-                  type="number"
-                  min={1}
-                  max={MAX_LANES}
-                  value={p.count || ""}
-                  onChange={(e) => pool(i, { count: Number(e.target.value) })}
-                />
-                {plan.pools.length > 1 && (
-                  <Button
-                    variant="ghost"
-                    className="col-span-2 justify-self-start"
-                    onClick={() => change({ pools: plan.pools.filter((_, j) => j !== i) })}
-                  >
-                    Retirer {p.name || "ce bassin"}
-                  </Button>
-                )}
-              </div>
+          <div role="tablist" aria-label="Réglages des lignes" className="grid grid-cols-3 gap-2">
+            {TABS.map((t) => (
+              <TabButton key={t} active={tab === t} onClick={() => show(t)}>
+                {t}
+              </TabButton>
             ))}
-            <p className="text-sm text-muted">
-              Reprends le lieu écrit sur les créneaux. Avec un seul bassin, un créneau sans lieu
-              l’utilise d’office.
-            </p>
-            <Button
-              variant="secondary"
-              disabled={plan.pools.length >= 10}
-              onClick={() => change({ pools: [...plan.pools, { name: nextPlace(), count: 6 }] })}
-            >
-              Ajouter un bassin
-            </Button>
-          </Card>
-
-          <section className="space-y-3">
-            <h3 className="text-lg font-bold">Groupes et jours d’entraînement</h3>
-            <p className="text-sm text-muted">
-              Choisis les lignes habituelles du groupe, puis change seulement les jours différents.
-              Un jour changé peut avoir d’autres lignes en cours de séance, au quart d’heure près.
-              En pointillé : ligne déjà prise au même moment.
-            </p>
-            {!data.groups.length && (
-              <Card>
-                <Link className="font-semibold text-brand" to="/admin/groupes">
-                  Crée d’abord un groupe et ses créneaux ›
-                </Link>
+          </div>
+          <div role="tabpanel" aria-label={tab}>
+            {tab === "Bassins" && (
+              <Card className="space-y-3">
+                <h3 className="text-lg font-bold">Bassins</h3>
+                <datalist id={places}>
+                  {data.places.map((p) => (
+                    <option key={p} value={p} />
+                  ))}
+                </datalist>
+                {plan.pools.map((p, i) => (
+                  <div key={i} className="grid grid-cols-[1fr_7rem] items-end gap-3 sm:max-w-xl">
+                    <Input
+                      label="Nom du bassin"
+                      list={places}
+                      maxLength={100}
+                      value={p.name}
+                      onChange={(e) => pool(i, { name: e.target.value })}
+                    />
+                    <Input
+                      label="Lignes"
+                      type="number"
+                      min={1}
+                      max={MAX_LANES}
+                      value={p.count || ""}
+                      onChange={(e) => pool(i, { count: Number(e.target.value) })}
+                    />
+                    {plan.pools.length > 1 && (
+                      <Button
+                        variant="ghost"
+                        className="col-span-2 justify-self-start"
+                        onClick={() => change({ pools: plan.pools.filter((_, j) => j !== i) })}
+                      >
+                        Retirer {p.name || "ce bassin"}
+                      </Button>
+                    )}
+                  </div>
+                ))}
+                <p className="text-sm text-muted">
+                  Reprends le lieu écrit sur les créneaux. Avec un seul bassin, un créneau sans lieu
+                  l’utilise d’office.
+                </p>
+                <Button
+                  variant="secondary"
+                  disabled={plan.pools.length >= 10}
+                  onClick={() =>
+                    change({ pools: [...plan.pools, { name: nextPlace(), count: 6 }] })
+                  }
+                >
+                  Ajouter un bassin
+                </Button>
               </Card>
             )}
-            <ul className="grid items-start gap-4 xl:grid-cols-2">
-              {data.groups.map((g) => (
-                <li key={g.id}>
-                  <GroupLanes
-                    name={g.name}
-                    color={g.color}
-                    slots={data.slots.filter((s) => s.groupId === g.id)}
-                    blocks={blocks}
-                    usual={plan.groups[g.id] ?? []}
-                    count={Math.max(1, ...plan.pools.map((p) => p.count || 0))}
-                    special={plan.slots}
-                    onUsual={(lanes) => change({ groups: { ...plan.groups, [g.id]: lanes } })}
-                    steps={plan.slotSteps ?? {}}
-                    onSpecial={(id, value) => {
-                      const slots = { ...plan.slots };
-                      const slotSteps = { ...plan.slotSteps };
-                      if (value) slots[id] = value.lanes;
-                      else delete slots[id];
-                      if (value?.steps.length) slotSteps[id] = value.steps;
-                      else delete slotSteps[id];
-                      change({ slots, slotSteps });
-                    }}
-                  />
-                </li>
+            {tab === "Semaine" &&
+              (blocks.some((b) => b.use) ? (
+                <LaneDays
+                  title="Aperçu de la semaine"
+                  blocks={blocks}
+                  dayName={(d) => WEEKDAYS[Number(d) - 1]!}
+                  today={isoWeekday(toParisDate(new Date().toISOString()))}
+                />
+              ) : (
+                <Card className="text-muted">Aucun créneau dans ces bassins.</Card>
               ))}
-            </ul>
-          </section>
-
-          <LaneDays
-            title="Aperçu de la semaine"
-            blocks={blocks}
-            dayName={(d) => WEEKDAYS[Number(d) - 1]!}
-            today={isoWeekday(toParisDate(new Date().toISOString()))}
-          />
+            {tab === "Groupes" &&
+              (group ? (
+                <div className="grid items-start gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
+                  <div className="lg:hidden">
+                    <Select
+                      label="Groupe à régler"
+                      value={group.id}
+                      onChange={(e) => choose(e.target.value)}
+                    >
+                      {data.groups.map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.name} · {summary(g.id)}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                  <ul
+                    aria-label="Groupes"
+                    className="sticky top-4 hidden max-h-[calc(100dvh-10rem)] space-y-1 overflow-y-auto pr-1 lg:block"
+                  >
+                    {data.groups.map((g) => (
+                      <li key={g.id}>
+                        <button
+                          type="button"
+                          aria-current={g.id === group.id || undefined}
+                          onClick={() => choose(g.id)}
+                          className={cn(
+                            "min-h-14 w-full rounded-xl border border-l-4 border-line px-3 py-2 text-left",
+                            g.id === group.id ? "bg-brand/10" : "bg-surface hover:bg-soft",
+                          )}
+                          style={{ borderLeftColor: g.color }}
+                        >
+                          <span className="block font-semibold wrap-anywhere">{g.name}</span>
+                          <span
+                            className={cn(
+                              "block text-sm",
+                              clash(g.id) ? "font-medium text-warn" : "text-muted",
+                            )}
+                          >
+                            {summary(g.id)}
+                            {clash(g.id) && " · ligne partagée"}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="min-w-0 space-y-3">
+                    <GroupLanes
+                      key={group.id}
+                      name={group.name}
+                      color={group.color}
+                      slots={data.slots.filter((s) => s.groupId === group.id)}
+                      blocks={blocks}
+                      usual={plan.groups[group.id] ?? []}
+                      count={Math.max(1, ...plan.pools.map((p) => p.count || 0))}
+                      special={plan.slots}
+                      onUsual={(lanes) => change({ groups: { ...plan.groups, [group.id]: lanes } })}
+                      steps={plan.slotSteps ?? {}}
+                      onSpecial={(id, value) => {
+                        const slots = { ...plan.slots };
+                        const slotSteps = { ...plan.slotSteps };
+                        if (value) slots[id] = value.lanes;
+                        else delete slots[id];
+                        if (value?.steps.length) slotSteps[id] = value.steps;
+                        else delete slotSteps[id];
+                        change({ slots, slotSteps });
+                      }}
+                    />
+                    <p className="text-sm text-muted">
+                      Choisis les lignes habituelles du groupe, puis change seulement les jours
+                      différents. Un jour changé peut avoir d’autres lignes en cours de séance, au
+                      quart d’heure près. En pointillé : ligne déjà prise au même moment.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <Card>
+                  <Link className="font-semibold text-brand" to="/admin/groupes">
+                    Crée d’abord un groupe et ses créneaux ›
+                  </Link>
+                </Card>
+              ))}
+          </div>
         </>
       )}
 
-      <div className="sticky bottom-20 z-10 space-y-2 rounded-2xl border border-line bg-surface p-3 lg:bottom-2">
+      <div
+        className={cn(
+          "space-y-2 rounded-2xl border border-line bg-surface p-3",
+          (dirty || write.isSuccess) && "sticky bottom-20 z-10 lg:bottom-2",
+        )}
+      >
         {plan.enabled && !valid && (
           <p role="alert" className="text-danger">
             Donne un nom différent à chaque bassin et entre 1 et {MAX_LANES} lignes.

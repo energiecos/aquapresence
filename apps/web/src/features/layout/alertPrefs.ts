@@ -5,6 +5,7 @@ export const labels = {
   closed: "Fermeture sur mon planning",
   replacement: "Remplacement à consulter",
   message: "Messages non lus",
+  trial: "Nageur à l’essai à valider",
   vacancy: "Place disponible en liste d’attente",
   backup: "Sauvegarde à contrôler",
 };

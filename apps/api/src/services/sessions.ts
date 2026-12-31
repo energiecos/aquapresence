@@ -15,7 +15,7 @@ import type { Db } from "../db/index.js";
 import { groups, onDay, seasons, sessions, slots, users } from "../db/schema.js";
 import { AppError } from "../errors.js";
 import { scopedGroups, requireTeam, assertSessionWritable, loadSessionForWrite } from "./access.js";
-import { assertOpen } from "./calendar.js";
+import { assertBookable, assertOpen } from "./calendar.js";
 import { audit } from "./audit.js";
 import type { AuthUser } from "./auth.js";
 import {
@@ -142,7 +142,8 @@ export function createSession(db: Db, user: AuthUser, input: CreateSessionInput)
   )
     throw new AppError("CONFLICT", "Une séance de ce groupe occupe déjà cet horaire.");
   assertTimes(input);
-  assertOpen(db, input);
+  if (slot) assertOpen(db, input);
+  else assertBookable(db, user, input);
   assertVenueSize(db, input);
   const imposed = slot && slotAssignment(slot, activeUserIds(db), group.coachIds);
   const coachId = imposed && (imposed.coachId || imposed.locked) ? imposed.coachId : user.id;

@@ -16,12 +16,13 @@ import {
   sessions,
   slots,
   swimmers,
+  trials,
 } from "../db/schema.js";
 import { AppError } from "../errors.js";
 import { scopedGroups } from "./access.js";
 import type { AuthUser } from "./auth.js";
 import { audit } from "./audit.js";
-import { insertSwimmer } from "./swimmers.js";
+import { assertNotOnTrial, insertSwimmer } from "./swimmers.js";
 
 const conflict = (message = "La fiche a changé. Recharge les inscriptions avant de continuer.") =>
   new AppError("CONFLICT", message);
@@ -127,7 +128,15 @@ export function personalHistory(db: Db, user: AuthUser, id: string): PersonalHis
         .select({ s: swimmers, e: enrollments })
         .from(swimmers)
         .leftJoin(enrollments, eq(enrollments.swimmerId, swimmers.id))
-        .where(and(isNull(swimmers.deletedAt), eq(swimmers.archived, false), ne(swimmers.id, id)))
+        .leftJoin(trials, eq(trials.swimmerId, swimmers.id))
+        .where(
+          and(
+            isNull(swimmers.deletedAt),
+            eq(swimmers.archived, false),
+            ne(swimmers.id, id),
+            isNull(trials.swimmerId),
+          ),
+        )
         .all()
         .filter(
           ({ s, e }) =>
@@ -180,7 +189,13 @@ export function personalHistory(db: Db, user: AuthUser, id: string): PersonalHis
   };
 }
 
-function validate(tx: DbLike, id: string, group: string, period: EnrollmentPeriod, person: string) {
+export function validate(
+  tx: DbLike,
+  id: string,
+  group: string,
+  period: EnrollmentPeriod,
+  person: string,
+) {
   const { seasonId, startDate, endDate } = period;
   const season = tx.select().from(seasons).where(eq(seasons.id, seasonId)).get();
   if (!season || season.status === "closed") throw new AppError("SEASON_CLOSED");
@@ -229,6 +244,7 @@ export function setEnrollment(db: Db, user: AuthUser, id: string, input: Enrollm
     (tx) => {
       const { member, current } = read(tx, id);
       if (member.updatedAt !== input.updatedAt || member.archived) throw conflict();
+      assertNotOnTrial(tx, id);
       const personId = current?.personId ?? uuidv7();
       const { period, extra } = input;
       if (current && current.seasonId !== period.seasonId)
@@ -260,6 +276,7 @@ export function setEnrollment(db: Db, user: AuthUser, id: string, input: Enrollm
         let other: string;
         if (extra.existing) {
           const match = read(tx, extra.existing.id);
+          assertNotOnTrial(tx, extra.existing.id);
           const s = match.member;
           if (
             s.id === id ||

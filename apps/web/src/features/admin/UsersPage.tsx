@@ -35,7 +35,7 @@ const profiles: Record<StaffProfile, { title: string; grants: Permission[] }> = 
   coach: { title: "Entraîneur", grants: [] },
   president: {
     title: "Président",
-    grants: ["planning", "sessions", "roster", "notices", "closures", "payroll"],
+    grants: ["planning", "sessions", "roster", "notices", "closures", "payroll", "trials"],
   },
   treasurer: { title: "Trésorier", grants: ["payroll"] },
   secretary: { title: "Secrétaire", grants: ["planning", "roster", "notices"] },
@@ -48,6 +48,7 @@ const labels: Record<Permission, string> = {
   roster: "Export des effectifs autorisés avec année de naissance",
   closures: "Gestion des fermetures du club",
   notices: "Gestion des annonces du club",
+  trials: "Validation des nageurs à l’essai, dans tous les groupes",
 };
 function ScopePicker({
   userId,

@@ -1,6 +1,7 @@
 import {
   canAccess,
   closureInput,
+  closureProblem,
   idSchema,
   isClosed,
   noticeInput,
@@ -11,7 +12,7 @@ import {
 import { and, eq, gte, isNull, ne, or, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { Db, DbLike } from "../db/index.js";
-import { closures, notices, seasons, sessions } from "../db/schema.js";
+import { closures, notices, seasons, sessions, slots } from "../db/schema.js";
 import { AppError } from "../errors.js";
 import { audit } from "./audit.js";
 import { readDirectory } from "./venues.js";
@@ -19,6 +20,25 @@ import { readDirectory } from "./venues.js";
 export function assertOpen(db: DbLike, session: Parameters<typeof isClosed>[1]) {
   if (isClosed(db.select().from(closures).all(), session, readDirectory(db).venues))
     throw new AppError("CONFLICT", "L’établissement est fermé pendant ce créneau.");
+}
+
+/** A session typed by hand: during the closure of one place, it must say where it is held. */
+export function assertBookable(
+  db: DbLike,
+  user: { role: string },
+  session: Parameters<typeof isClosed>[1],
+) {
+  const known =
+    user.role === "admin"
+      ? undefined
+      : db
+          .select({ location: slots.location })
+          .from(slots)
+          .all()
+          .map((s) => s.location);
+  const periods = db.select().from(closures).all();
+  const problem = closureProblem(periods, session, readDirectory(db).venues, known);
+  if (problem) throw new AppError("CONFLICT", problem);
 }
 
 // Only revert cancellations caused by a closure. Completed sessions and past marks are protected.

@@ -72,6 +72,7 @@ const groups = PROJECTS.flatMap((p): Seeded[] => [
   [`E2E Bassin ${p}`, 3],
   [`E2E Cahier ${p}`, 3],
   [`E2E Urgence ${p}`, 2],
+  [`E2E Essai ${p}`, 2],
 ]);
 groups.push(
   ["E2E Retrait desktop", 2],

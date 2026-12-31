@@ -39,7 +39,7 @@ Vérifier le jour choisi, l’indicateur **Synchronisé** et les fermetures anno
 
 ### Créer une séance ponctuelle
 
-Dans **Aujourd’hui**, le bouton **Séance** en ajoute une pour un de ses groupes, aujourd’hui ou plus tard. Choisir le lieu dans la liste proposée. L’application refuse une séance qui en chevauche une autre du même groupe.
+Dans **Aujourd’hui**, le bouton **Séance** en ajoute une pour un de ses groupes, aujourd’hui ou plus tard. Choisir le lieu dans la liste proposée. L’application refuse une séance qui en chevauche une autre du même groupe, ou qui tombe pendant une fermeture. Le motif s’affiche dès que le lieu et l’heure sont choisis. Quand tout le club est fermé la journée entière, le bouton n’apparaît pas.
 
 ### Trouver ses lignes d’eau
 
@@ -60,6 +60,18 @@ Chercher le nom, puis toucher la ligne pour basculer entre présent et absent. L
 ### Un nageur d’un autre groupe
 
 Le bureau peut inscrire un nageur dans un deuxième groupe pour certains jours. Il apparaît dans l’appel ces jours-là seulement. Sa fiche dans le groupe indique « le vendredi seulement ». S’il manque un jour prévu ou s’il apparaît à tort, demander au bureau de corriger ses jours.
+
+### Ajouter un nageur à l’essai
+
+Pour un nouveau venu, ou pour tester un nageur dans le groupe du dessus :
+
+1. Dans l’appel, toucher **Ajouter un nageur à l’essai**.
+2. Garder **Nouveau au club** et saisir son nom, ou choisir un nageur d’un autre de ses groupes.
+3. Toucher **Ajouter**, puis le pointer dans la partie **À l’essai**, sous la liste.
+
+Il reste dans les appels suivants du groupe jusqu’à la décision. L’ajout fonctionne sans réseau.
+
+Pour envoyer un nageur vers un groupe d’un collègue, toucher **…** à droite de son nom, puis **Tester dans un autre groupe**. Il garde sa place dans son groupe pendant l’essai. Cette action demande une connexion.
 
 ### Retrouver les nageurs restants
 
@@ -115,11 +127,20 @@ Saisir les présences dans l’application dans les sept jours. Seul l’appel e
 
 Ouvrir **Planning**, puis **Cahier d’entraînement**. **Nouvelle séance type** demande un titre et un contenu. Tous les entraîneurs peuvent la lire. Seuls son auteur et les administrateurs peuvent la modifier. Le cahier demande une connexion.
 
+### Joindre un PDF ou un autre document
+
+Dans **Nouvelle séance type** ou **Modifier**, partie **Documents**, choisir un ou plusieurs fichiers, puis **Enregistrer**. Un document suffit : le contenu écrit devient facultatif.
+
+- **Formats acceptés** · PDF, images JPEG, PNG ou WebP, Word, Excel, PowerPoint et LibreOffice récents. Enregistrer un ancien fichier en PDF.
+- **Limites** · 5 Mo par document, cinq documents par séance type, 24 Mo pour tout le cahier. L’espace utilisé est indiqué en bas de page.
+
+Toucher un document pour le lire. Sur ordinateur, le PDF s’ouvre dans l’application. Sur téléphone, il s’ouvre avec la visionneuse de l’appareil. Une image s’affiche partout. Les autres formats se téléchargent.
+
 ### Utiliser une séance type
 
 Ouvrir l’appel, puis **Préparer l’entraînement** en bas de page. Choisir une séance type et toucher **Utiliser cette séance type**. Adapter le texte, puis **Enregistrer**. On peut aussi écrire directement.
 
-Le texte est copié dans la séance et se lit dans **Entraînement**, même sans réseau. Modifier le cahier ne change pas les séances déjà préparées.
+Le texte est copié dans la séance et se lit dans **Entraînement**, même sans réseau. Les documents restent dans le cahier et demandent une connexion : les télécharger avant de partir si le bassin n’a pas de réseau. Modifier le cahier ne change pas les séances déjà préparées.
 
 ### Garder un bon entraînement
 
@@ -171,9 +192,13 @@ Une limitation active sans aucune plage signifie « indisponible toute la saison
 
 ## Suivre ses nageurs
 
+### Retrouver un nageur
+
+En haut de **Groupes**, saisir un nom, un prénom ou un groupe. La liste donne le groupe de chaque nageur trouvé, parmi ceux que le compte peut voir. Toucher une ligne ouvre sa fiche.
+
 ### Ajouter ou corriger une fiche
 
-Dans **Groupes**, ouvrir le groupe puis **Nageurs**. Chercher la personne avant tout ajout. **Modifier** corrige le nom, le prénom ou l’année de naissance. Le bureau gère les dates complètes, le contact d’urgence et les fiches avec des dates d’inscription.
+Dans **Groupes**, ouvrir le groupe puis **Nageurs**. Chercher la personne avant tout ajout. Un nageur ajouté par un entraîneur est à l’essai jusqu’à sa validation. **Modifier** corrige le nom, le prénom ou l’année de naissance. Le bureau gère les dates complètes, le contact d’urgence et les fiches avec des dates d’inscription.
 
 ### Archiver ou supprimer
 
@@ -187,9 +212,19 @@ Pendant l’appel, un téléphone à côté du nom ou le bouton **…** l’affi
 
 **Dossier individuel**, sous le nom, montre les inscriptions et la régularité par mois dans ses groupes. Il demande une connexion.
 
-### Groupe complet ou nageur à l’essai
+### Suivre et valider les essais
 
-Si un ajout est refusé faute de place, transmettre la demande au bureau. Ne pas inscrire une personne à l’essai comme membre : le bureau suit les essais à part. Lui donner le résultat après la séance.
+**Groupes → Nageurs à l’essai** liste les personnes qui ne sont pas encore validées. Il faut deux accords : celui du **référent du groupe**, c’est-à-dire son titulaire, et celui du **président** ou d’un administrateur.
+
+- **Référent** · toucher **Valider** pour donner son accord. Dans **Profil**, l’alerte **Nageur à l’essai à valider** prévient sur l’appareil.
+- **Auteur de l’essai** · **Refuser** le retire. Un nageur déjà inscrit ailleurs garde son groupe.
+- **Même nom dans un autre groupe** · toucher **C’est la même personne** seulement après vérification.
+
+Une fois les deux accords donnés, un nouveau nageur devient membre du groupe. Un nageur venu d’un autre groupe quitte l’ancien. Ses présences à l’essai sont conservées.
+
+### Groupe complet
+
+Un nageur à l’essai occupe une place. Si l’ajout est refusé faute de place, transmettre la demande au bureau.
 
 ### Repérer les absences répétées
 

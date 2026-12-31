@@ -8,7 +8,7 @@ import {
   uuidv7,
   type Places,
 } from "@aquapresence/shared";
-import { and, asc, eq, gte, isNull, lte, ne } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, lte } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { Db, DbLike } from "../db/index.js";
@@ -25,7 +25,7 @@ import { AppError } from "../errors.js";
 import { audit } from "./audit.js";
 import { checkCapacity, occupancy } from "./capacity.js";
 import { parisNow } from "./sessionFactory.js";
-import { insertSwimmer } from "./swimmers.js";
+import { insertSwimmer, openTrial } from "./swimmers.js";
 
 const conflict = (message = "La demande a changé. Actualise la file avant de continuer.") =>
   new AppError("CONFLICT", message);
@@ -51,15 +51,14 @@ function dashboard(db: Db): Places {
     .where(eq(groups.archived, false))
     .orderBy(groups.priority, groups.name)
     .all();
-  const rows = db
+  const active = db
     .select()
     .from(admissions)
     .innerJoin(groups, eq(groups.id, admissions.groupId))
-    .where(eq(groups.archived, false))
+    .where(and(eq(groups.archived, false), eq(admissions.converted, false)))
     .orderBy(admissions.rank, admissions.id)
     .all()
     .map((row) => row.admissions);
-  const active = rows.filter((r) => !r.converted);
   return {
     today,
     queue: active,
@@ -69,38 +68,21 @@ function dashboard(db: Db): Places {
       ...occupancy(db, g.id, today),
       limit: db.select().from(capacityRules).where(eq(capacityRules.groupId, g.id)).get() ?? null,
       waiting: active.filter((r) => r.groupId === g.id && r.outcome !== "declined").length,
-      trials: rows.filter((r) => r.groupId === g.id && r.trialDate).length,
-      converted: rows.filter((r) => r.groupId === g.id && r.converted && r.trialDate).length,
     })),
-    sessions: db
-      .select({
-        id: sessions.id,
-        groupId: sessions.groupId,
-        date: sessions.date,
-        start: sessions.startTime,
-      })
-      .from(sessions)
-      .innerJoin(seasons, eq(seasons.id, sessions.seasonId))
-      .where(
-        and(
-          eq(seasons.status, "active"),
-          ne(sessions.status, "cancelled"),
-          isNull(sessions.deletedAt),
-          gte(sessions.date, addDays(today, -30)),
-          lte(sessions.date, addDays(today, 90)),
-        ),
-      )
-      .orderBy(sessions.date, sessions.startTime)
-      .all(),
   };
 }
 
+// "trial" and "outcome" finish the sessions booked for candidates before 2.38: cancelled, or done.
 const command = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("trial"), sessionId: idSchema.nullable() }),
+  z.object({ action: z.literal("trial"), sessionId: z.null() }),
   z.object({ action: z.literal("outcome"), result: z.enum(["present", "absent", "declined"]) }),
   z.object({ action: z.literal("move"), groupId: idSchema }),
   z.object({ action: z.literal("up"), previousId: idSchema }),
-  z.object({ action: z.literal("admit"), acceptNamesake: z.boolean().optional() }),
+  z.object({
+    action: z.literal("admit"),
+    acceptNamesake: z.boolean().optional(),
+    trial: z.boolean().optional(), // in the group on trial, not registered
+  }),
   z.object({ action: z.literal("remove"), confirm: z.literal(true) }),
 ]);
 export function registerAdmissions(app: FastifyInstance, db: Db) {
@@ -181,23 +163,6 @@ export function registerAdmissions(app: FastifyInstance, db: Db) {
             .set({ ...patch, revision: uuidv7() })
             .where(eq(admissions.id, id))
             .run();
-        const session = (sessionId: string) => {
-          const s = tx
-            .select({ event: sessions, season: seasons.status })
-            .from(sessions)
-            .innerJoin(seasons, eq(seasons.id, sessions.seasonId))
-            .where(eq(sessions.id, sessionId))
-            .get();
-          if (
-            !s ||
-            s.season !== "active" ||
-            s.event.deletedAt ||
-            s.event.status === "cancelled" ||
-            s.event.groupId !== row.groupId
-          )
-            throw conflict("Séance indisponible. Choisis une séance active de ce groupe.");
-          return s.event;
-        };
         switch (input.action) {
           case "up": {
             const list = queue(tx, row.groupId),
@@ -212,20 +177,21 @@ export function registerAdmissions(app: FastifyInstance, db: Db) {
           }
           case "trial": {
             if (row.outcome) throw conflict("Un résultat est déjà enregistré.");
-            const date = input.sessionId ? session(input.sessionId).date : null;
-            update({ trialSession: input.sessionId, trialDate: date });
-            checkCapacity(tx, row.groupId);
+            update({ trialSession: null, trialDate: null });
             break;
           }
           case "outcome": {
             if (!row.trialSession) throw invalid("Aucune séance d’essai.");
-            const event = session(row.trialSession);
+            const event = tx.select().from(sessions).where(eq(sessions.id, row.trialSession)).get();
             if (
+              !event ||
+              event.deletedAt ||
+              event.status === "cancelled" ||
               event.date !== row.trialDate ||
               event.date > now.date ||
               (event.date === now.date && event.startTime > now.time)
             )
-              throw conflict("La séance est future ou déplacée. Vérifie sa date.");
+              throw conflict("La séance est future, déplacée ou annulée. Annule plutôt l’essai.");
             update({ outcome: input.result });
             break;
           }
@@ -277,6 +243,10 @@ export function registerAdmissions(app: FastifyInstance, db: Db) {
             if (startDate > season.endDate)
               throw conflict("La saison prend fin le jour de l’essai.");
             const linked = waitingIdentity(tx, id, row.groupId, season.id);
+            if (input.trial && (linked || row.trialSession))
+              throw conflict(
+                "Cette personne est déjà connue du club ou a déjà fait son essai : inscris-la.",
+              );
             const similar = tx
               .select()
               .from(swimmers)
@@ -305,15 +275,17 @@ export function registerAdmissions(app: FastifyInstance, db: Db) {
               },
               "enrollment",
             );
-            tx.insert(enrollments)
-              .values({
-                swimmerId: id,
-                personId: linked?.personId ?? id,
-                seasonId: season.id,
-                startDate,
-                endDate: season.endDate,
-              })
-              .run();
+            if (input.trial) openTrial(tx, req.user!, { id, groupId: row.groupId });
+            else
+              tx.insert(enrollments)
+                .values({
+                  swimmerId: id,
+                  personId: linked?.personId ?? id,
+                  seasonId: season.id,
+                  startDate,
+                  endDate: season.endDate,
+                })
+                .run();
             update({ converted: true, firstName: "", lastName: "", birthYear: null });
             checkCapacity(tx, row.groupId);
             break;

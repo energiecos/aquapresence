@@ -11,7 +11,7 @@ export const useTrainings = () =>
     retry: false,
   });
 
-export function useTrainingWrite(method: "POST" | "PATCH" | "DELETE") {
+export function useTrainingWrite(method: "POST" | "DELETE") {
   const qc = useQueryClient();
   return useMutation({
     networkMode: "always",

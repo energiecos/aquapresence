@@ -128,6 +128,7 @@ export const swimmerSchema = z.object({
   birthDatePrivate: z.boolean().optional(), // A coach can only read the year of a full date.
   notes: z.string().nullable(),
   emergency: emergencyContact.nullish(),
+  trial: z.boolean().optional(), // tries the group, not approved yet
   archived: z.boolean(),
   createdAt: isoSchema,
   updatedAt: isoSchema,
@@ -242,9 +243,11 @@ export const createSwimmerInput = z.object({
     .nullish(),
   notes: notesSchema.nullish(),
   emergency: emergencyContact.nullish(), // administrators only
+  trial: z.boolean().optional(), // always the case when a coach creates the card
+  sourceId: idSchema.optional(), // a swimmer of another group who tries this one
 });
 export const updateSwimmerInput = createSwimmerInput
-  .omit({ id: true })
+  .omit({ id: true, trial: true, sourceId: true })
   .partial()
   .extend({ archived: z.boolean().optional() });
 
@@ -394,19 +397,23 @@ export const closureInput = z
   .refine((c) => c.startDate <= c.endDate && c.startTime < c.endTime);
 const closureSchema = closureInput.safeExtend({ id: idSchema });
 export type Closure = z.infer<typeof closureSchema>;
+type Period = Omit<Closure, "id" | "reason">;
+type Timed = { date: string; startTime: string; endTime: string; location?: string | null };
+const during = (p: Period, s: Timed) =>
+  p.startDate <= s.date &&
+  s.date <= p.endDate &&
+  p.startTime < s.endTime &&
+  s.startTime < p.endTime;
 export function isClosed(
-  periods: readonly Omit<Closure, "id" | "reason">[],
-  session: { date: string; startTime: string; endTime: string; location?: string | null },
+  periods: readonly Period[],
+  session: Timed,
   venues: readonly Venue[] = [],
 ) {
   const chain = venueChain(venues, session.location);
   if (chain.length && !fitsOpening(chain, session)) return true;
   return periods.some(
     (p) =>
-      p.startDate <= session.date &&
-      session.date <= p.endDate &&
-      p.startTime < session.endTime &&
-      session.startTime < p.endTime &&
+      during(p, session) &&
       (!p.location ||
         venueKey(p.location) === venueKey(session.location) ||
         chain.some(
@@ -414,6 +421,36 @@ export function isClosed(
             venueKey(v.name) === venueKey(p.location) ||
             v.aliases.some((a) => venueKey(a) === venueKey(p.location)),
         )),
+  );
+}
+/**
+ * Why a one-off session cannot be created there and then, or null. While one place is closed, an
+ * empty or invented place would slip past the closure: `known` lists the places a coach may name.
+ */
+export function closureProblem(
+  periods: readonly Period[],
+  session: Timed,
+  venues: readonly Venue[],
+  known?: readonly (string | null)[],
+) {
+  if (isClosed(periods, session, venues)) return "L’établissement est fermé sur ce créneau.";
+  const place = periods.find((p) => p.location && during(p, session))?.location;
+  if (!place) return null;
+  const key = venueKey(session.location);
+  if (!key) return `${place} : fermeture sur ce créneau. Précise le lieu de la séance.`;
+  if (known && !venueChain(venues, key).length && !known.some((k) => venueKey(k) === key))
+    return `${place} : fermeture sur ce créneau. Choisis un lieu connu du club ou demande au bureau.`;
+  return null;
+}
+/** Every place is closed from morning to night: the screens then offer no new session. */
+export function closedAllDay(periods: readonly Period[], date: string, venues: readonly Venue[]) {
+  const day = { date, startTime: "00:00", endTime: "23:59" };
+  const full = periods.filter((p) => p.startTime === "00:00" && p.endTime >= "23:59");
+  const places = venues.map((v) => ({ ...v, open: [] })); // their usual hours do not matter here
+  const ends = places.filter((v) => !places.some((x) => x.parent === v.id));
+  return (
+    isClosed(full, day) ||
+    (!!ends.length && ends.every((v) => isClosed(full, { ...day, location: v.name }, places)))
   );
 }
 export const noticeInput = z
@@ -636,6 +673,7 @@ export const overviewSchema = z.object({
   ),
   /** Null until the office ticks a first status this season. */
   incompleteFiles: z.number().int().nullable().optional(),
+  trials: z.number().int().optional(),
   incompatible: z
     .array(
       z.object({

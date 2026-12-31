@@ -1,7 +1,7 @@
 import { addDays, isoWeekday, uuidv7 } from "@aquapresence/shared";
 import { expect, it } from "vitest";
 import { adminWorld, get, patch, post, put } from "../test-utils.js";
-import { attendance, sessions, swimmers } from "../db/schema.js";
+import { attendance, closures, sessions, swimmers } from "../db/schema.js";
 import { ensureSessionsForRange } from "../services/sessionFactory.js";
 
 it("manages team defaults, simultaneous groups and reversible overlapping closures", async () => {
@@ -202,6 +202,46 @@ it("limits messages to the chosen audience and exports an active roster for admi
     const data = (await post(app, url, { groupId }, admin)).json();
     expect(data.count).toBe(1);
     expect(data.parts[0]).toContain("Martin;Éloïse;01/03/2015;Poissons");
+  } finally {
+    await w.app.close();
+  }
+});
+
+it("refuses a one-off session during a closure, even without its place", async () => {
+  const w = await adminWorld();
+  try {
+    const date = addDays(w.today, 2);
+    const create = (cookie: string, location: string | null, startTime = "10:00") =>
+      post(
+        w.app,
+        "/api/sessions",
+        { id: uuidv7(), groupId: w.groupId, date, startTime, endTime: "23:00", location },
+        cookie,
+      );
+    w.db
+      .insert(closures)
+      .values({
+        id: uuidv7(),
+        startDate: date,
+        endDate: date,
+        startTime: "00:00",
+        endTime: "20:00",
+        reason: "Vidange",
+        location: "Piscine",
+      })
+      .run();
+    for (const cookie of [w.coachCookie, w.adminCookie])
+      for (const location of ["piscine", null])
+        expect((await create(cookie, location)).statusCode).toBe(409);
+    // A place nobody knows is not a way around for a coach; the office may name one.
+    const invented = await create(w.coachCookie, "Ailleurs");
+    expect(invented.statusCode).toBe(409);
+    expect(invented.json().error.message).toMatch(/lieu connu/);
+    expect((await create(w.adminCookie, "Ailleurs")).statusCode).toBe(201);
+    // Once it is over, no question asked.
+    expect((await create(w.coachCookie, null, "20:00")).statusCode).toBe(409); // same group, same time
+    w.db.delete(sessions).run();
+    expect((await create(w.coachCookie, null, "20:00")).statusCode).toBe(201);
   } finally {
     await w.app.close();
   }

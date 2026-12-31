@@ -23,6 +23,7 @@ import { registerSubstitutions } from "../services/substitutions.js";
 import { createSwimmer, deleteSwimmer, updateSwimmer } from "../services/swimmers.js";
 import { registerTimesheets } from "../services/timesheets.js";
 import { registerTrainings } from "../services/trainings.js";
+import { registerTrials } from "../services/trials.js";
 
 const paramsId = z.object({ id: idSchema });
 
@@ -34,6 +35,7 @@ export const coachRoutes: FastifyPluginAsync = async (app) => {
   registerCoachHours(app);
   registerTimesheets(app);
   registerTrainings(app);
+  registerTrials(app);
   const id = (req: { params: unknown }) => paramsId.parse(req.params).id;
 
   app.get("/notices", async (req) => ({ notices: liveNotices(db, req.user!.role) }));

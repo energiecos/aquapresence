@@ -1,7 +1,8 @@
 import { it, expect } from "vitest";
+import { eq } from "drizzle-orm";
 import { uuidv7, addDays, type Places, type Candidate } from "@aquapresence/shared";
 import { adminWorld, get, post, patch } from "../test-utils.js";
-import { admissions, swimmers, enrollments, groups, attendance } from "../db/schema.js";
+import { admissions, swimmers, enrollments, groups, attendance, trials } from "../db/schema.js";
 
 async function setup() {
   const w = await adminWorld(),
@@ -62,23 +63,30 @@ it("admits exactly one candidate for the last place and never auto-enrolls the n
   }
 });
 
-it("isolates trials from regular attendance, reserves a date and reuses the candidate ID at conversion", async () => {
+it("finishes a session booked before 2.38, and reuses the candidate ID at conversion", async () => {
   const w = await setup();
   try {
     const { db, list, limit, apply, wait } = w;
     await limit(1);
     await wait("Alice");
     await wait("Pierre");
-    const [a, b] = (await list()).queue;
-    const sessionId = w.addSession(1);
-    expect((await apply(a!, "trial", { sessionId })).statusCode).toBe(200);
-    expect((await list()).groups[0]).toMatchObject({ count: 0, peak: 1, trials: 1 });
-    expect((await apply(b!, "trial", { sessionId })).statusCode).toBe(409);
+    const [a] = (await list()).queue;
+    const book = (days: number) =>
+      db
+        .update(admissions)
+        .set({ trialSession: w.addSession(days), trialDate: addDays(w.today, days) })
+        .where(eq(admissions.id, a!.id))
+        .run();
+    expect((await apply(a!, "trial", { sessionId: uuidv7() })).statusCode).toBe(400); // no new one
+    book(1);
+    expect((await list()).groups[0]).toMatchObject({ count: 0, peak: 1 });
+    expect((await apply(a!, "admit", { trial: true })).statusCode).toBe(409);
     const reserved = (await list()).queue[0]!;
     expect((await apply(reserved, "outcome", { result: "present" })).statusCode).toBe(409);
     expect((await apply(reserved, "admit")).statusCode).toBe(409);
-    const previous = w.addSession(-1);
-    expect((await apply(reserved, "trial", { sessionId: previous })).statusCode).toBe(200);
+    expect((await apply(reserved, "trial", { sessionId: null })).statusCode).toBe(200);
+    expect((await list()).queue[0]).toMatchObject({ trialSession: null, trialDate: null });
+    book(-1);
     expect(
       (await apply((await list()).queue[0]!, "outcome", { result: "present" })).statusCode,
     ).toBe(200);
@@ -93,7 +101,29 @@ it("isolates trials from regular attendance, reserves a date and reuses the cand
       startDate: w.today,
       endDate: addDays(w.today, 200),
     });
-    expect((await list()).groups[0]).toMatchObject({ count: 1, peak: 1, converted: 1 });
+    expect((await list()).groups[0]).toMatchObject({ count: 1, peak: 1 });
+  } finally {
+    await w.app.close();
+  }
+});
+it("puts a candidate on trial in the group: a place is taken, the registration waits", async () => {
+  const w = await setup();
+  try {
+    const { app, db, limit, list, wait, apply } = w;
+    await limit(1);
+    await wait("Un");
+    await wait("Deux");
+    const [a, b] = (await list()).queue;
+    expect((await apply(a!, "admit", { trial: true })).statusCode).toBe(200);
+    expect(db.select().from(trials).get()).toMatchObject({ swimmerId: a!.id, sourceId: null });
+    expect(db.select().from(enrollments).all()).toEqual([]);
+    const next = await list();
+    expect(next.queue).toHaveLength(1);
+    expect(next.groups[0]).toMatchObject({ count: 1 });
+    expect((await apply(next.queue[0]!, "admit", { trial: true })).statusCode).toBe(409); // full
+    expect(b!.id).toBe(next.queue[0]!.id);
+    const board = (await get(app, "/api/trials", w.adminCookie)).json();
+    expect(board.trials).toMatchObject([{ id: a!.id, from: null, can: { approve: true } }]);
   } finally {
     await w.app.close();
   }

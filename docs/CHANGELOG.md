@@ -2,6 +2,17 @@
 
 Historique reconstitué à partir des livraisons du club. Les numéros correspondent aux archives ZIP. Pour la prochaine publication, déplacer les entrées « À venir » dans une section datée, préciser le numéro et les éventuelles opérations de migration.
 
+## 2.38.0 · Nageurs à l'essai et documents du cahier du 31 décembre 2026
+
+- **Nageurs à l'essai depuis l'appel** : chaque entraîneur ajoute un nouveau venu, ou un nageur d'un autre groupe pour tester une montée de niveau. Il figure tout de suite dans l'appel du groupe, dans une partie **À l'essai**.
+- **Double validation** : le référent du groupe et le président donnent leur accord dans **Nageurs à l'essai**, qui liste les personnes non validées. Le président ou un administrateur peut forcer l'inscription dans le groupe voulu. Un essai refusé laisse le nageur dans son groupe d'origine. Alerte facultative dans **Profil** et rappel au tableau de bord des administrateurs.
+- **Changement pour les entraîneurs** : une fiche créée par un entraîneur est désormais à l'essai jusqu'à sa validation. L'ancienne réservation d'une séance d'essai dans la liste d'attente est remplacée par **Mettre à l'essai**. Les réservations déjà faites peuvent encore être terminées ou annulées.
+- **Recherche dans Groupes** : un nom de nageur indique le groupe où il est inscrit.
+- **Lignes d'eau en onglets** : Groupes, Semaine et Bassins. Sur grand écran, deux colonnes avec la liste des groupes à gauche. Sur téléphone, un groupe à la fois.
+- **Documents dans le cahier d'entraînement** : PDF, images, Word, Excel, PowerPoint et LibreOffice, 5 Mo par document et 24 Mo en tout. PDF et images se lisent dans l'application sur ordinateur. Sur téléphone, le PDF s'ouvre avec la visionneuse de l'appareil. Les documents sont enregistrés dans la base et font partie des sauvegardes.
+- **Fermetures** : une séance ponctuelle ne peut plus être créée pendant une fermeture, pour les entraîneurs comme pour le bureau. Le motif s'affiche avant l'envoi. Le bouton disparaît si tout le club est fermé la journée entière.
+- Migration automatique `0034_trials.sql`, deux tables ajoutées. Les présidents reçoivent le droit de valider les essais. Les fiches existantes ne changent pas. Après la mise à jour, chaque téléphone relit toutes ses données une fois.
+
 ## 2.37.0 · Nageur dans deux groupes et aperçu du bassin du 31 décembre 2026
 
 - **Nageur dans un autre groupe certains jours** : une inscription peut être limitée à des jours de la semaine. Exemple : dans les Débutants le mardi et le jeudi, et dans l'appel des Compétiteurs le vendredi seulement. Bouton **Autre groupe** sous le nom du nageur, réservé aux administrateurs. Appel, planning, feuille imprimée, bilans et capacité en tiennent compte.

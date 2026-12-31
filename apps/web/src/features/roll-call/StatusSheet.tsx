@@ -12,11 +12,12 @@ type Props = {
   mark?: Attendance;
   readOnly?: boolean; // only the contact: the call belongs to a colleague
   onSave(status: AttendanceStatus, comment: string | null): void;
+  onTry?(): void; // send them to try another group
   onClose(): void;
 };
 
 /** Excused / late + comment (mounted only while open: the form always starts from the current mark). */
-export function StatusSheet({ swimmer, mark, readOnly, onSave, onClose }: Props) {
+export function StatusSheet({ swimmer, mark, readOnly, onSave, onTry, onClose }: Props) {
   const [status, setStatus] = useState<AttendanceStatus>(mark?.status ?? "excuse");
   const [comment, setComment] = useState(mark?.comment ?? "");
   return (
@@ -56,6 +57,11 @@ export function StatusSheet({ swimmer, mark, readOnly, onSave, onClose }: Props)
             </Button>
           </div>
         </>
+      )}
+      {onTry && (
+        <Button variant="ghost" className="mt-3 w-full" onClick={onTry}>
+          Tester dans un autre groupe
+        </Button>
       )}
     </Sheet>
   );

@@ -2,6 +2,7 @@ import {
   appliesToTeam,
   callLabel,
   canAccess,
+  closedAllDay,
   parisToUtcIso,
   toParisDate,
   weekRange,
@@ -136,6 +137,7 @@ export function TodayPage() {
   const [clock, setClock] = useState(Date.now);
   const current = toParisDate(new Date(clock).toISOString());
   const periods = useLiveQuery(() => getMeta("closures"));
+  const venues = useLiveQuery(() => getMeta("venues"));
   const [selected, setSelected] = useState("");
   useEffect(() => {
     const update = () => setClock(Date.now());
@@ -150,6 +152,7 @@ export function TodayPage() {
     selected && weekRange(current).from <= selected && selected <= weekRange(current).to
       ? selected
       : current;
+  const shut = !!periods && closedAllDay(periods, date, venues ?? []);
   const today = useTodaySessions(date);
   const { phase } = useSyncState();
 
@@ -257,11 +260,13 @@ export function TodayPage() {
             {dayName(date).slice(dayName(date).indexOf(" ") + 1)}
           </p>
         </div>
-        <Button onClick={() => setCreating(true)} aria-label="Séance ponctuelle">
-          <Icon name="plus" />
-          <span className="hidden sm:inline">Séance ponctuelle</span>
-          <span className="sm:hidden">Séance</span>
-        </Button>
+        {!shut && (
+          <Button onClick={() => setCreating(true)} aria-label="Séance ponctuelle">
+            <Icon name="plus" />
+            <span className="hidden sm:inline">Séance ponctuelle</span>
+            <span className="sm:hidden">Séance</span>
+          </Button>
+        )}
       </div>
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">

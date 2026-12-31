@@ -298,7 +298,8 @@ describe("repository: local write → optimistic effect + outbox", () => {
   it("creates a swimmer locally with a client id", async () => {
     await loaded();
     const id = await createSwimmer(me, { groupId: w.group.id, firstName: "Zoé", lastName: "Y" });
-    expect((await db.swimmers.get(id))!.firstName).toBe("Zoé");
+    // On trial at once: the server decides the same for a coach.
+    expect(await db.swimmers.get(id)).toMatchObject({ firstName: "Zoé", trial: true });
     expect((await outbox())[0]).toMatchObject({ type: "swimmer.create", state: "pending" });
   });
 
@@ -329,7 +330,8 @@ describe("repository: local write → optimistic effect + outbox", () => {
       birthDate: "2013-04-04",
       birthYear: 2013,
     });
-    expect((await db.swimmers.get(id))?.birthDate).toBe("2013-04-04");
+    expect(await db.swimmers.get(id)).toMatchObject({ birthDate: "2013-04-04" });
+    expect(await db.swimmers.get(id)).not.toHaveProperty("trial"); // the office registers directly
     await updateSwimmer(admin, id, { birthDate: null, birthYear: 2013 });
     expect((await db.swimmers.get(id))?.birthDate).toBeNull();
     expect((await outbox()).map((r) => r.payload)).toMatchObject([

@@ -5,6 +5,7 @@ import {
   assessAttendance,
   availableActions,
   checkAction,
+  closureProblem,
   endedForCoach,
   isClosed,
   isoWeekday,
@@ -150,6 +151,21 @@ export const takeOverSession = (user: AssignmentUser, sessionId: string) =>
 export const releaseSession = (user: AssignmentUser, sessionId: string) =>
   assignment(user, sessionId, "release");
 
+/** The closure that forbids this one-off session, in words, or null. Same rule as the server. */
+export async function closedReason(
+  user: AssignmentUser,
+  session: Pick<CreateSessionInput, "date" | "startTime" | "endTime" | "location">,
+) {
+  const known =
+    user.role === "admin" ? undefined : (await db.slots.toArray()).map((s) => s.location);
+  return closureProblem(
+    (await getMeta("closures")) ?? [],
+    session,
+    (await getMeta("venues")) ?? [],
+    known,
+  );
+}
+
 /** One-off session (no slot): its creator becomes the coach. Returns the new id. */
 export async function createSession(
   user: AssignmentUser,
@@ -161,8 +177,8 @@ export async function createSession(
     const season = (await db.seasons.toArray()).find(
       (s) => s.startDate <= input.date && input.date <= s.endDate,
     );
-    if (isClosed((await getMeta("closures")) ?? [], input, (await getMeta("venues")) ?? []))
-      throw new LocalError("CONFLICT", "Établissement fermé sur ce créneau.");
+    const closed = await closedReason(user, input);
+    if (closed) throw new LocalError("CONFLICT", closed);
     if (!season) throw new LocalError("VALIDATION_ERROR", "Aucune saison ne couvre cette date.");
     if (season.status === "closed") throw new LocalError("SEASON_CLOSED");
     const at = now();
@@ -384,12 +400,13 @@ export async function setAllPresent(user: AssignmentUser, sessionId: string) {
   );
 }
 
-// --- swimmers (any coach may, SPEC H5: no assignment rule) ---
+// --- swimmers (any coach of the team may; the server puts theirs on trial, the screen says so at once) ---
 export async function createSwimmer(
   user: AssignmentUser,
   input: Omit<CreateSwimmerInput, "id">,
 ): Promise<string> {
   const id = uuidv7();
+  const trial = user.role !== "admin" || input.trial || !!input.sourceId;
   await db.transaction("rw", db.meta, db.swimmers, db.outbox, async () => {
     await checkOwner(user);
     const at = now();
@@ -403,6 +420,7 @@ export async function createSwimmer(
       birthDate: input.birthDate ?? null,
       notes: input.notes ?? null,
       emergency: input.emergency ?? null,
+      ...(trial && { trial }),
       archived: false,
       createdAt: at,
       updatedAt: at,
@@ -786,6 +804,22 @@ export const useGroupSummaries = () =>
       }))
       .sort(
         (a, b) => (a.priority ?? 100) - (b.priority ?? 100) || a.name.localeCompare(b.name, "fr"),
+      );
+  }, []);
+
+export type Member = Swimmer & { groupName: string };
+/** Every current card of the active groups on this device, by last name. */
+export const useMembers = () =>
+  useLiveQuery(async (): Promise<Member[]> => {
+    const [groups, swimmers] = await Promise.all([db.groups.toArray(), db.swimmers.toArray()]);
+    const names = new Map(groups.filter((g) => !g.archived).map((g) => [g.id, g.name]));
+    return swimmers
+      .filter((s) => !s.archived && names.has(s.groupId))
+      .map((s) => ({ ...s, groupName: names.get(s.groupId)! }))
+      .sort(
+        (a, b) =>
+          a.lastName.localeCompare(b.lastName, "fr") ||
+          a.firstName.localeCompare(b.firstName, "fr"),
       );
   }, []);
 

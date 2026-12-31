@@ -65,9 +65,20 @@ export function pushConfig() {
 const hour = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const preferences = z.object({
   active: z
-    .array(z.enum(["reminder", "missed", "closed", "message", "replacement", "backup", "vacancy"]))
+    .array(
+      z.enum([
+        "reminder",
+        "missed",
+        "closed",
+        "message",
+        "replacement",
+        "trial",
+        "backup",
+        "vacancy",
+      ]),
+    )
     .min(1)
-    .max(7),
+    .max(8),
   from: hour,
   to: hour,
 });

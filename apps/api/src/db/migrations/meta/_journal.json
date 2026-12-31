@@ -239,6 +239,13 @@
       "when": 1798702956078,
       "tag": "0033_enrollment_days",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1798721767065,
+      "tag": "0034_trials",
+      "breakpoints": true
     }
   ]
 }
