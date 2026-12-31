@@ -61,7 +61,9 @@ Ce compte consulte le planning sans le modifier. Écrire à un administrateur da
 
 ### Ce que fait une fermeture
 
-Les séances prévues sans pointage sont suspendues. Celles qui ont déjà un appel sont conservées. Une séance qui touche la plage fermée est suspendue en entier : une fermeture de 17 h à 18 h suspend un cours de 16 h 30 à 17 h 30. Sur plusieurs jours, la plage se répète chaque jour.
+Les séances prévues sont suspendues : elles disparaissent du planning et personne ne peut plus faire l’appel. À partir du jour même, un appel commencé est bloqué aussi. Ses pointages reviennent si la fermeture est retirée. Les appels terminés sont conservés.
+
+Une séance qui touche la plage fermée est suspendue en entier : une fermeture de 17 h à 18 h suspend un cours de 16 h 30 à 17 h 30. Sur plusieurs jours, la plage se répète chaque jour.
 
 Les heures suspendues ne comptent plus dans les prévisions de la trésorerie. Une fermeture concerne **tout le club**, même les groupes que ce compte ne voit pas.
 

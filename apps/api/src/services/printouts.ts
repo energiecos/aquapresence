@@ -157,7 +157,8 @@ export async function rollCallPdf(db: Db, user: AuthUser, sessionId: string) {
 
 export async function weekPdf(db: Db, user: AuthUser, date: string) {
   const { from, to } = weekRange(date);
-  const sessions = planning(db, user, { from, to });
+  // As on screen: a session suspended by a closure is not in the planning.
+  const sessions = planning(db, user, { from, to }).filter((s) => !s.facilityClosed);
   const { doc, body, bold, clean } = await newPdf("Planning de la semaine");
   const left = 28,
     width = 112,
@@ -213,10 +214,10 @@ export async function weekPdf(db: Db, user: AuthUser, date: string) {
         ...part(`${s.startTime} - ${s.endTime}`, bold, 10, 1, off ? grey : ink),
         ...part(s.groupName, bold, 9, 2, off ? grey : ink),
         ...(off
-          ? part(s.facilityClosed ? "FERMETURE" : "ANNULÉE", bold, 9, 1)
+          ? part("ANNULÉE", bold, 9, 1)
           : [
               ...part(s.location ?? "", body, 8, 2, grey),
-              ...part(laneText(s.laneUse, s), bold, 8, 5),
+              ...part(laneText(s.laneUse, s), bold, 8, 20),
               ...part(s.coachName ?? "Sans responsable", body, 8, 1),
             ]),
       ];

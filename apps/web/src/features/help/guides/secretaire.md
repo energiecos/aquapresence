@@ -99,7 +99,7 @@ Ouvrir **Groupes**, le groupe, puis **Dossier individuel** sous le nom. Vérifie
 
 ### « Y a-t-il cours pendant les vacances ? »
 
-Consulter **Planning** à la semaine voulue. Une séance suspendue porte la mention **Fermeture**.
+Consulter **Planning** à la semaine voulue. Les séances suspendues n’y figurent pas. Une ligne en haut indique combien sont masquées parce que le lieu est fermé.
 
 ### « Reste-t-il de la place ? »
 

@@ -8,6 +8,7 @@ allowBuilds:
 overrides:
   "exceljs>unzipper": 0.12.5
   "exceljs>uuid": 11.1.1
-  "archiver-utils>glob": 14.0.6
-  "workbox-build>glob": 14.0.6
+  "archiver-utils>glob": 15.0.14
+  "workbox-build>glob": 15.0.14
+  "minimatch@11": 11.0.31
   "@esbuild-kit/core-utils>esbuild": 0.25.12

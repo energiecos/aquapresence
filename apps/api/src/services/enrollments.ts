@@ -8,7 +8,15 @@ import {
 } from "@aquapresence/shared";
 import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { Db, DbLike } from "../db/index.js";
-import { attendance, enrollments, groups, seasons, sessions, swimmers } from "../db/schema.js";
+import {
+  attendance,
+  enrollments,
+  groups,
+  seasons,
+  sessions,
+  slots,
+  swimmers,
+} from "../db/schema.js";
 import { AppError } from "../errors.js";
 import { scopedGroups } from "./access.js";
 import type { AuthUser } from "./auth.js";
@@ -24,6 +32,7 @@ const periodOf = (row: typeof enrollments.$inferSelect): EnrollmentPeriod => ({
   seasonId: row.seasonId,
   startDate: row.startDate,
   endDate: row.endDate,
+  days: row.days,
 });
 
 // Relinking a dated record must never move a second identity, a camp or a pending recovery.
@@ -105,6 +114,14 @@ export function personalHistory(db: Db, user: AuthUser, id: string): PersonalHis
     .orderBy(sql`substr(${sessions.date},1,7)`, groups.name)
     .all();
   const admin = user.role === "admin";
+  const weekdays = new Map<string, number[]>();
+  for (const { id, day } of db
+    .selectDistinct({ id: slots.groupId, day: slots.weekday })
+    .from(slots)
+    .where(eq(slots.active, true))
+    .orderBy(slots.weekday)
+    .all())
+    weekdays.set(id, [...(weekdays.get(id) ?? []), day]);
   const candidates = admin
     ? db
         .select({ s: swimmers, e: enrollments })
@@ -158,6 +175,7 @@ export function personalHistory(db: Db, user: AuthUser, id: string): PersonalHis
           .where(eq(groups.archived, false))
           .orderBy(groups.priority, groups.name)
           .all()
+          .map((g) => ({ ...g, days: weekdays.get(g.id) ?? [] }))
       : [],
   };
 }

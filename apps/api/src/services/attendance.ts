@@ -7,7 +7,7 @@ import {
 } from "@aquapresence/shared";
 import { and, count, eq, inArray, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
 import type { Db, DbLike } from "../db/index.js";
-import { attendance, enrollments, sessions, swimmers } from "../db/schema.js";
+import { attendance, enrollments, onDay, sessions, swimmers } from "../db/schema.js";
 import { AppError } from "../errors.js";
 import { assertSessionWritable, loadSessionForWrite, requireTeam } from "./access.js";
 import { audit } from "./audit.js";
@@ -24,6 +24,7 @@ export function activeOn(date: string, seasonId: string) {
     and(
       eq(enrollments.seasonId, seasonId),
       sql`${date} between ${enrollments.startDate} and ${enrollments.endDate}`,
+      onDay(date),
     ),
   );
 }

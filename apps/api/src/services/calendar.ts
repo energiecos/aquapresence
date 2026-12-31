@@ -8,7 +8,7 @@ import {
   toParisTime,
   uuidv7,
 } from "@aquapresence/shared";
-import { and, eq, isNull, ne, or, sql } from "drizzle-orm";
+import { and, eq, gte, isNull, ne, or, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { Db, DbLike } from "../db/index.js";
 import { closures, notices, seasons, sessions } from "../db/schema.js";
@@ -21,7 +21,8 @@ export function assertOpen(db: DbLike, session: Parameters<typeof isClosed>[1]) 
     throw new AppError("CONFLICT", "L’établissement est fermé pendant ce créneau.");
 }
 
-// Only revert cancellations caused by a closure. Protect completed and already marked sessions.
+// Only revert cancellations caused by a closure. Completed sessions and past marks are protected.
+// From today on, a roll call already started is suspended too: its marks come back with the session.
 export function reconcileClosures(tx: DbLike, actor: string, delegated = false) {
   const cancelled: string[] = [],
     restored: string[] = [];
@@ -39,7 +40,10 @@ export function reconcileClosures(tx: DbLike, actor: string, delegated = false) 
           eq(sessions.facilityClosed, true),
           and(
             eq(sessions.status, "planned"),
-            sql`NOT EXISTS (SELECT 1 FROM attendance a WHERE a.session_id = ${sessions.id})`,
+            or(
+              gte(sessions.date, toParisDate(new Date().toISOString())),
+              sql`NOT EXISTS (SELECT 1 FROM attendance a WHERE a.session_id = ${sessions.id})`,
+            ),
           ),
         ),
       ),

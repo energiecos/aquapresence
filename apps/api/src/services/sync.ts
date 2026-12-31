@@ -341,6 +341,7 @@ export function bootstrap(db: Db, user: AuthUser, since?: string) {
           seasonId: enrollments.seasonId,
           startDate: enrollments.startDate,
           endDate: enrollments.endDate,
+          days: enrollments.days,
         },
       })
       .from(swimmers)

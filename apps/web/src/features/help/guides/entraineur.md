@@ -47,7 +47,7 @@ Si le bureau utilise les lignes d’eau, elles s’affichent avec la séance, pa
 
 ### Lieux et fermetures
 
-Une fermeture de bassin suspend aussi ses lignes. Une fermeture limitée à une ligne laisse les autres accessibles. Signaler au bureau tout lieu manquant dans la liste.
+Quand le bureau ferme un lieu, ses séances disparaissent du planning et leur appel est bloqué, même s’il était commencé. Une fermeture de bassin suspend aussi ses lignes. Une fermeture limitée à une ligne laisse les autres accessibles. Signaler au bureau tout lieu manquant dans la liste.
 
 ## Faire l’appel
 
@@ -56,6 +56,10 @@ Une fermeture de bassin suspend aussi ses lignes. Une fermeture limitée à une 
 Chercher le nom, puis toucher la ligne pour basculer entre présent et absent. Le bouton **…** ou un appui long donne accès au retard, à l’excuse, au commentaire et au contact d’urgence.
 
 **Tous présents** gagne du temps si presque tout le groupe est là. Corriger ensuite les exceptions. Ne jamais écrire d’information médicale.
+
+### Un nageur d’un autre groupe
+
+Le bureau peut inscrire un nageur dans un deuxième groupe pour certains jours. Il apparaît dans l’appel ces jours-là seulement. Sa fiche dans le groupe indique « le vendredi seulement ». S’il manque un jour prévu ou s’il apparaît à tort, demander au bureau de corriger ses jours.
 
 ### Retrouver les nageurs restants
 

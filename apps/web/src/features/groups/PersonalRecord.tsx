@@ -3,13 +3,16 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   dayFr,
+  daysLabel,
   formatDateFr,
+  toParisDate,
   type EnrollmentPeriod,
   type EnrollmentWrite,
   type PersonalHistory,
   type Swimmer,
 } from "@aquapresence/shared";
 import { api } from "../../lib/api";
+import { cn } from "../../lib/cn";
 import { syncNow } from "../../db/sync";
 import { Async } from "../admin/ui";
 import { Button } from "../../components/ui/Button";
@@ -17,15 +20,22 @@ import { Sheet } from "../../components/ui/Sheet";
 import { Select } from "../../components/ui/Select";
 import { Input } from "../../components/ui/Input";
 
-const range = (p: EnrollmentPeriod) => formatDateFr(p.startDate) + " – " + formatDateFr(p.endDate);
+const WEEK = [1, 2, 3, 4, 5, 6, 7];
+export const range = (p: EnrollmentPeriod) =>
+  formatDateFr(p.startDate) +
+  " – " +
+  formatDateFr(p.endDate) +
+  (p.days ? ` · ${daysLabel(p.days)} seulement` : "");
 
 export function PersonalRecord({
   swimmer,
   admin,
+  adding,
   close,
 }: {
   swimmer: Swimmer;
   admin: boolean;
+  adding?: boolean; // opens straight on the form for another group
   close: () => void;
 }) {
   const { user } = useAuth();
@@ -102,6 +112,7 @@ export function PersonalRecord({
                   key={data.updatedAt}
                   data={data}
                   swimmer={swimmer}
+                  adding={!!adding && !saved}
                   done={() => {
                     tell(true);
                     void q.refetch();
@@ -172,20 +183,74 @@ function Period({
     </>
   );
 }
+/** The weekdays this swimmer comes on. Nothing chosen = every session of the group. */
+function Days({
+  label,
+  trained,
+  value,
+  change,
+}: {
+  label: string;
+  trained: number[];
+  value: EnrollmentPeriod;
+  change: (p: EnrollmentPeriod) => void;
+}) {
+  const days = value.days ?? [];
+  const offered = trained.length
+    ? WEEK.filter((d) => trained.includes(d) || days.includes(d))
+    : WEEK;
+  const toggle = (d: number) => {
+    const next = days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort();
+    change({ ...value, days: next.length ? next : null });
+  };
+  return (
+    <div role="group" aria-label={"Jours · " + label} className="space-y-2">
+      <p className="font-semibold">Jours dans {label}</p>
+      <div className="flex flex-wrap gap-2">
+        {offered.map((d) => (
+          <button
+            key={d}
+            type="button"
+            aria-pressed={days.includes(d)}
+            className={cn(
+              "min-h-11 rounded-xl border-2 px-3 font-semibold capitalize",
+              days.includes(d) ? "border-brand bg-brand text-on-brand" : "border-line bg-surface",
+            )}
+            onClick={() => toggle(d)}
+          >
+            {daysLabel([d]).slice(3)}
+          </button>
+        ))}
+      </div>
+      <p className="text-sm text-muted">
+        {days.length
+          ? `Dans l’appel ${daysLabel(days)} seulement.`
+          : "Aucun jour choisi : dans tous les appels du groupe."}
+      </p>
+    </div>
+  );
+}
 function Edit({
   data,
   swimmer,
+  adding,
   done,
 }: {
   data: PersonalHistory;
   swimmer: Swimmer;
+  adding: boolean;
   done: () => void;
 }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [period, change] = useState(data.period ?? dates(data.seasons[0]!));
-  const [extra, enable] = useState(false);
-  const [second, adjust] = useState(dates(data.seasons[0]!));
+  const [extra, enable] = useState(adding);
+  const [second, adjust] = useState(() => {
+    const p = dates(data.seasons[0]!);
+    const today = toParisDate(new Date().toISOString());
+    // From today: past roll calls of the other group must not wait for this swimmer.
+    return today > p.startDate && today <= p.endDate ? { ...p, startDate: today } : p;
+  });
   const [groupId, choose] = useState("");
   const [other, link] = useState("");
   const [busy, wait] = useState(false);
@@ -194,6 +259,15 @@ function Edit({
   const candidate = matches.find((c) => c.id === other);
   const closed = !data.seasons.some((s) => s.id === period.seasonId);
   const [detach, ask] = useState(false);
+  const trained = (id: string) => data.groups.find((g) => g.id === id)?.days ?? [];
+  const own = data.memberships.find((m) => m.id === swimmer.id)?.group ?? "Son groupe";
+  // Without this, the swimmer is awaited twice that day.
+  const twice =
+    groupId === swimmer.groupId || candidate?.period
+      ? []
+      : (period.days ?? trained(swimmer.groupId)).filter((d) =>
+          (second.days ?? trained(groupId)).includes(d),
+        );
   async function separate() {
     wait(true);
     warn("");
@@ -247,7 +321,7 @@ function Edit({
     }
   }
   return (
-    <details className="border-t border-line pt-3">
+    <details open={adding} className="border-t border-line pt-3">
       <summary className="cursor-pointer font-bold min-h-11">Gérer les inscriptions</summary>
       <form
         onSubmit={(e) => {
@@ -263,6 +337,9 @@ function Edit({
             période.
           </p>
           <Period value={period} seasons={data.seasons} change={change} fixed={!!data.period} />
+          {!closed && (
+            <Days label={own} trained={trained(swimmer.groupId)} value={period} change={change} />
+          )}
           <label className="flex items-center gap-3 min-h-11">
             <input
               className="size-5 shrink-0"
@@ -293,7 +370,23 @@ function Edit({
               {candidate?.period ? (
                 <p className="font-semibold">Dates conservées · {range(candidate.period)}</p>
               ) : (
-                <Period value={second} seasons={data.seasons} change={adjust} />
+                <>
+                  <Period value={second} seasons={data.seasons} change={adjust} />
+                  {groupId && (
+                    <Days
+                      label={data.groups.find((g) => g.id === groupId)?.name ?? ""}
+                      trained={trained(groupId)}
+                      value={second}
+                      change={adjust}
+                    />
+                  )}
+                </>
+              )}
+              {twice.length > 0 && (
+                <p className="text-sm font-medium text-warn">
+                  Attendu dans les deux groupes {daysLabel(twice)}. Si ce n’est pas voulu, choisis
+                  aussi ses jours dans {own}, plus haut.
+                </p>
               )}
               {matches.length > 0 && (
                 <Select

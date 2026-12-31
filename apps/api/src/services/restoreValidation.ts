@@ -20,6 +20,7 @@ import {
   trainingInput,
   trainingText,
   emergencyContact,
+  enrollmentPeriod,
   lanePlan,
 } from "@aquapresence/shared";
 import type { Db } from "../db/index.js";
@@ -76,8 +77,12 @@ export function validateRestoredData(db: Db) {
     }
     for (const row of rows("SELECT emergency FROM swimmers WHERE emergency IS NOT NULL"))
       emergencyContact.nullable().parse(JSON.parse(String(row.emergency)));
-    for (const row of rows("SELECT start_date AS startDate,end_date AS endDate FROM enrollments"))
+    for (const row of rows(
+      "SELECT start_date AS startDate,end_date AS endDate,days FROM enrollments",
+    )) {
       period.parse(row);
+      enrollmentPeriod.shape.days.parse(row.days && JSON.parse(String(row.days)));
+    }
     for (const row of rows("SELECT start_date AS startDate,end_date AS endDate FROM camps"))
       period.parse(row);
     for (const row of rows("SELECT group_id AS groupId,minimum,maximum FROM capacity_rules"))

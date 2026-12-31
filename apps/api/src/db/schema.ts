@@ -392,9 +392,13 @@ export const enrollments = sqliteTable(
       .references(() => seasons.id),
     startDate: text("start_date").notNull(),
     endDate: text("end_date").notNull(),
+    days: text("days", { mode: "json" }).$type<number[] | null>(), // null = every session
   },
   (t) => [index("enrollment_person_idx").on(t.personId)],
 );
+/** The swimmer comes on the weekday of `date`: `days` holds a JSON list of ISO weekdays, or null. */
+export const onDay = (date: unknown, days: unknown = enrollments.days) =>
+  sql`(${days} IS NULL OR instr(${days}, (strftime('%w', ${date}) + 6) % 7 + 1))`;
 
 export const trash = sqliteTable(
   "trash",

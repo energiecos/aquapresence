@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  addLane,
   busyLanes,
+  freedLanes,
   laneLabel,
   laneParts,
   lanePlan,
@@ -124,6 +126,51 @@ describe("lanes", () => {
     expect(sharedLanes([early, others[1]!], others[1]!)).toEqual([]);
     expect(sharedLanes([late, others[1]!], others[1]!)).toEqual([2]);
   });
+  it("offers the lanes given back during a session, and adds one until the end", () => {
+    const use = (lanes: number[], steps: { at: number; lanes: number[] }[] = []) => ({
+      pool: "A",
+      count: 4,
+      lanes,
+      steps,
+      special: false,
+    });
+    const block = (id: string, startTime: string, endTime: string, u: ReturnType<typeof use>) => ({
+      id,
+      day: 1,
+      startTime,
+      endTime,
+      name: id,
+      use: u,
+    });
+    const own = block("Débutants", "18:00", "19:00", use([1]));
+    const others = [
+      own,
+      block("Ados", "17:00", "18:30", use([2])), // gone at 18:30
+      block("Masters", "18:00", "20:00", use([3, 4], [{ at: 40 + 5, lanes: [3] }])), // 4 at 18:45
+      block("Soir", "18:45", "20:00", use([4])), // and takes 4 back
+    ];
+    expect(freedLanes(others, own)).toEqual([{ lane: 2, at: 30 }]);
+    expect(freedLanes(others.slice(0, 3), own)).toEqual([
+      { lane: 2, at: 30 },
+      { lane: 4, at: 45 },
+    ]);
+    // Rounded up to a quarter of an hour counted from the start of this session.
+    expect(freedLanes(others, { ...own, startTime: "18:10" })).toEqual([{ lane: 2, at: 30 }]);
+    const more = addLane({ lanes: [1], steps: [] }, 2, 30);
+    expect(laneText({ ...own.use, ...more }, own)).toBe("Ligne 1, puis à 18:30 lignes 1 et 2");
+    expect(freedLanes(others, { ...own, use: { ...own.use, ...more } })).toEqual([]);
+    // Later changes keep the lane too, and the one at the same time is completed.
+    const steps = [
+      { at: 45, lanes: [1, 3] },
+      { at: 30, lanes: [] },
+      { at: 15, lanes: [4] },
+    ];
+    expect(addLane({ lanes: [1], steps }, 2, 30).steps).toEqual([
+      { at: 15, lanes: [4] },
+      { at: 30, lanes: [2] },
+      { at: 45, lanes: [1, 2, 3] },
+    ]);
+  });
   it("changes lanes during a session, from any quarter of an hour on", () => {
     const steps = [
       { at: 45, lanes: [] },
@@ -145,6 +192,9 @@ describe("lanes", () => {
     expect(laneText(use, { startTime: "18:10", endTime: "18:55" })).toBe(
       "Ligne 3, puis à 18:25 lignes 1 et 2",
     );
+    // A change to the same lanes, whatever their order, is not a change.
+    const same = { ...use!, lanes: [1, 2], steps: [{ at: 15, lanes: [2, 1] }, steps[0]!] };
+    expect(laneText(same, hours)).toBe("Lignes 1 et 2, puis à 18:45 aucune ligne");
     // One session changed on its own does not inherit the changes of its usual day.
     expect(laneUse(day, venues, { ...event, id: session })?.steps).toEqual([]);
     // Without lanes chosen for that day, the changes left over do not apply.

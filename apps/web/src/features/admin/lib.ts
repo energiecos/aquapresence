@@ -22,12 +22,17 @@ type PlanningRow = {
   days: PlanningSession[][];
 };
 
-/** Rows = groups that have a session this week, columns = `days`. `onlyFree` keeps live sessions without a coach. */
+/** Rows = groups that have a session this week, columns = `days`; a closed place hides its sessions. `onlyFree` keeps live sessions without a coach. */
 export function planningGrid(sessions: PlanningSession[], days: string[], onlyFree: boolean) {
   const rows = new Map<string, PlanningRow>();
   for (const s of sessions) {
     const col = days.indexOf(s.date);
-    if (col < 0 || (onlyFree && (s.coachId !== null || s.status === "cancelled"))) continue;
+    if (
+      col < 0 ||
+      s.facilityClosed ||
+      (onlyFree && (s.coachId !== null || s.status === "cancelled"))
+    )
+      continue;
     let row = rows.get(s.groupId);
     if (!row) {
       row = {

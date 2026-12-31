@@ -10,7 +10,7 @@ import {
   type LaneBoard,
   type LanePlan,
 } from "@aquapresence/shared";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { Db, DbLike } from "../db/index.js";
 import { groups, lanePlans, slots } from "../db/schema.js";
@@ -41,13 +41,16 @@ function board(db: Db): LaneBoard {
   const { venues } = readDirectory(db);
   const active = listGroups(db).filter((g) => !g.archived);
   const rows = db
-    .select({ slot: slots })
+    .select({
+      slot: slots,
+      swimmers: sql<number>`(SELECT count(*) FROM swimmers s LEFT JOIN enrollments e ON e.swimmer_id=s.id WHERE s.group_id = ${slots.groupId} AND s.archived = 0 AND (e.swimmer_id IS NULL OR (${parisNow().date} BETWEEN e.start_date AND e.end_date AND (e.days IS NULL OR instr(e.days, ${slots.weekday})))))`,
+    })
     .from(slots)
     .innerJoin(groups, eq(groups.id, slots.groupId))
     .where(and(eq(slots.active, true), eq(groups.archived, false)))
     .orderBy(slots.weekday, slots.startTime)
     .all()
-    .map((r) => r.slot);
+    .map((r) => ({ ...r.slot, swimmers: r.swimmers }));
   // The place most slots already use comes first: it is the pool proposed on the first visit.
   const uses = new Map<string, number>();
   for (const { location } of rows) {
@@ -130,10 +133,12 @@ export function registerLanes(app: FastifyInstance, db: Db) {
       (tx) => {
         const session = loadSessionForWrite(tx, sessionId);
         const { revision, plan } = readLanes(tx);
-        if (!revision || !laneReader(tx)(session))
+        const use = laneReader(tx)(session);
+        if (!revision || !use)
           throw new AppError("CONFLICT", "Cette séance n’utilise pas de lignes d’eau.");
         const sessions = { ...plan.sessions };
-        if (lanes) sessions[sessionId] = { date: session.date, lanes, steps };
+        // A page still open on 2.35 does not know the changes: keep those in force.
+        if (lanes) sessions[sessionId] = { date: session.date, lanes, steps: steps ?? use.steps };
         else delete sessions[sessionId];
         write(tx, { ...plan, sessions }, revision);
         audit(tx, req.user!.id, "lanes.session", "session", sessionId, { lanes, steps });

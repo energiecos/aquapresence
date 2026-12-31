@@ -119,17 +119,21 @@ export type LaneBlock = Hours & {
   day: string | number;
   name: string;
   use: LaneUse | null;
+  color?: string; // these two only for the preview
+  swimmers?: number;
 };
+const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 /** "18:00" + 30 → "18:30" */
 export function laneTime(startTime: string, at: number) {
-  const n = Number(startTime.slice(0, 2)) * 60 + Number(startTime.slice(3)) + at;
+  const n = minutes(startTime) + at;
   return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
 }
-/** One block for each period with its own lanes. A change after the end is ignored. */
+/** One block for each period with its own lanes. A change after the end, or to the same lanes, is ignored. */
 export function laneParts<T extends Hours & { use: LaneUse | null }>(block: T): T[] {
   if (!block.use) return [block];
   const use = block.use;
   const steps = use.steps
+    .filter((s, i) => laneLabel(s.lanes) !== laneLabel((use.steps[i - 1] ?? use).lanes))
     .map((s) => ({ startTime: laneTime(block.startTime, s.at), lanes: s.lanes }))
     .filter((s) => s.startTime < block.endTime);
   return [{ startTime: block.startTime, lanes: use.lanes }, ...steps].map((p, i) => ({
@@ -150,22 +154,61 @@ export function laneText(use: LaneUse | null | undefined, { startTime, endTime }
     })
     .join(", ");
 }
+/** The other blocks of the same pool that meet `own`. */
+export const laneNeighbours = <T extends LaneBlock>(blocks: readonly T[], own: LaneBlock) =>
+  blocks.filter(
+    (b) =>
+      b.id !== own.id &&
+      b.day === own.day &&
+      b.use &&
+      b.use.pool === own.use?.pool &&
+      b.startTime < own.endTime &&
+      b.endTime > own.startTime,
+  );
 /** Lanes of the same pool taken by others between the start and the end of `own`, with their names. */
 export function busyLanes(blocks: readonly LaneBlock[], own: LaneBlock) {
   const busy = new Map<number, string[]>();
-  for (const b of blocks.flatMap(laneParts)) {
-    if (
-      b.id === own.id ||
-      b.day !== own.day ||
-      !b.use ||
-      b.use.pool !== own.use?.pool ||
-      b.startTime >= own.endTime ||
-      b.endTime <= own.startTime
-    )
-      continue;
-    for (const n of b.use.lanes) busy.set(n, [...new Set([...(busy.get(n) ?? []), b.name])]);
-  }
+  for (const b of laneNeighbours(laneNeighbours(blocks, own).flatMap(laneParts), own))
+    for (const n of b.use!.lanes) busy.set(n, [...new Set([...(busy.get(n) ?? []), b.name])]);
   return busy;
+}
+/**
+ * Lanes the others give back during `own` and that stay free until its end: « ligne 2 à 18:30 ».
+ * `at` counts from the start of `own`, on the next quarter of an hour.
+ */
+export function freedLanes(blocks: readonly LaneBlock[], own: LaneBlock) {
+  const until = new Map<number, number>();
+  for (const b of laneNeighbours(laneNeighbours(blocks, own).flatMap(laneParts), own))
+    for (const n of b.use!.lanes) until.set(n, Math.max(until.get(n) ?? 0, minutes(b.endTime)));
+  return [...until]
+    .map(([lane, end]) => ({
+      lane,
+      at: Math.ceil((end - minutes(own.startTime)) / LANE_STEP) * LANE_STEP,
+    }))
+    .filter(
+      ({ lane, at }) =>
+        laneTime(own.startTime, at) < own.endTime &&
+        lane <= own.use!.count &&
+        laneParts(own).some(
+          (p) => p.endTime > laneTime(own.startTime, at) && !p.use!.lanes.includes(lane),
+        ),
+    )
+    .sort((a, b) => a.at - b.at || a.lane - b.lane);
+}
+/** The same lanes, plus one from `at` until the end. */
+export function addLane(value: { lanes: number[]; steps: LaneSteps }, lane: number, at: number) {
+  const steps = [...value.steps].sort((a, b) => a.at - b.at);
+  const before = steps.filter((s) => s.at <= at).at(-1)?.lanes ?? value.lanes;
+  return {
+    lanes: value.lanes,
+    steps: [
+      ...steps.filter((s) => s.at < at),
+      ...[{ at, lanes: before }, ...steps.filter((s) => s.at > at)].map((s) => ({
+        at: s.at,
+        lanes: [...new Set([...s.lanes, lane])].sort((a, b) => a - b),
+      })),
+    ],
+  };
 }
 export const sharedLanes = (blocks: readonly LaneBlock[], own: LaneBlock) => {
   const shared = laneParts(own).flatMap((part) => {

@@ -1,25 +1,34 @@
 import { and, eq, isNull, or, ne, sql } from "drizzle-orm";
-import { toParisDate } from "@aquapresence/shared";
+import { isoWeekday, toParisDate } from "@aquapresence/shared";
 import type { DbLike } from "../db/index.js";
 import { admissions, capacityRules, enrollments, sessions, swimmers } from "../db/schema.js";
 import { AppError } from "../errors.js";
 
-// Intervals are inclusive. Count starts before ends on the same calendar day.
+/** The busiest weekday decides: someone who only comes on Fridays leaves their place free the other days. */
 export function occupancy(
   tx: DbLike,
   id: string,
   today = toParisDate(new Date().toISOString()),
   projectionEnd?: string,
 ) {
+  const loads = [1, 2, 3, 4, 5, 6, 7].map((day) => occupancyOn(tx, id, day, today, projectionEnd));
+  return {
+    count: loads[isoWeekday(today) - 1]!.count,
+    peak: Math.max(...loads.map((l) => l.peak)),
+  };
+}
+// Intervals are inclusive. Count starts before ends on the same calendar day.
+function occupancyOn(tx: DbLike, id: string, day: number, today: string, projectionEnd?: string) {
   const edges: [string, number][] = [];
   let base = 0;
   const roster = tx
-    .select({ start: enrollments.startDate, end: enrollments.endDate })
+    .select({ start: enrollments.startDate, end: enrollments.endDate, days: enrollments.days })
     .from(swimmers)
     .leftJoin(enrollments, eq(enrollments.swimmerId, swimmers.id))
     .where(and(eq(swimmers.groupId, id), eq(swimmers.archived, false), isNull(swimmers.deletedAt)))
     .all();
   for (const r of roster) {
+    if (r.days && !r.days.includes(day)) continue;
     if (!r.start || !r.end) {
       if (!projectionEnd) base++;
     } else if (projectionEnd && r.start > projectionEnd) continue;
@@ -41,7 +50,7 @@ export function occupancy(
     )
     .all();
   for (const trial of trials)
-    if (!projectionEnd || trial.date <= projectionEnd)
+    if (isoWeekday(trial.date) === day && (!projectionEnd || trial.date <= projectionEnd))
       edges.push([trial.date, 1], [trial.date, -1]);
   let load = base,
     peak = base,

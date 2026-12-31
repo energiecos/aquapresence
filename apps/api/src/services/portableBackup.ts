@@ -201,14 +201,16 @@ async function decode(db: Db, bytes: Buffer, passphrase: string) {
     // Columns added to an existing table, by the first version that has them.
     const without = (table: string, column: string) => (t: (typeof current)[number]) =>
       t.table === table ? { ...t, columns: t.columns.filter((c) => c !== column) } : t;
-    const before32 = current.map(without("swimmers", "emergency"));
+    const before37 = current.map(without("enrollments", "days"));
+    const before32 = before37.map(without("swimmers", "emergency"));
     const before30 = before32.map(without("sessions", "training"));
     const fill = (table: string, column: string) => {
       const at = current.find((t) => t.table === table)!.columns.indexOf(column);
       for (const row of copy.tables[table]!) row.splice(at, 0, null);
     };
     for (const [i, missing] of [
-      layout34, // 2.32 to 2.34, the only one with every column
+      [], // 2.35 and 2.36
+      layout34, // 2.32 to 2.34
       layout34, // 2.31
       layout30,
       layout29,
@@ -235,7 +237,7 @@ async function decode(db: Db, bytes: Buffer, passphrase: string) {
           createHash("sha256")
             .update(
               JSON.stringify(
-                (i ? (old ? before30 : before32) : current).filter(
+                (i > 1 ? (old ? before30 : before32) : before37).filter(
                   (t) => !missing.includes(t.table),
                 ),
               ),
@@ -243,7 +245,8 @@ async function decode(db: Db, bytes: Buffer, passphrase: string) {
             .digest("hex")
       ) {
         for (const table of missing) copy.tables[table] = [];
-        if (i) fill("swimmers", "emergency");
+        fill("enrollments", "days");
+        if (i > 1) fill("swimmers", "emergency");
         if (old) fill("sessions", "training");
         copy.schema = fingerprint(db);
         break;

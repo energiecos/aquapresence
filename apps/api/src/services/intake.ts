@@ -435,6 +435,7 @@ export function applyIntake(tx: DbLike, user: AuthUser, id: string) {
         seasonId: b.target.id,
         startDate: b.target.startDate,
         endDate: b.target.endDate,
+        days: old?.s.groupId === groupId ? old.p?.days : null,
       })
       .run();
     changed.add(groupId);

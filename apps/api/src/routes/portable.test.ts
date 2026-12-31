@@ -195,7 +195,7 @@ it("round-trips an encrypted PC copy with a preview, admin password, retained au
     expect(
       db.$client.prepare("SELECT active,password_hash FROM users WHERE id=?").get(w.coach.id),
     ).toEqual({ active: 0, password_hash: "disabled" });
-    expect(db.select().from(enrollments).get()).toEqual(linked);
+    expect(db.select().from(enrollments).get()).toEqual({ ...linked, days: null });
     expect(
       db
         .select()
@@ -342,6 +342,7 @@ it("restores a local server backup only after preview and rejects a different di
 }, 20000);
 
 it.each([
+  "2.36",
   "2.34",
   "2.31",
   "2.30",
@@ -389,7 +390,8 @@ it.each([
           updatedAt: at,
         })
         .run();
-      sql.exec("DROP TABLE lane_plan;");
+      sql.exec("ALTER TABLE enrollments DROP COLUMN days;");
+      if (minor < 35) sql.exec("DROP TABLE lane_plan;");
       if (minor < 32) sql.exec("ALTER TABLE swimmers DROP COLUMN emergency;");
       if (minor < 31) sql.exec("DROP TABLE member_files;");
       if (minor < 30) sql.exec("DROP TABLE trainings; ALTER TABLE sessions DROP COLUMN training;");

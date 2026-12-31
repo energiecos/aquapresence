@@ -2,9 +2,15 @@
 
 Historique reconstitué à partir des livraisons du club. Les numéros correspondent aux archives ZIP. Pour la prochaine publication, déplacer les entrées « À venir » dans une section datée, préciser le numéro et les éventuelles opérations de migration.
 
-## À venir
+## 2.37.0 · Nageur dans deux groupes et aperçu du bassin du 31 décembre 2026
 
-- Ajouts, corrections et migrations à renseigner lors des prochains changements.
+- **Nageur dans un autre groupe certains jours** : une inscription peut être limitée à des jours de la semaine. Exemple : dans les Débutants le mardi et le jeudi, et dans l'appel des Compétiteurs le vendredi seulement. Bouton **Autre groupe** sous le nom du nageur, réservé aux administrateurs. Appel, planning, feuille imprimée, bilans et capacité en tiennent compte.
+- **Lignes qui se libèrent** : quand un autre groupe rend une ligne pendant la séance, un bouton propose de l'ajouter à partir de cette heure.
+- **Aperçu du bassin** heure par heure, avec une couleur par groupe, dans Lignes d'eau, dans le planning de la semaine et pendant le réglage d'une séance. Il remplace le tableau d'occupation.
+- **Bibliothèques** : celles signalées par le contrôle de sécurité sont à jour (glob, minimatch).
+- **Fermetures** : les séances d'un lieu fermé disparaissent du planning et de son PDF, avec le nombre de séances masquées. L'appel est bloqué pour tous, même s'il était commencé le jour même. Les pointages reviennent si la fermeture est retirée. Les appels terminés ne changent pas.
+- **Lignes d'eau** : une page restée ouverte pendant une mise à jour n'efface plus les changements en cours de séance. Un changement vers les mêmes lignes n'est plus affiché. Le planning en PDF n'est plus coupé avec de nombreux changements. Le message « Modifications non enregistrées » n'apparaît plus à tort.
+- Migration automatique `0033_enrollment_days.sql`, une colonne ajoutée. Les inscriptions existantes gardent tous leurs jours. Les anciennes copies `.aqua` restent acceptées. Après la mise à jour, chaque téléphone relit toutes ses données une fois. Les fermetures déjà enregistrées s'appliquent aux appels commencés à la prochaine modification d'une fermeture.
 
 ## 2.36.0 · Lignes d'eau en cours de séance du 29 décembre 2026
 

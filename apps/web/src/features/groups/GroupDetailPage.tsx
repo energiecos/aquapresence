@@ -1,4 +1,4 @@
-import { PersonalRecord } from "./PersonalRecord";
+import { PersonalRecord, range } from "./PersonalRecord";
 import { plain, formatDateFr, type Swimmer } from "@aquapresence/shared";
 import { useState } from "react";
 import { Link, useParams, useLocation } from "react-router";
@@ -100,6 +100,11 @@ function SwimmersTab({ detail }: { detail: GroupDetail }) {
   const [showArchived, setShowArchived] = useState(false);
   const [editing, setEditing] = useState<Swimmer | "new" | null>(null);
   const [record, openRecord] = useState<Swimmer>();
+  const [adding, setAdding] = useState(false); // the record opens on the form for another group
+  const open = (s: Swimmer, add = false) => {
+    setAdding(add);
+    openRecord(s);
+  };
   const [moving, setMoving] = useState<Swimmer | null>(null);
   const [deleting, setDeleting] = useState<Swimmer | null>(null);
   const [removing, setRemoving] = useState(false);
@@ -198,7 +203,13 @@ function SwimmersTab({ detail }: { detail: GroupDetail }) {
           <li key={s.id}>
             <Card
               {...menu.on(`${s.lastName.toLocaleUpperCase("fr")} ${s.firstName}`, [
-                { label: "Dossier individuel", icon: "account", onSelect: () => openRecord(s) },
+                { label: "Dossier individuel", icon: "account", onSelect: () => open(s) },
+                user.role === "admin" &&
+                  !s.archived && {
+                    label: "Ajouter à un autre groupe",
+                    icon: "groups",
+                    onSelect: () => open(s, true),
+                  },
                 ...actions(s),
               ])}
               className={cn(
@@ -211,18 +222,23 @@ function SwimmersTab({ detail }: { detail: GroupDetail }) {
                   <h3 className="text-lg font-bold wrap-anywhere">
                     {s.lastName.toLocaleUpperCase("fr")} {s.firstName}
                   </h3>
-                  {s.period && (
-                    <p className="text-sm text-muted">
-                      {formatDateFr(s.period.startDate)} – {formatDateFr(s.period.endDate)}
-                    </p>
-                  )}
+                  {s.period && <p className="text-sm text-muted">{range(s.period)}</p>}
                   <button
                     type="button"
                     className="text-brand font-semibold min-h-11 underline underline-offset-4"
-                    onClick={() => openRecord(s)}
+                    onClick={() => open(s)}
                   >
                     Dossier individuel
                   </button>
+                  {user.role === "admin" && !s.archived && (
+                    <button
+                      type="button"
+                      className="ml-4 min-h-11 font-semibold text-brand underline underline-offset-4"
+                      onClick={() => open(s, true)}
+                    >
+                      Autre groupe
+                    </button>
+                  )}
                   {(s.birthYear || s.notes) && (
                     <p className="text-muted">
                       {[
@@ -264,6 +280,7 @@ function SwimmersTab({ detail }: { detail: GroupDetail }) {
         <PersonalRecord
           swimmer={record}
           admin={user.role === "admin"}
+          adding={adding}
           close={() => openRecord(undefined)}
         />
       )}

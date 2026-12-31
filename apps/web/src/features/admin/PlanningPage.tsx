@@ -12,7 +12,7 @@ import {
   type PlanningSession,
 } from "@aquapresence/shared";
 import { useState, type MouseEvent } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { CoachChip } from "../../components/ui/CoachChip";
@@ -23,6 +23,7 @@ import { usePdf } from "../exports/usePdf";
 import { AssignSessionsSheet } from "./AssignSessionsSheet";
 import { AssignSheet, type AssignTarget } from "./AssignSheet";
 import { EditSessionSheet } from "./EditSessionSheet";
+import { LaneDays } from "./LaneMap";
 import { LaneSheet, laneBlock } from "./Lanes";
 import { dayLabel, planningGrid } from "./lib";
 import { useAdminQuery } from "./query";
@@ -69,10 +70,13 @@ export function PlanningPage() {
     onlyFree,
   );
   const visible = shown.flatMap((r) => r.days.flat());
+  const closed = (q.data?.sessions ?? []).filter((s) => s.facilityClosed).length;
   const chosen = visible.filter((s) => picked?.includes(s.id));
 
   // Every session of the week, whatever the filters: a hidden one still takes its lanes.
-  const blocks = (q.data?.sessions ?? []).filter((s) => s.status !== "cancelled").map(laneBlock);
+  const blocks = (q.data?.sessions ?? [])
+    .filter((s) => s.status !== "cancelled" && !s.facilityClosed)
+    .map(laneBlock);
   const lanes = (s: PlanningSession) => {
     const words = s.status === "cancelled" ? "" : laneText(s.laneUse, s);
     if (!words) return null;
@@ -271,6 +275,16 @@ export function PlanningPage() {
           {note}
         </p>
       )}
+      {closed > 0 && (
+        <p className="mt-3 text-sm text-muted">
+          {closed > 1 ? `${closed} séances masquées` : "1 séance masquée"} : lieu fermé.{" "}
+          {canAccess(user, "closures") && (
+            <Link className="font-semibold text-brand" to="/admin/fermetures">
+              Voir les fermetures ›
+            </Link>
+          )}
+        </p>
+      )}
       <div className="mt-3">
         <Async q={q}>
           {() => {
@@ -318,11 +332,7 @@ export function PlanningPage() {
                               </span>
                             )}
                             {s.status === "cancelled" ? (
-                              s.facilityClosed ? (
-                                "Fermeture"
-                              ) : (
-                                "Annulée"
-                              )
+                              "Annulée"
                             ) : (
                               <CoachChip name={s.coachName} locked={s.coachLocked} />
                             )}
@@ -398,11 +408,7 @@ export function PlanningPage() {
                                     </span>
                                   )}
                                   {s.status === "cancelled" ? (
-                                    s.facilityClosed ? (
-                                      "Fermeture"
-                                    ) : (
-                                      "Annulée"
-                                    )
+                                    "Annulée"
                                   ) : (
                                     <CoachChip
                                       name={s.coachName}
@@ -424,6 +430,16 @@ export function PlanningPage() {
           }}
         </Async>
       </div>
+      {q.data && (
+        <div className="mt-5">
+          <LaneDays
+            title="Aperçu des lignes d’eau"
+            blocks={blocks}
+            dayName={(d) => dayLabel(String(d))}
+            today={today}
+          />
+        </div>
+      )}
       {removed.length > 0 && (
         <details className="mt-5 rounded-2xl border border-line/65 bg-surface p-4">
           <summary className="cursor-pointer font-semibold">

@@ -21,6 +21,7 @@ import {
   users,
   swimmers,
   enrollments,
+  onDay,
   closures,
 } from "../db/schema.js";
 import { AppError } from "../errors.js";
@@ -44,7 +45,7 @@ function sizesAt(db: DbLike, day: string) {
       and(
         isNull(swimmers.deletedAt),
         eq(swimmers.archived, false),
-        sql`(${enrollments.swimmerId} IS NULL OR ${day} BETWEEN ${enrollments.startDate} AND ${enrollments.endDate})`,
+        sql`(${enrollments.swimmerId} IS NULL OR (${day} BETWEEN ${enrollments.startDate} AND ${enrollments.endDate} AND ${onDay(day)}))`,
       ),
     )
     .groupBy(swimmers.groupId)

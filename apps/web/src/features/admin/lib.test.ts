@@ -21,6 +21,7 @@ describe("planningGrid", () => {
     session({ id: "b", date: "2026-12-15" }),
     session({ id: "c", groupId: "g2", groupName: "Anguilles", coachId: "c1" }),
     session({ id: "d", status: "cancelled", date: "2026-12-15" }),
+    session({ id: "f", status: "cancelled", facilityClosed: true }), // closed place: hidden
     session({ id: "e", date: "2026-12-20" }), // outside the week
   ];
 

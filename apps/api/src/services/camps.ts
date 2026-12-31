@@ -4,6 +4,7 @@ import {
   uuidv7,
   campInput,
   venueOverflow,
+  expectedOn,
   isClosed,
   supervisionIssue,
   isoWeekday,
@@ -182,7 +183,7 @@ function prepare(db: Db, p: CampInput) {
     if (full) throw conflict("Capacité insuffisante pour " + full + " le " + b.date + ".");
     const related = new Set(
       memberships
-        .filter(({ p }) => !p || (p.startDate <= b.date && p.endDate >= b.date))
+        .filter(({ p }) => expectedOn({ period: p ?? undefined }, b.date))
         .map(({ s }) => s.groupId),
     );
     if (events.some((s) => related.has(s.groupId) && overlaps(s)))

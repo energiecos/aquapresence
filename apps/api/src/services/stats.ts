@@ -62,7 +62,7 @@ export function stats(
     ? and(
         CALLED,
         sql`EXISTS (SELECT 1 FROM swimmers sw LEFT JOIN enrollments en ON en.swimmer_id=sw.id WHERE sw.id = ${swimmerId}
-        AND sw.group_id = ${sessions.groupId} AND sw.archived = 0 AND (en.swimmer_id IS NULL OR (${sessions.seasonId}=en.season_id AND ${sessions.date} BETWEEN en.start_date AND en.end_date) OR ${attendance.swimmerId} IS NOT NULL))`,
+        AND sw.group_id = ${sessions.groupId} AND sw.archived = 0 AND (en.swimmer_id IS NULL OR (${sessions.seasonId}=en.season_id AND ${sessions.date} BETWEEN en.start_date AND en.end_date AND en.days IS NULL) OR ${attendance.swimmerId} IS NOT NULL))`,
       )
     : isNotNull(attendance.sessionId);
   return db
@@ -116,7 +116,10 @@ export function groupStats(db: Db, f: StatFilter) {
     .map((g) => ({ ...g, rate: rate(g.present, g.retard, g.marks) }));
 }
 
-/** Active (non-archived) swimmers; their marks only count in sessions of their current group. */
+/**
+ * Active (non-archived) swimmers; their marks only count in sessions of their current group.
+ * Someone registered for some weekdays counts where they were marked: those days may have changed since.
+ */
 export function swimmerStats(db: Db, f: StatFilter): SwimmerStat[] {
   const coachClause = f.coachIds?.length
     ? sql` AND s2.coach_id IN (${sql.join(
@@ -126,7 +129,7 @@ export function swimmerStats(db: Db, f: StatFilter): SwimmerStat[] {
     : sql``;
   const denominator = sql<number>`(SELECT count(*) FROM sessions s2 WHERE s2.group_id = ${swimmers.groupId}
     AND s2.deleted_at IS NULL AND s2.status = 'done' AND s2.date BETWEEN ${f.from} AND ${f.to}${coachClause}
-    AND (${enrollments.swimmerId} IS NULL OR EXISTS (SELECT 1 FROM attendance am WHERE am.session_id=s2.id AND am.swimmer_id=${swimmers.id}) OR (s2.season_id=${enrollments.seasonId} AND s2.date BETWEEN ${enrollments.startDate} AND ${enrollments.endDate}))
+    AND (${enrollments.swimmerId} IS NULL OR EXISTS (SELECT 1 FROM attendance am WHERE am.session_id=s2.id AND am.swimmer_id=${swimmers.id}) OR (s2.season_id=${enrollments.seasonId} AND s2.date BETWEEN ${enrollments.startDate} AND ${enrollments.endDate} AND ${enrollments.days} IS NULL))
     AND EXISTS (SELECT 1 FROM attendance a2 WHERE a2.session_id = s2.id))`;
   return db
     .select({

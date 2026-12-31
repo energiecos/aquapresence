@@ -105,13 +105,25 @@ Un groupe peut rendre ou prendre des lignes avant la fin, par exemple les lignes
 
 **Retirer** supprime un changement. Si le créneau est déplacé, les changements suivent : une demi-heure après le début reste une demi-heure après le début. Un changement prévu après la fin du créneau est ignoré.
 
+### Récupérer une ligne qui se libère
+
+Quand un autre groupe rend une ligne pendant le créneau, un bouton la propose avec l’heure, par exemple **Ajouter la ligne 2 à 18:30**. Un toucher l’ajoute de cette heure jusqu’à la fin, puis il faut enregistrer. Seules les lignes libres jusqu’à la fin du créneau sont proposées.
+
+Le bouton apparaît dans la carte du groupe, à côté du créneau, et dans **Lignes d’eau de cette séance** depuis le planning.
+
 ### Changer une seule séance
 
 Dans **Planning**, faire un clic droit ou un appui long sur la séance, puis choisir **Lignes d’eau de cette séance**. Les lignes peuvent aussi y changer en cours de séance. Les autres semaines ne changent pas. **Revenir aux lignes habituelles** retire l’exception.
 
-### Lire l’occupation du bassin
+### Voir l’aperçu du bassin
 
-Le tableau en bas de page montre, jour par jour, les lignes occupées, libres ou partagées, et le nombre approximatif de nageurs par ligne. Un créneau qui change de lignes occupe une rangée par période. Dans le **Planning**, la mention « partagé » signale une ligne prise deux fois.
+L’aperçu dessine le bassin heure par heure : une colonne par ligne, une couleur par groupe. Un espace vide est une ligne libre. Une ligne partagée est coupée en deux. La liste placée dessous donne le nombre approximatif de nageurs par ligne.
+
+- **Lignes d’eau → Aperçu de la semaine** montre la semaine habituelle. Il suit les choix en cours, avant l’enregistrement.
+- **Planning → Aperçu des lignes d’eau** montre les vraies séances de la semaine affichée, sans les séances supprimées ni les lieux fermés.
+- En changeant un jour ou une séance, un petit aperçu montre aussi les groupes voisins.
+
+Dans le **Planning**, la mention « partagé » signale une ligne prise deux fois.
 
 ### Où les lignes s’affichent
 
@@ -290,6 +302,23 @@ Un administrateur ouvre **Gérer les inscriptions**. Vérifier la saison, le pre
 
 Cocher **Ajouter une inscription ou un autre groupe**. Pour deux activités, laisser les périodes se chevaucher dans deux groupes différents. Pour un transfert, terminer la première période la veille du changement. Pour un retour, choisir le même groupe après la fin de la période précédente. Une saison clôturée ne se redéfinit pas.
 
+### Faire venir un nageur dans un autre groupe certains jours
+
+Exemple : Dupont nage avec les Débutants le mardi et le jeudi, et avec les Compétiteurs le vendredi seulement.
+
+1. Ouvrir **Groupes**, puis son groupe habituel. Sous son nom, choisir **Autre groupe**.
+2. Dans **Groupe de destination**, choisir les Compétiteurs.
+3. Dans **Jours dans Compétiteurs**, toucher **Vendredi**.
+4. Choisir **Enregistrer les inscriptions**.
+
+Il figure alors dans l’appel des Compétiteurs le vendredi seulement, et reste dans celui des Débutants. Sans jour choisi, il est dans tous les appels du groupe.
+
+Si les deux groupes s’entraînent le même jour, l’écran prévient qu’il est attendu deux fois. Choisir alors aussi ses jours dans son groupe habituel. Pour changer ou retirer les jours, ouvrir son **Dossier individuel** dans le groupe concerné, puis **Gérer les inscriptions**.
+
+Son taux de présence dans un groupe où il vient certains jours compte seulement les appels où il a été pointé. Pour la capacité du groupe, il prend une place uniquement ces jours-là.
+
+### Relier une fiche existante
+
 Si une fiche sans dates porte le même nom dans le groupe de destination, vérifier son identité avant de la relier. En cas de doute, annuler. Les identités liées partagent nom, prénom et naissance. Les notes et pointages restent propres à la fiche du groupe. Seul le bureau corrige une identité datée. En cas d’erreur, **Séparer cette fiche** la rend indépendante. Corriger ensuite son identité, car les anciennes valeurs ne sont pas rétablies.
 
 ### Après un import
@@ -414,7 +443,11 @@ Pour un seul bassin, reprendre le libellé exact du créneau. La casse et les es
 
 Saisir deux fois la même date, décocher **Journée entière** et renseigner les horaires. De 17 h à 18 h, un cours de 16 h 30 à 17 h 30 est suspendu en entier. Un cours débutant à 18 h reste disponible. Sur plusieurs jours, la plage se répète quotidiennement.
 
-Les séances planifiées sans pointage sont suspendues. Les séances déjà pointées, terminées et les saisons clôturées sont préservées. Corriger la période ou retirer la fermeture pour rétablir les séances suspendues si aucune autre fermeture ne les couvre. Une annulation manuelle reste valable.
+Les séances suspendues disparaissent du planning et de son PDF. Une ligne au-dessus du planning indique combien de séances sont masquées. Personne ne peut plus faire l’appel, pas même un administrateur.
+
+À partir du jour même, une séance dont l’appel est commencé est suspendue aussi. Ses pointages sont gardés et reviennent avec elle. Un appel terminé, un appel commencé un jour précédent et les saisons clôturées ne changent pas.
+
+Corriger la période ou retirer la fermeture pour rétablir les séances suspendues si aucune autre fermeture ne les couvre. Une annulation manuelle reste valable.
 
 ### Fermer un jour férié ou des vacances
 

@@ -191,7 +191,7 @@ function RollCall({ view }: { view: CallView }) {
               : write.code === "SEASON_CLOSED"
                 ? "Saison clôturée : lecture seule."
                 : write.code === "SESSION_CANCELLED"
-                  ? "Séance annulée : lecture seule."
+                  ? "Séance annulée ou lieu fermé : l’appel est bloqué."
                   : "Lecture seule."}
       </p>
       {actions.includes("claim") && (

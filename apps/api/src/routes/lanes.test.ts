@@ -111,6 +111,10 @@ it("changes lanes during a session, for one weekly slot or one session only", as
 
     const one = (body: object) => post(app, path + "/session", { sessionId: next, ...body }, admin);
     expect((await one({ lanes: [1, 2], steps })).json().laneUse).toMatchObject({ steps });
+    // Same for one session: only an explicit empty list removes the changes.
+    expect((await one({ lanes: [3] })).json().laneUse).toMatchObject({ lanes: [3], steps });
+    expect((await one({ lanes: [3], steps: [] })).json().laneUse.steps).toEqual([]);
+    expect((await one({ lanes: [1, 2], steps })).statusCode).toBe(200);
     expect((await one({ lanes: [1], steps: [{ at: 7, lanes: [1] }] })).statusCode).toBe(400);
     expect(
       (await get(app, "/api/sync/bootstrap", w.coachCookie)).json().lanes.sessions[next].steps,

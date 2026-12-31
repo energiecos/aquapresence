@@ -67,7 +67,7 @@ La séance quitte le planning, les statistiques et les heures de l’entraîneur
 3. Indiquer les dates, puis les heures si la fermeture ne dure pas toute la journée.
 4. **Enregistrer** et vérifier la semaine dans **Planning**.
 
-Les séances déjà pointées sont conservées. Supprimer la fermeture rétablit les séances suspendues.
+Les séances suspendues disparaissent du planning et leur appel est bloqué. Les appels terminés sont conservés. Supprimer la fermeture rétablit les séances suspendues.
 
 ### La limite de dix séances
 

@@ -8,7 +8,7 @@ import {
   type Venue,
   type DirectoryBoard,
 } from "@aquapresence/shared";
-import { and, eq, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { Db, DbLike } from "../db/index.js";
@@ -52,12 +52,7 @@ function preview(db: DbLike, current: DirectoryBoard, venues: Venue[]) {
   const changes = db
     .select()
     .from(sessions)
-    .where(
-      and(
-        notStarted(),
-        sql`NOT EXISTS(SELECT 1 FROM attendance a WHERE a.session_id=${sessions.id})`,
-      ),
-    )
+    .where(notStarted())
     .orderBy(sessions.date, sessions.startTime, sessions.id)
     .all()
     .flatMap((s) => {

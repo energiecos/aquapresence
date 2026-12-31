@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { toParisDate, parisToUtcIso } from "../packages/shared/src/index";
+import { addDays, toParisDate, parisToUtcIso, uuidv7 } from "../packages/shared/src/index";
 import { test, expect } from "@playwright/test";
 import { card } from "./helpers";
 import { AUTH } from "./login";
@@ -155,6 +155,8 @@ test("built PWA starts without network after first sync", async ({ page, context
 test("club tools: roster, payroll, exceptional closure and login announcement", async ({
   page,
 }) => {
+  const headers = { "X-Requested-With": "test" };
+  const day = addDays(toParisDate(new Date().toISOString()), 7); // next week: other tests count this one
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const dialog = page.getByRole("dialog");
   await page.goto("/admin/groupes");
@@ -163,15 +165,46 @@ test("club tools: roster, payroll, exceptional closure and login announcement", 
   await expect(dialog.getByRole("button", { name: /Télécharger/ }).first()).toBeVisible();
   await page.goto("/admin/tresorerie");
   await expect(page.getByRole("heading", { name: "Heures et taux par entraîneur" })).toBeVisible();
+  await page.goto(`/admin/planning?semaine=${day}`);
+  const { sessions } = await (
+    await page.request.get(`/api/admin/planning?from=${day}&to=${day}`, { headers })
+  ).json();
+  const created = await page.request.post("/api/sessions", {
+    headers,
+    data: {
+      id: uuidv7(),
+      groupId: sessions[0].groupId,
+      date: day,
+      startTime: "23:40",
+      endTime: "23:55",
+      location: "Site de test",
+    },
+  });
+  expect(created.ok(), await created.text()).toBe(true);
+  await page.reload();
+  const session = page.locator("button:visible", { hasText: "23:40" });
+  await expect(session).toBeVisible();
   await page.goto("/admin/fermetures");
   await button("Nouvelle fermeture").click();
   await dialog.getByLabel("Motif").fill("Bassin test en entretien");
   await dialog.getByLabel(/Lieu exact/).fill("Site de test");
+  await dialog.getByLabel("Fin incluse").fill(day);
+  await dialog.getByLabel("Début").fill(day);
   await button("Enregistrer").click();
   await expect(page.getByRole("heading", { name: "Bassin test en entretien" })).toBeVisible();
+  await page.goto(`/admin/planning?semaine=${day}`);
+  await expect(page.getByText("1 séance masquée : lieu fermé.")).toBeVisible();
+  await expect(session).toHaveCount(0);
+  await page.getByRole("link", { name: "Voir les fermetures" }).click();
   await button("Supprimer").click();
   await dialog.getByRole("button", { name: "Supprimer" }).click();
   await expect(page.getByText("Aucune fermeture enregistrée.")).toBeVisible();
+  await page.goto(`/admin/planning?semaine=${day}`);
+  await expect(session).toBeVisible();
+  await session.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Supprimer la séance" }).click();
+  await dialog.getByRole("button", { name: "Supprimer", exact: true }).click();
+  await expect(session).toHaveCount(0);
   await page.goto("/admin/alertes");
   await button("Nouvelle alerte").click();
   await dialog.getByLabel("Titre").fill("Réunion du club");
@@ -278,7 +311,7 @@ test("group clearly identifies the lead and substitute, with an accessible relea
   page,
 }) => {
   await page.goto("/admin/versions");
-  await expect(page.getByText("AquaPresence 2.36.0")).toBeVisible();
+  await expect(page.getByText("AquaPresence 2.37.0")).toBeVisible();
   await expect(page.getByText("AquaPresence 1.0.0")).toBeVisible();
   await page.goto("/admin/groupes");
   await page.getByRole("button", { name: "Nouveau", exact: true }).click();
@@ -646,6 +679,29 @@ test("admin dates a profile, opens its attendance history and registers another 
   await panel.getByLabel(/Je confirme que ces deux fiches/).check();
   await panel.getByRole("button", { name: "Enregistrer les inscriptions" }).click();
   await expect(linked).toBeVisible();
+});
+
+test("admin puts a swimmer on another group's list for one weekday only", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/groupes");
+  await page.getByRole("link", { name: /E2E Online iphone-14/ }).click();
+  await page.getByRole("button", { name: "Autre groupe" }).last().click();
+  const panel = page.getByRole("dialog");
+  const target = panel.getByLabel("Groupe de destination");
+  const choice = target.locator("option").filter({ hasText: "Débutants A" }).first();
+  await target.selectOption((await choice.getAttribute("value"))!);
+  const duplicates = panel.getByLabel("Fiches de même nom à vérifier");
+  if (await duplicates.count()) await duplicates.selectOption("new");
+  const days = panel.getByRole("group", { name: "Jours · Débutants A" });
+  await days.getByRole("button", { name: "mercredi" }).click();
+  await expect(days.getByText("Dans l’appel le mercredi seulement.")).toBeVisible();
+  await days.scrollIntoViewIfNeeded();
+  await panel.getByRole("button", { name: "Enregistrer les inscriptions" }).click();
+  await expect(panel.getByText("Inscriptions enregistrées.")).toBeVisible();
+  await expect(panel.getByText(/· le mercredi seulement$/)).toBeVisible();
+  await page.goto("/groupes");
+  await page.getByRole("link", { name: /^Débutants A/ }).click();
+  await expect(page.getByText(/· le mercredi seulement$/)).toBeVisible();
 });
 
 test("admin manages capacity, waiting order and a free-place alert", async ({ page }) => {
@@ -1129,7 +1185,10 @@ test("lanes: switched on, set by group and by day, changed for one session, swit
   const label = (await day.getAttribute("aria-label"))!.replace("Changer ce jour · ", "");
   await day.click();
   await lane(5, page.getByRole("group", { name: label, exact: true })).click();
-  await expect(page.getByRole("table").getByText("Occupée").first()).toBeAttached();
+  const preview = page.getByRole("region", { name: "Aperçu de la semaine" });
+  const weekday = /(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche)/i.exec(label)![0];
+  await preview.getByRole("button", { name: weekday, exact: false }).click();
+  await expect(preview.getByText("Ligne 5", { exact: true })).toBeVisible();
   // The same day, other lanes from a quarter of an hour after the start.
   await page
     .getByRole("button", { name: `Changer de lignes en cours de séance · ${label}`, exact: true })
@@ -1137,6 +1196,7 @@ test("lanes: switched on, set by group and by day, changed for one session, swit
   await page.getByRole("combobox", { name: "À partir de" }).selectOption({ index: 0 });
   const later = page.getByRole("group", { name: `${label} · à partir de ` });
   await lane(4, later).click();
+  await expect(preview.getByText("Lignes 4 et 5", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Lignes d’eau enregistrées.")).toBeVisible();
   await page.reload();
@@ -1174,6 +1234,19 @@ test("lanes: switched on, set by group and by day, changed for one session, swit
   await lane(2, page.getByRole("group", { name: /à partir de 00:15$/ })).click();
   await page.getByRole("dialog").getByRole("button", { name: "Enregistrer" }).click();
   await expect(session).toContainText("Lignes 1 et 2, puis à 00:15 ligne 1");
+  // The other group is offered that lane, from that time.
+  const other = page
+    .getByRole("row", { name: /^E2E Voisin desktop/ })
+    .getByRole("button", { name: /00:00/ });
+  await other.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Lignes d’eau de cette séance" }).click();
+  await page.getByRole("button", { name: "Ajouter la ligne 2 à 00:15" }).click();
+  await expect(page.getByRole("button", { name: /^Ajouter la ligne/ })).toHaveCount(0);
+  await page.getByRole("dialog").getByRole("button", { name: "Enregistrer" }).click();
+  await expect(other).toContainText("Ligne 3, puis à 00:15 lignes 2 et 3");
+  await expect(
+    page.getByRole("region", { name: "Aperçu des lignes d’eau" }).getByText("Lignes 2 et 3"),
+  ).toBeVisible();
   await page.goto("/");
   await expect(
     card(page, "E2E Lignes").getByText("Lignes 1 et 2, puis à 00:15 ligne 1"),

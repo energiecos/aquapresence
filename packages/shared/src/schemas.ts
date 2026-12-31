@@ -96,6 +96,12 @@ export const enrollmentPeriod = z.object({
   seasonId: idSchema,
   startDate: dateSchema,
   endDate: dateSchema,
+  // ISO weekdays this swimmer comes on: « le vendredi seulement ». null = every session of the group.
+  days: z
+    .array(z.int().min(1).max(7))
+    .min(1)
+    .refine((d) => new Set(d).size === d.length)
+    .nullish(),
 });
 /** Someone to call for a swimmer. Entered by the office, read by the team. */
 export const emergencyContact = z.object({
@@ -573,7 +579,8 @@ export const laneBoard = z.object({
   venues: venueList,
   places: z.array(z.string()), // names worth proposing for a pool
   groups: z.array(adminGroupSchema), // in use only, like their slots
-  slots: z.array(slotSchema),
+  // `swimmers`: how many are awaited that weekday, whatever their usual group.
+  slots: z.array(slotSchema.extend({ swimmers: z.int() })),
 });
 export type LaneBoard = z.infer<typeof laneBoard>;
 export const saveLanesInput = z.strictObject({

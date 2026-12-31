@@ -13,6 +13,7 @@ import {
   venueDirectory,
   swimmers,
   enrollments,
+  onDay,
   sessions,
   slots,
   closures,
@@ -78,7 +79,7 @@ export function assertVenueSize(
       and(
         isNull(swimmers.deletedAt),
         ne(swimmers.archived, true),
-        sql`(${enrollments.swimmerId} IS NULL OR ${event.date} BETWEEN ${enrollments.startDate} AND ${enrollments.endDate})`,
+        sql`(${enrollments.swimmerId} IS NULL OR (${event.date} BETWEEN ${enrollments.startDate} AND ${enrollments.endDate} AND ${onDay(event.date)}))`,
       ),
     )
     .groupBy(swimmers.groupId)

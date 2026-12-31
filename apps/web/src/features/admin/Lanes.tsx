@@ -1,7 +1,10 @@
 import {
+  addLane,
   busyLanes,
   formatDateFr,
+  freedLanes,
   LANE_STEP,
+  laneNeighbours,
   laneText,
   laneTime,
   type LaneBlock,
@@ -13,6 +16,7 @@ import { Button } from "../../components/ui/Button";
 import { Select } from "../../components/ui/Select";
 import { Sheet } from "../../components/ui/Sheet";
 import { cn } from "../../lib/cn";
+import { LaneMap } from "./LaneMap";
 import { dayLabel } from "./lib";
 import { useAdminWrite } from "./query";
 import { ErrorNote } from "./ui";
@@ -24,7 +28,51 @@ export const laneBlock = (s: PlanningSession): LaneBlock => ({
   endTime: s.endTime,
   name: s.groupName,
   use: s.laneUse ?? null,
+  color: s.groupColor,
+  swimmers: s.swimmerCount,
 });
+
+type Value = { lanes: number[]; steps: LaneSteps };
+/** Lanes that others give back while `block` is in the water: one tap takes them until the end. */
+export function FreedLanes({
+  block,
+  blocks,
+  onChange,
+}: {
+  block: LaneBlock; // with the lanes being edited
+  blocks: LaneBlock[];
+  onChange(value: Value): void;
+}) {
+  const freed = freedLanes(blocks, block);
+  if (!freed.length) return null;
+  return (
+    <div role="group" aria-label={`Lignes qui se libèrent · ${block.name}`} className="space-y-2">
+      <p className="text-sm font-semibold">Se libère pendant la séance</p>
+      <div className="flex flex-wrap gap-2">
+        {freed.map(({ lane, at }) => (
+          <Button
+            key={lane}
+            variant="secondary"
+            className="min-h-11 px-3 text-sm"
+            onClick={() => onChange(addLane(block.use!, lane, at))}
+          >
+            Ajouter la ligne {lane} à {laneTime(block.startTime, at)}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The part of the pool plan around one session, as it would be once saved. */
+export function LanesAround({ block, blocks }: { block: LaneBlock; blocks: LaneBlock[] }) {
+  return (
+    <div className="space-y-1">
+      <p className="text-sm font-semibold">Aperçu du bassin</p>
+      <LaneMap blocks={[...laneNeighbours(blocks, block), block]} />
+    </div>
+  );
+}
 
 /** One button per lane. A lane taken by another group stays allowed: two groups may share it. */
 export function LanePicker({
@@ -87,8 +135,8 @@ export function LaneTimeline({
   label: string;
   block: LaneBlock;
   blocks: LaneBlock[];
-  value: { lanes: number[]; steps: LaneSteps };
-  onChange(value: { lanes: number[]; steps: LaneSteps }): void;
+  value: Value;
+  onChange(value: Value): void;
 }) {
   const { lanes } = value;
   const time = (at: number) => laneTime(block.startTime, at);
@@ -194,6 +242,7 @@ function Fields({ session, blocks, onClose, onSaved }: Props & { session: Planni
   const save = useAdminWrite("POST");
   const use = session.laneUse!;
   const [value, setValue] = useState({ lanes: use.lanes, steps: use.steps });
+  const block = { ...laneBlock(session), use: { ...use, ...value } };
   const send = (next: typeof value | null) =>
     save.mutate(
       { path: "/lanes/session", body: { sessionId: session.id, ...(next ?? { lanes: null }) } },
@@ -217,11 +266,13 @@ function Fields({ session, blocks, onClose, onSaved }: Props & { session: Planni
       </p>
       <LaneTimeline
         label={`Lignes du bassin ${use.pool}`}
-        block={laneBlock(session)}
+        block={block}
         blocks={blocks}
         value={value}
         onChange={setValue}
       />
+      <FreedLanes block={block} blocks={blocks} onChange={setValue} />
+      <LanesAround block={block} blocks={blocks} />
       <p className="text-sm text-muted">
         Cette séance seulement. Les entraîneurs voient le changement à leur prochaine
         synchronisation. En pointillé : ligne déjà prise au même moment.

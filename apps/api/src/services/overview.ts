@@ -2,7 +2,7 @@
 import { dayFr, addDays, sessionSchema } from "@aquapresence/shared";
 import { and, eq, gte, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import type { Db } from "../db/index.js";
-import { attendance, groups, seasons, sessions, slots, users } from "../db/schema.js";
+import { attendance, groups, onDay, seasons, sessions, slots, users } from "../db/schema.js";
 import { planningGroups } from "./access.js";
 import type { AuthUser } from "./auth.js";
 import { laneReader } from "./lanes.js";
@@ -36,7 +36,7 @@ export function planning(
       groupColor: groups.color,
       coachName: users.displayName,
       attendanceCount: sql<number>`(SELECT count(*) FROM attendance WHERE attendance.session_id = ${sessions.id})`,
-      swimmerCount: sql<number>`(SELECT count(*) FROM swimmers LEFT JOIN enrollments e ON e.swimmer_id=swimmers.id WHERE swimmers.group_id = ${sessions.groupId} AND swimmers.archived = 0 AND (e.swimmer_id IS NULL OR (e.season_id=${sessions.seasonId} AND ${sessions.date} BETWEEN e.start_date AND e.end_date)))`,
+      swimmerCount: sql<number>`(SELECT count(*) FROM swimmers LEFT JOIN enrollments e ON e.swimmer_id=swimmers.id WHERE swimmers.group_id = ${sessions.groupId} AND swimmers.archived = 0 AND (e.swimmer_id IS NULL OR (e.season_id=${sessions.seasonId} AND ${sessions.date} BETWEEN e.start_date AND e.end_date AND ${onDay(sessions.date, sql`e.days`)})))`,
     })
     .from(sessions)
     .innerJoin(groups, eq(groups.id, sessions.groupId))

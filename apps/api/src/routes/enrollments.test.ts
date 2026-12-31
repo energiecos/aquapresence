@@ -1,10 +1,11 @@
 import { it, expect } from "vitest";
 import { eq } from "drizzle-orm";
-import { addDays, uuidv7 } from "@aquapresence/shared";
+import { addDays, isoWeekday, uuidv7 } from "@aquapresence/shared";
 import { adminWorld, get, post, patch, put } from "../test-utils.js";
-import { groups, swimmers, attendance, enrollments, seasons } from "../db/schema.js";
+import { groups, swimmers, attendance, enrollments, seasons, sessions } from "../db/schema.js";
 import { stats, swimmerStats } from "../services/stats.js";
 import { assertCallComplete } from "../services/attendance.js";
+import { occupancy } from "../services/capacity.js";
 
 async function setup() {
   const w = await adminWorld(),
@@ -214,7 +215,7 @@ it("links two independent dated profiles only after confirmation and preserves d
     w.mark(w.addSession(0, { groupId: other, status: "done" }), id);
     expect((await w.save({})).statusCode).toBe(200);
     const current = (await w.record()).json();
-    expect(current.candidates[0].period).toEqual(dates);
+    expect(current.candidates[0].period).toEqual({ ...dates, days: null });
     expect((await w.record(w.coachCookie)).json().candidates).toEqual([]);
     const attach = (p: typeof dates, confirm: boolean) =>
       w.save({
@@ -271,6 +272,87 @@ it("refuses to take a dated profile from another linked identity and blocks a sa
       ).statusCode,
     ).toBe(409);
     expect(db.select().from(enrollments).all()).toHaveLength(2);
+  } finally {
+    await w.app.close();
+  }
+});
+
+it("puts a swimmer on the list of another group on the chosen weekdays only", async () => {
+  const w = await setup();
+  try {
+    const { db, app, id, save, other, period, today, adminCookie } = w;
+    const day = isoWeekday(today);
+    const before = isoWeekday(addDays(today, -1));
+    const coachId = w.admin.id;
+    // Fridays with the other group, the other days at home.
+    const mine = { ...period, days: [before] };
+    const extra = { groupId: other, period: { ...period, days: [day] } };
+    expect((await save({ period: { ...period, days: [] } })).statusCode).toBe(400);
+    expect((await save({ period: { ...period, days: [8] } })).statusCode).toBe(400);
+    const saved = await save({ period: mine, extra });
+    expect(saved.statusCode, saved.body).toBe(200);
+    const visitor = db.select().from(swimmers).where(eq(swimmers.groupId, other)).get()!.id;
+
+    const home = { today: w.addSession(0, { coachId }), before: w.addSession(-1, { coachId }) };
+    const away = {
+      today: w.addSession(0, { groupId: other, coachId }),
+      before: w.addSession(-1, { groupId: other, coachId }),
+    };
+    const call = async (sessionId: string, swimmerId: string) =>
+      (
+        await put(
+          app,
+          `/api/sessions/${sessionId}/attendance`,
+          { entries: [{ swimmerId, status: "present", updatedAt: new Date().toISOString() }] },
+          adminCookie,
+        )
+      ).statusCode;
+    const range = `from=${addDays(today, -1)}&to=${today}`;
+    const awaited = Object.fromEntries(
+      (await get(app, "/api/admin/planning?" + range, adminCookie))
+        .json()
+        .sessions.map((s: { id: string; swimmerCount: number }) => [s.id, s.swimmerCount]),
+    );
+    expect(awaited).toMatchObject({
+      [home.today]: 0,
+      [home.before]: 1,
+      [away.today]: 1,
+      [away.before]: 0,
+    });
+    expect(await call(away.before, visitor)).toBe(400);
+    expect(await call(home.today, id)).toBe(400);
+    expect(await call(away.today, visitor)).toBe(200);
+    expect(await call(home.before, id)).toBe(200);
+    expect(() => assertCallComplete(db, away.today, other)).not.toThrow();
+
+    // Someone who comes another day does not take the same place.
+    const peer = uuidv7();
+    db.insert(swimmers)
+      .values({ ...w.profile, id: peer, groupId: other, firstName: "Test" })
+      .run();
+    db.insert(enrollments)
+      .values({ swimmerId: peer, personId: peer, ...period, days: [before] })
+      .run();
+    expect(occupancy(db, other)).toEqual({ count: 1, peak: 1 });
+
+    // Only the marked sessions count, and the phones receive the days.
+    db.update(sessions).set({ status: "done" }).run();
+    const f = { from: addDays(today, -5), to: today };
+    const rate = () => swimmerStats(db, f).find((s) => s.swimmerId === visitor);
+    expect(rate()).toMatchObject({ sessions: 1, present: 1, rate: 1 });
+    expect(stats(db, f, "month", visitor).map((s) => s.sessions)).toEqual([1]);
+    const phone = (await get(app, "/api/sync/bootstrap", adminCookie)).json().swimmers;
+    expect(phone.find((s: { id: string }) => s.id === visitor).period.days).toEqual([day]);
+
+    // An older page sends no days: they are kept. An explicit null brings every session back.
+    const edit = async (p: object) => {
+      const { updatedAt } = (await w.record()).json();
+      expect((await save({ updatedAt, period: p })).statusCode).toBe(200);
+      return (await w.record()).json().period.days;
+    };
+    expect(await edit(period)).toEqual([before]);
+    expect(await edit({ ...period, days: null })).toBeNull();
+    expect(await call(home.today, id)).toBe(200);
   } finally {
     await w.app.close();
   }

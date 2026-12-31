@@ -1,7 +1,7 @@
 import { addDays, isoWeekday, uuidv7 } from "@aquapresence/shared";
 import { expect, it } from "vitest";
-import { adminWorld, get, patch, post } from "../test-utils.js";
-import { sessions, swimmers } from "../db/schema.js";
+import { adminWorld, get, patch, post, put } from "../test-utils.js";
+import { attendance, sessions, swimmers } from "../db/schema.js";
 import { ensureSessionsForRange } from "../services/sessionFactory.js";
 
 it("manages team defaults, simultaneous groups and reversible overlapping closures", async () => {
@@ -73,6 +73,90 @@ it("manages team defaults, simultaneous groups and reversible overlapping closur
     }
     expect(rows().find((r) => r.id === manual)?.status).toBe("cancelled");
     expect(rows().filter((r) => r.date === tomorrow && r.status === "planned")).toHaveLength(2);
+  } finally {
+    await w.app.close();
+  }
+});
+
+it("blocks the roll call of a closed day, even started, and gives its marks back afterwards", async () => {
+  const w = await adminWorld();
+  try {
+    const { db, app, groupId, adminCookie: admin, coachCookie: coach } = w;
+    const swimmerId = uuidv7();
+    const at = new Date().toISOString();
+    db.insert(swimmers)
+      .values({
+        id: swimmerId,
+        groupId,
+        firstName: "Léo",
+        lastName: "Test",
+        createdAt: at,
+        updatedAt: at,
+      })
+      .run();
+    const add = (days: number, status: "planned" | "done" = "planned") => {
+      const id = w.addSession(days, { status, coachId: w.coach.id });
+      db.insert(attendance)
+        .values({
+          sessionId: id,
+          swimmerId,
+          status: "present",
+          updatedAt: at,
+          updatedBy: w.coach.id,
+        })
+        .run();
+      return id;
+    };
+    const past = add(-1),
+      started = add(0),
+      done = add(0, "done"),
+      empty = w.addSession(1, { coachId: w.coach.id });
+    const status = (id: string) =>
+      db
+        .select()
+        .from(sessions)
+        .all()
+        .find((s) => s.id === id)?.status;
+    const period = {
+      reason: "Panne de chauffage",
+      location: "",
+      startDate: addDays(w.today, -1),
+      endDate: addDays(w.today, 1),
+      startTime: "00:00",
+      endTime: "24:00",
+    };
+    const closure = await post(app, "/api/admin/calendar/closures", period, admin);
+    expect(closure.statusCode, closure.body).toBe(200);
+    expect([past, started, done, empty].map(status)).toEqual([
+      "planned", // swum before the closure was entered
+      "cancelled",
+      "done",
+      "cancelled",
+    ]);
+    const call = (id: string, cookie: string) =>
+      put(
+        app,
+        `/api/sessions/${id}/attendance`,
+        { entries: [{ swimmerId, status: "absent", updatedAt: new Date().toISOString() }] },
+        cookie,
+      );
+    for (const id of [started, empty])
+      for (const cookie of [coach, admin])
+        expect((await call(id, cookie)).json().error.code).toBe("SESSION_CANCELLED");
+    await app.inject({
+      method: "DELETE",
+      url: "/api/admin/calendar/closures/" + closure.json().id,
+      headers: { cookie: admin, "x-requested-with": "test" },
+    });
+    expect([started, empty].map(status)).toEqual(["planned", "planned"]);
+    expect(
+      db
+        .select()
+        .from(attendance)
+        .all()
+        .map((a) => a.status),
+    ).toEqual(["present", "present", "present"]);
+    expect((await call(started, coach)).statusCode).toBe(200);
   } finally {
     await w.app.close();
   }

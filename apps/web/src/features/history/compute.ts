@@ -143,13 +143,15 @@ export function computeHistory(t: HistoryTables, f: HistoryFilter): History {
         (!f.groupId || s.groupId === f.groupId),
     )
     .sort((a, b) => groupName(a).localeCompare(groupName(b), "fr") || byName(a, b))
+    // Registered for some weekdays only: count where they were marked, like services/stats.ts.
     .map((s): SwimmerStat => {
       const n = { present: 0, absent: 0, excuse: 0, retard: 0 };
       let sessions = 0;
       for (const r of called)
         if (
           r.groupId === s.groupId &&
-          (registeredOn(s, r.date, seasonsBySession.get(r.id)) || status.has(cellKey(s.id, r.id)))
+          ((!s.period?.days && registeredOn(s, r.date, seasonsBySession.get(r.id))) ||
+            status.has(cellKey(s.id, r.id)))
         ) {
           sessions++;
           const st = status.get(cellKey(s.id, r.id));
@@ -219,7 +221,7 @@ export function personalWeeks(matrix: History["matrix"], swimmer: SwimmerStat) {
       (r) =>
         r.groupId === swimmer.groupId &&
         (!profile ||
-          registeredOn(profile, r.date) ||
+          (!profile.period?.days && registeredOn(profile, r.date)) ||
           matrix.status.has(cellKey(swimmer.swimmerId, r.id))),
     ),
     (row) => [matrix.status.get(cellKey(swimmer.swimmerId, row.id))],

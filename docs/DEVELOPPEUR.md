@@ -1,6 +1,6 @@
 # Reprendre le développement d'AquaPresence
 
-Guide pour un développeur qui découvre le projet. Il décrit la version 2.36.0. Interface et documentation en français, code et commentaires en anglais.
+Guide pour un développeur qui découvre le projet. Il décrit la version 2.37.0. Interface et documentation en français, code et commentaires en anglais.
 
 ## Recevoir le projet
 

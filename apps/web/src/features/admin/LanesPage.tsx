@@ -1,12 +1,13 @@
 import {
   busyLanes,
   laneBoard,
+  isoWeekday,
   laneParts,
   laneSettings,
   laneText,
   laneUse,
   MAX_LANES,
-  sharedLanes,
+  toParisDate,
   type LaneBlock,
   type LaneBoard,
   type LaneSettings,
@@ -19,7 +20,8 @@ import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
 import { cn } from "../../lib/cn";
-import { LanePicker, LaneTimeline } from "./Lanes";
+import { LaneDays } from "./LaneMap";
+import { FreedLanes, LanePicker, LanesAround, LaneTimeline } from "./Lanes";
 import { WEEKDAYS } from "./lib";
 import { useAdminQuery, useAdminWrite } from "./query";
 import { Async, CheckRow, ErrorNote } from "./ui";
@@ -35,8 +37,12 @@ export function LanesPage() {
 }
 
 function Editor({ data }: { data: LaneBoard }) {
-  const [base, setBase] = useState({ revision: data.revision, plan: data.plan });
-  const [plan, setPlan] = useState(base.plan);
+  // A plan saved before 2.36 has no slotSteps: without them, undoing a change would still look unsaved.
+  const [base, setBase] = useState<Pick<LaneBoard, "revision" | "plan">>({
+    revision: data.revision,
+    plan: { ...data.plan, slotSteps: data.plan.slotSteps ?? {} },
+  });
+  const [plan, setPlan] = useState<LaneSettings>(base.plan);
   const write = useAdminWrite("POST", laneBoard);
   const places = useId();
   const change = (patch: Partial<LaneSettings>) => {
@@ -59,6 +65,8 @@ function Editor({ data }: { data: LaneBoard }) {
     endTime: s.endTime,
     name: groups.get(s.groupId)?.name ?? "",
     use: useOf(s),
+    color: groups.get(s.groupId)?.color,
+    swimmers: s.swimmers,
   }));
   const pool = (i: number, patch: Partial<LaneSettings["pools"][number]>) =>
     change({ pools: plan.pools.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
@@ -168,10 +176,10 @@ function Editor({ data }: { data: LaneBoard }) {
                     onSpecial={(id, value) => {
                       const slots = { ...plan.slots };
                       const slotSteps = { ...plan.slotSteps };
-                      delete slots[id];
-                      delete slotSteps[id];
                       if (value) slots[id] = value.lanes;
+                      else delete slots[id];
                       if (value?.steps.length) slotSteps[id] = value.steps;
+                      else delete slotSteps[id];
                       change({ slots, slotSteps });
                     }}
                   />
@@ -180,7 +188,12 @@ function Editor({ data }: { data: LaneBoard }) {
             </ul>
           </section>
 
-          <Occupation data={data} plan={plan} blocks={blocks} />
+          <LaneDays
+            title="Aperçu de la semaine"
+            blocks={blocks}
+            dayName={(d) => WEEKDAYS[Number(d) - 1]!}
+            today={isoWeekday(toParisDate(new Date().toISOString()))}
+          />
         </>
       )}
 
@@ -276,7 +289,7 @@ function GroupLanes({
           const when = `${WEEKDAYS[s.weekday - 1]} · ${s.startTime}–${s.endTime}`;
           const shared = laneParts(own).flatMap((part) => {
             const busy = busyLanes(blocks, part);
-            return sharedLanes(blocks, part).flatMap((n) => busy.get(n)!);
+            return (part.use?.lanes ?? []).flatMap((n) => busy.get(n) ?? []);
           });
           const lanes = special[s.id];
           if (!own.use)
@@ -314,118 +327,12 @@ function GroupLanes({
                   onChange={(v) => onSpecial(s.id, v)}
                 />
               )}
+              <FreedLanes block={own} blocks={blocks} onChange={(v) => onSpecial(s.id, v)} />
+              {lanes && <LanesAround block={own} blocks={blocks} />}
             </li>
           );
         })}
       </ul>
     </Card>
-  );
-}
-
-/** The usual week, one table per pool: who swims where, and what is still free. */
-function Occupation({
-  data,
-  plan,
-  blocks,
-}: {
-  data: LaneBoard;
-  plan: LaneSettings;
-  blocks: LaneBlock[];
-}) {
-  const used = blocks.filter((b) => b.use);
-  const days = [...new Set(used.map((b) => Number(b.day)))].sort();
-  const [picked, pick] = useState<number>();
-  const day = picked && days.includes(picked) ? picked : days[0];
-  if (!day) return null;
-  const today = used.filter((b) => b.day === day);
-  const groupOf = (id: string) =>
-    data.groups.find((g) => g.id === data.slots.find((s) => s.id === id)?.groupId);
-  return (
-    <section className="space-y-3">
-      <h3 className="text-lg font-bold">Occupation du bassin</h3>
-      <div className="flex flex-wrap gap-2">
-        {days.map((d) => (
-          <Button
-            key={d}
-            variant={d === day ? "primary" : "secondary"}
-            aria-pressed={d === day}
-            onClick={() => pick(d)}
-          >
-            {WEEKDAYS[d - 1]}
-          </Button>
-        ))}
-      </div>
-      {plan.pools.map((p) => {
-        const rows = today
-          .filter((b) => b.use!.pool === p.name)
-          .flatMap(laneParts)
-          .sort((a, b) => a.startTime.localeCompare(b.startTime));
-        if (!rows.length) return null;
-        return (
-          <Card key={p.name} className="overflow-x-auto">
-            <table className="w-full border-separate border-spacing-1 text-sm">
-              <caption className="mb-2 text-left text-base font-bold">
-                {p.name} · {WEEKDAYS[day - 1]}
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col" className="min-w-32 text-left">
-                    Créneau
-                  </th>
-                  {Array.from({ length: p.count }, (_, i) => (
-                    <th scope="col" key={i} className="min-w-7" aria-label={`Ligne ${i + 1}`}>
-                      {i + 1}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((b) => {
-                  const group = groupOf(b.id);
-                  const lanes = b.use!.lanes;
-                  const shared = sharedLanes(blocks, b);
-                  const swimmers = group?.swimmerCount ?? 0;
-                  return (
-                    <tr key={b.id + b.startTime}>
-                      <th scope="row" className="text-left font-normal">
-                        <strong className="block">
-                          {b.startTime}–{b.endTime} · {b.name}
-                        </strong>
-                        <span className={lanes.length ? "text-muted" : "text-warn"}>
-                          {lanes.length
-                            ? `${swimmers} nageur${swimmers > 1 ? "s" : ""} · environ ${Math.ceil(swimmers / lanes.length)} par ligne`
-                            : "Aucune ligne choisie"}
-                        </span>
-                      </th>
-                      {Array.from({ length: p.count }, (_, i) => i + 1).map((n) => {
-                        const on = lanes.includes(n);
-                        const twice = shared.includes(n);
-                        return (
-                          <td key={n} className="p-0">
-                            <span
-                              className={cn(
-                                "grid h-10 place-items-center rounded-md border font-bold",
-                                on ? "border-transparent" : "border-line/60",
-                                twice && "border-2 border-warn",
-                              )}
-                              style={on ? { backgroundColor: `${group?.color}55` } : undefined}
-                            >
-                              <span className="sr-only">
-                                {on ? (twice ? "Partagée" : "Occupée") : "Libre"}
-                              </span>
-                              {on && <span aria-hidden>{twice ? "2×" : "•"}</span>}
-                            </span>
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </Card>
-        );
-      })}
-    </section>
   );
 }

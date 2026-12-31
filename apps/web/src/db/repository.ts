@@ -11,6 +11,7 @@ import {
   laneText,
   laneUse,
   MAX_ATTENDANCE_ENTRIES,
+  expectedOn,
   registeredOn,
   toParisDate,
   toParisTime,
@@ -378,7 +379,7 @@ export async function setAllPresent(user: AssignmentUser, sessionId: string) {
     user,
     sessionId,
     swimmers
-      .filter((s) => !s.archived && registeredOn(s, session.date, session.seasonId))
+      .filter((s) => !s.archived && expectedOn(s, session.date, session.seasonId))
       .map((s) => ({ swimmerId: s.id, status: "present" })),
   );
 }
@@ -577,7 +578,7 @@ async function sessionViews(user: AssignmentUser, rows: Session[]): Promise<Toda
         db.swimmers
           .where("groupId")
           .equals(s.groupId)
-          .filter((w) => !w.archived)
+          .filter((w) => !w.archived && expectedOn(w, s.date, s.seasonId))
           .count(),
       ]);
       const assignment = assignmentInput(user, s, seasonStatus);
@@ -671,6 +672,7 @@ export async function callView(sessionId: string): Promise<CallView | null> {
     db.swimmers.where("groupId").equals(session.groupId).toArray(),
     db.attendance.where("sessionId").equals(sessionId).toArray(),
   ]);
+  const marked = new Set(marks.map((m) => m.swimmerId)); // days or dates may have changed since
   return {
     session,
     lanes: (await laneWords())(session),
@@ -679,7 +681,9 @@ export async function callView(sessionId: string): Promise<CallView | null> {
     coachName: coach?.displayName ?? null,
     seasonStatus: season?.status ?? "active",
     swimmers: swimmers
-      .filter((s) => !s.archived && registeredOn(s, session.date, session.seasonId))
+      .filter(
+        (s) => !s.archived && (expectedOn(s, session.date, session.seasonId) || marked.has(s.id)),
+      )
       .sort(
         (a, b) =>
           a.lastName.localeCompare(b.lastName, "fr") ||
