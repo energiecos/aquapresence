@@ -10,10 +10,10 @@ import {
   trainingInput,
   uuidv7,
 } from "@aquapresence/shared";
-import { count, eq, sum } from "drizzle-orm";
+import { count, eq, isNotNull, sum } from "drizzle-orm";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { DbLike } from "../db/index.js";
-import { trainingFiles, trainings, users } from "../db/schema.js";
+import { sessions, trainingFiles, trainings, users } from "../db/schema.js";
 import { AppError } from "../errors.js";
 import { COOKIE, documentLimit } from "../plugins/auth.js";
 import { audit } from "./audit.js";
@@ -34,6 +34,23 @@ const isGenuine = (name: string, body: Buffer) => {
   const start = START[fileType(name)!] ?? ZIP;
   return body.toString("latin1", 0, start.length) === start;
 };
+
+/** Documents about to leave the library also leave the sessions that show them, on every device. */
+function withdraw(tx: DbLike, ids: string[]) {
+  const rows = tx
+    .select({ id: sessions.id, files: sessions.trainingFiles })
+    .from(sessions)
+    .where(isNotNull(sessions.trainingFiles))
+    .all();
+  for (const { id, files } of rows) {
+    const left = files!.filter((f) => !ids.includes(f.id));
+    if (left.length < files!.length)
+      tx.update(sessions)
+        .set({ trainingFiles: left, updatedAt: new Date().toISOString() })
+        .where(eq(sessions.id, id))
+        .run();
+  }
+}
 
 export function registerTrainings(app: FastifyInstance) {
   const { db } = app;
@@ -113,6 +130,15 @@ export function registerTrainings(app: FastifyInstance) {
   app.delete("/trainings/:id", async (req) =>
     db.transaction((tx) => {
       const id = editable(tx, req);
+      withdraw(
+        tx,
+        tx
+          .select({ id: trainingFiles.id })
+          .from(trainingFiles)
+          .where(eq(trainingFiles.trainingId, id))
+          .all()
+          .map((f) => f.id),
+      );
       tx.delete(trainings).where(eq(trainings.id, id)).run();
       audit(tx, req.user!.id, "training.delete", "training", id);
       return { id };
@@ -202,6 +228,7 @@ export function registerTrainings(app: FastifyInstance) {
     db.transaction((tx) => {
       const file = fileOf(tx, req);
       editable(tx, req, file.trainingId);
+      withdraw(tx, [file.id]);
       tx.delete(trainingFiles).where(eq(trainingFiles.id, file.id)).run();
       audit(tx, req.user!.id, "training.detach", "training", file.trainingId);
       return { id: file.id };

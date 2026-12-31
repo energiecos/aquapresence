@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { addDays, trialsSchema, uuidv7, type Permission } from "@aquapresence/shared";
+import { addDays, TRIAL_LIMIT, trialsSchema, uuidv7, type Permission } from "@aquapresence/shared";
 import { eq } from "drizzle-orm";
 import { expect, it } from "vitest";
 import {
@@ -158,6 +158,32 @@ it("keeps a coach's new swimmer on trial until the lead coach and the president 
         .map((a) => a.action)
         .filter((a) => a.startsWith("trial.")),
     ).toEqual(["trial.create", "trial.approve", "trial.approve"]);
+  } finally {
+    await w.app.close();
+  }
+});
+
+it("says when a trial waits for too long, and rings again", async () => {
+  const w = await trialWorld();
+  try {
+    const seen = async () => (await w.board("boss")).trials[0]!;
+    const signal = async () =>
+      (await get(w.app, "/api/signals", w.cookies.boss)).json().trial as string;
+    const { id } = await w.add("coach", {});
+    for (let i = 1; i < TRIAL_LIMIT.presences; i++) mark(w, id, -i);
+    expect(await seen()).toMatchObject({ presences: TRIAL_LIMIT.presences - 1, late: false });
+    const first = await signal();
+    mark(w, id, -TRIAL_LIMIT.presences);
+    expect((await seen()).late).toBe(true);
+    expect(await signal()).not.toBe(first);
+
+    w.db.delete(attendance).run();
+    expect((await seen()).late).toBe(false);
+    w.db
+      .update(trials)
+      .set({ createdAt: addDays(w.today, -TRIAL_LIMIT.days) + "T12:00:00.000Z" })
+      .run();
+    expect(await seen()).toMatchObject({ presences: 0, late: true });
   } finally {
     await w.app.close();
   }

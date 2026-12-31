@@ -12,7 +12,7 @@ import {
 } from "@aquapresence/shared";
 import { and, eq, inArray, gte, isNull, lte, ne, sql, type SQL } from "drizzle-orm";
 import type { Db } from "../db/index.js";
-import { groups, onDay, seasons, sessions, slots, users } from "../db/schema.js";
+import { groups, onDay, seasons, sessions, slots, trainingFiles, users } from "../db/schema.js";
 import { AppError } from "../errors.js";
 import { scopedGroups, requireTeam, assertSessionWritable, loadSessionForWrite } from "./access.js";
 import { assertBookable, assertOpen } from "./calendar.js";
@@ -221,8 +221,22 @@ export function updateSession(
       "Seul un administrateur peut modifier les horaires échus ou rouvrir un appel terminé.",
     );
   db.transaction((tx) => {
+    // Only documents still in the library, named as it names them.
+    const files =
+      input.trainingFiles &&
+      tx
+        .select({ id: trainingFiles.id, name: trainingFiles.name, size: trainingFiles.size })
+        .from(trainingFiles)
+        .where(
+          inArray(
+            trainingFiles.id,
+            input.trainingFiles.map((f) => f.id),
+          ),
+        )
+        .orderBy(trainingFiles.id)
+        .all();
     tx.update(sessions)
-      .set({ ...input, updatedAt: new Date().toISOString() })
+      .set({ ...input, trainingFiles: files, updatedAt: new Date().toISOString() })
       .where(eq(sessions.id, id))
       .run();
     const before = { startTime: s.startTime, endTime: s.endTime, status: s.status };
@@ -236,7 +250,9 @@ export function updateSession(
       after,
       notesChanged: input.notes !== undefined && input.notes !== s.notes,
       locationChanged: input.location !== undefined && input.location !== s.location,
-      trainingChanged: input.training !== undefined && input.training !== s.training,
+      trainingChanged:
+        (input.training !== undefined && input.training !== s.training) ||
+        (!!files && JSON.stringify(files) !== JSON.stringify(s.trainingFiles ?? [])),
     });
   });
   return sessionSchema.parse(loadSessionForWrite(db, id));

@@ -1,31 +1,34 @@
 import { DeviceAlerts } from "./DeviceAlerts";
 import { NewSignIn } from "./NewSignIn";
 import { useUnread } from "../communications/CommunicationsPage";
+import { useTrials } from "../trials/useTrials";
 import { Notices } from "./Notices";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { PageLinks } from "./PageLinks";
 import { profileTitle, management, personal, mobile, sections, type Item } from "./navigation";
-import { Icon, Wordmark } from "../../components/ui/Icon";
+import { Icon, Wordmark, type IconName } from "../../components/ui/Icon";
 import { startSync } from "../../db/sync";
 import { isIos, isStandalone } from "../../lib/install";
 import { useAuth } from "../auth/AuthContext";
 import { SyncIndicator } from "../sync/SyncIndicator";
 import { ThemeToggle } from "./Theme";
 
+type Waiting = { total: number; label: string; to?: string };
+
 function MenuItem({
   item,
   mobile = false,
-  unread,
+  waiting,
 }: {
   item: Item;
   mobile?: boolean;
-  unread?: ReturnType<typeof useUnread>;
+  waiting?: Waiting;
 }) {
   const { pathname } = useLocation();
   return (
     <NavLink
-      to={unread?.to ?? item.to}
+      to={waiting?.to ?? item.to}
       end={item.to === "/admin" && !mobile}
       className={({ isActive }) =>
         (mobile ? "tab-link" : "rail-link") +
@@ -40,16 +43,13 @@ function MenuItem({
     >
       <span className="relative shrink-0">
         <Icon name={item.icon} className="size-[1.3rem]" />
-        {!!unread?.total && (
+        {!!waiting?.total && (
           <span
             role="status"
-            aria-label={
-              unread.total +
-              (unread.waiting ? " message(s) ou demande(s) à consulter" : " message(s) non lu(s)")
-            }
+            aria-label={`${waiting.total} ${waiting.label}`}
             className="absolute -right-3 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-red-700 px-1 text-[11px] font-bold text-white ring-2 ring-surface"
           >
-            {unread.total > 99 ? "99+" : unread.total}
+            {waiting.total > 99 ? "99+" : waiting.total}
           </span>
         )}
       </span>
@@ -59,6 +59,20 @@ function MenuItem({
           ? "Aujourd’hui"
           : item.label}
     </NavLink>
+  );
+}
+
+/** What waits for this account, above the page. */
+function Reminder({ to, icon, children }: { to: string; icon: IconName; children: ReactNode }) {
+  return (
+    <Link
+      className="mb-3 flex min-h-11 items-center gap-2 rounded-xl bg-brand/10 px-3 text-sm font-bold text-brand"
+      to={to}
+    >
+      <Icon name={icon} />
+      <span>{children}</span>
+      <Icon name="arrow" className="ml-auto size-4" />
+    </Link>
   );
 }
 
@@ -87,6 +101,8 @@ function IosInstallBanner() {
 
 export function Layout() {
   const unread = useUnread();
+  const trials = useTrials().data?.trials.filter((t) => t.can.approve) ?? [];
+  const late = trials.filter((t) => t.late).length;
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
   const inRollCall = pathname.startsWith("/appel/");
@@ -123,6 +139,17 @@ export function Layout() {
     </span>
   );
   const adminTabs = management(user);
+  // On the entry that lists the trials, or on « Groupes », which leads there.
+  const trialEntry = adminTabs.some((t) => t.to === "/essais") ? "/essais" : "/groupes";
+  const waitingOn = (to: string, trialsOn = trialEntry): Waiting | undefined =>
+    to === "/messages"
+      ? {
+          ...unread,
+          label: unread.waiting ? "message(s) ou demande(s) à consulter" : "message(s) non lu(s)",
+        }
+      : to === trialsOn
+        ? { total: trials.length, label: "nageur(s) à l’essai à valider" }
+        : undefined;
   const tabs = isAdmin ? [personal[0]!] : personal;
   const adminPage = adminTabs.find((t) => t.to === pathname);
   return (
@@ -137,22 +164,30 @@ export function Layout() {
         </Link>
         <div role="navigation" aria-label="Navigation principale">
           {tabs.map((t) => (
-            <MenuItem key={t.to} item={t} unread={t.to === "/messages" ? unread : undefined} />
+            <MenuItem key={t.to} item={t} waiting={waitingOn(t.to)} />
           ))}
           {!!adminTabs.length && (
             <nav aria-label="Administration" className="mt-3 space-y-3">
-              {sections(adminTabs.filter((t) => !t.parent)).map(({ section, items }) => (
-                <div key={section}>
-                  {section !== "Pilotage" && <p className="eyebrow mb-1 px-3">{section}</p>}
-                  {items.map((t) => (
-                    <MenuItem
-                      key={t.to}
-                      item={t}
-                      unread={t.to === "/messages" ? unread : undefined}
-                    />
-                  ))}
-                </div>
-              ))}
+              {sections(adminTabs.filter((t) => !t.parent)).map(({ section, items }) => {
+                const entries = items.map((t) => (
+                  <MenuItem key={t.to} item={t} waiting={waitingOn(t.to)} />
+                ));
+                // The settings are seldom opened: folded, the daily entries fit on the screen.
+                return section === "Paramètres" ? (
+                  <details key={section} className="group" open={adminPage?.section === section}>
+                    <summary className="eyebrow flex min-h-11 cursor-pointer items-center gap-1 px-3">
+                      {section}
+                      <Icon name="arrow" className="size-4 group-open:rotate-90" />
+                    </summary>
+                    {entries}
+                  </details>
+                ) : (
+                  <div key={section}>
+                    {section !== "Pilotage" && <p className="eyebrow mb-1 px-3">{section}</p>}
+                    {entries}
+                  </div>
+                );
+              })}
             </nav>
           )}
         </div>
@@ -223,18 +258,19 @@ export function Layout() {
       <main className="app-width page" id="contenu" tabIndex={-1}>
         {!inRollCall && pathname !== "/installation" && <IosInstallBanner />}
         {!!unread.total && (pathname === "/" || inRollCall) && (
-          <Link
-            className="mb-3 flex min-h-11 items-center gap-2 rounded-xl bg-brand/10 px-3 text-sm font-bold text-brand"
-            to={unread.to}
-          >
-            <Icon name="messages" />
+          <Reminder to={unread.to} icon="messages">
             {unread.waiting
               ? unread.total + " à consulter · Messages et remplacements"
               : unread.total === 1
                 ? "1 message non lu"
                 : unread.total + " messages non lus"}
-            <Icon name="arrow" className="ml-auto size-4" />
-          </Link>
+          </Reminder>
+        )}
+        {!!trials.length && pathname === "/" && (
+          <Reminder to="/essais" icon="check">
+            {trials.length} nageur{trials.length > 1 ? "s" : ""} à l’essai à valider
+            {!!late && ` · ${late} en retard`}
+          </Reminder>
         )}
         {issue ? (
           <div role="alert" className="space-y-3">
@@ -267,7 +303,7 @@ export function Layout() {
       </main>
       <nav aria-label="Navigation principale" className="mobile-tabs pb-safe px-safe lg:hidden">
         {(isAdmin ? mobile.slice(0, 4) : mobile).map((t) => (
-          <MenuItem key={t.to} item={t} unread={t.to === "/messages" ? unread : undefined} mobile />
+          <MenuItem key={t.to} item={t} waiting={waitingOn(t.to, "/groupes")} mobile />
         ))}
         {!!adminTabs.length && (
           <MenuItem

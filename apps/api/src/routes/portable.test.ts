@@ -131,7 +131,8 @@ it("round-trips an encrypted PC copy with a preview, admin password, retained au
     };
     db.insert(trainingFiles).values(document).run();
     w.addSession(0);
-    db.update(sessions).set({ training: training.content }).run();
+    const shown = [{ id: document.id, name: document.name, size: document.size }];
+    db.update(sessions).set({ training: training.content, trainingFiles: shown }).run();
     const discarded = uuidv7();
     db.insert(swimmers)
       .values({
@@ -196,7 +197,7 @@ it("round-trips an encrypted PC copy with a preview, admin password, retained au
     db.delete(enrollments).run();
     db.delete(trash).run();
     db.delete(trainings).run();
-    db.update(sessions).set({ training: null }).run();
+    db.update(sessions).set({ training: null, trainingFiles: null }).run();
     db.$client
       .prepare("UPDATE users SET active=0, password_hash='disabled' WHERE id=?")
       .run(w.coach.id);
@@ -216,7 +217,10 @@ it("round-trips an encrypted PC copy with a preview, admin password, retained au
     expect(db.select().from(trash).get()?.targetId).toBe(discarded);
     expect(db.select().from(trainings).get()).toEqual(training);
     expect(db.select().from(trainingFiles).get()).toEqual(document);
-    expect(db.select().from(sessions).get()?.training).toBe("8 × 50 m dos");
+    expect(db.select().from(sessions).get()).toMatchObject({
+      training: "8 × 50 m dos",
+      trainingFiles: shown,
+    });
     expect(db.select().from(planRevisions).get()).toEqual({ ...meta, scenarioId });
     expect(db.select().from(userDelegations).all()).toEqual([]);
     expect(db.select().from(adminMfa).get()?.lastStep).toBe(10);
@@ -353,6 +357,7 @@ it("restores a local server backup only after preview and rejects a different di
 }, 20000);
 
 it.each([
+  "2.38",
   "2.37",
   "2.36",
   "2.34",
@@ -402,7 +407,8 @@ it.each([
           updatedAt: at,
         })
         .run();
-      sql.exec("DROP TABLE trials; DROP TABLE training_files;");
+      sql.exec("ALTER TABLE sessions DROP COLUMN training_files;");
+      if (minor < 38) sql.exec("DROP TABLE trials; DROP TABLE training_files;");
       if (minor < 37) sql.exec("ALTER TABLE enrollments DROP COLUMN days;");
       if (minor < 35) sql.exec("DROP TABLE lane_plan;");
       if (minor < 32) sql.exec("ALTER TABLE swimmers DROP COLUMN emergency;");

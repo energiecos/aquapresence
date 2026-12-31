@@ -61,6 +61,7 @@ class AquaDb extends Dexie {
   attendance!: Table<Attendance, [string, string]>;
   outbox!: Table<OutboxRow, string>;
   meta!: Table<Meta, string>;
+  files!: Table<{ id: string; data: ArrayBuffer }, string>; // bytes: old iOS loses stored blobs
   drafts!: Table<
     {
       parkedAt?: number;
@@ -87,6 +88,7 @@ class AquaDb extends Dexie {
       meta: "key",
     });
     this.version(2).stores({ drafts: "userId" });
+    this.version(3).stores({ files: "id" });
   }
 }
 
@@ -96,7 +98,7 @@ export const db = new AquaDb();
  * Raise it with every field added to a synced row. An older app dropped what it did not know, and an
  * incremental pull never sends an unchanged row again: the first pull after the update is a full one.
  */
-export const SYNC_FIELDS = 4;
+export const SYNC_FIELDS = 5;
 
 export async function getMeta<K extends keyof MetaValues>(
   key: K,

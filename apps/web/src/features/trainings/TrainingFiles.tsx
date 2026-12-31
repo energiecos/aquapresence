@@ -1,10 +1,12 @@
 import { fileType, type TrainingFile } from "@aquapresence/shared";
 import { useQuery } from "@tanstack/react-query";
+import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../components/ui/Button";
 import { Icon } from "../../components/ui/Icon";
 import { Sheet } from "../../components/ui/Sheet";
-import { apiFile } from "../../lib/api";
+import { db } from "../../db/dexie";
+import { openTrainingFile } from "../../db/files";
 import { canShareFile, saveBlob, shareFile } from "../../lib/download";
 import { isIos, isStandalone } from "../../lib/install";
 import { Async, ErrorNote } from "../admin/ui";
@@ -15,6 +17,7 @@ export const megabytes = (bytes: number) =>
 /** The documents of a training, each opening the viewer. */
 export function TrainingFiles({ files }: { files: TrainingFile[] }) {
   const [open, setOpen] = useState<TrainingFile>();
+  const kept = useLiveQuery(() => db.files.toCollection().primaryKeys(), []);
   if (!files.length) return null;
   return (
     <>
@@ -30,6 +33,7 @@ export function TrainingFiles({ files }: { files: TrainingFile[] }) {
               <span className="wrap-anywhere">{f.name}</span>
               <span className="ml-auto shrink-0 text-sm font-normal text-muted">
                 {megabytes(f.size)}
+                {kept?.includes(f.id) && " · hors ligne"}
               </span>
             </button>
           </li>
@@ -40,11 +44,39 @@ export function TrainingFiles({ files }: { files: TrainingFile[] }) {
   );
 }
 
+/** The same documents while editing. */
+export function FileRows({
+  files,
+  disabled,
+  onDrop,
+}: {
+  files: TrainingFile[];
+  disabled?: boolean;
+  onDrop(file: TrainingFile): void;
+}) {
+  return files.map((f) => (
+    <div key={f.id} className="flex items-center justify-between gap-2">
+      <span className="wrap-anywhere">
+        {f.name} <span className="text-sm text-muted">{megabytes(f.size)}</span>
+      </span>
+      <Button
+        variant="ghost"
+        className="shrink-0 text-danger"
+        aria-label={`Retirer ${f.name}`}
+        disabled={disabled}
+        onClick={() => onDrop(f)}
+      >
+        Retirer
+      </Button>
+    </div>
+  ));
+}
+
 function Viewer({ file, onClose }: { file: TrainingFile; onClose(): void }) {
   const [error, setError] = useState<Error | null>(null);
   const q = useQuery({
     queryKey: ["training-file", file.id],
-    queryFn: ({ signal }) => apiFile(`/api/training-files/${file.id}`, { signal }),
+    queryFn: ({ signal }) => openTrainingFile(file, signal),
     staleTime: Infinity, // a document never changes, it is replaced by another
     networkMode: "always",
     retry: false,

@@ -202,7 +202,8 @@ async function decode(db: Db, bytes: Buffer, passphrase: string) {
     // Columns added to an existing table, by the first version that has them.
     const without = (table: string, column: string) => (t: (typeof current)[number]) =>
       t.table === table ? { ...t, columns: t.columns.filter((c) => c !== column) } : t;
-    const before37 = current.map(without("enrollments", "days"));
+    const before39 = current.map(without("sessions", "training_files"));
+    const before37 = before39.map(without("enrollments", "days"));
     const before32 = before37.map(without("swimmers", "emergency"));
     const before30 = before32.map(without("sessions", "training"));
     const fill = (table: string, column: string) => {
@@ -210,6 +211,7 @@ async function decode(db: Db, bytes: Buffer, passphrase: string) {
       for (const row of copy.tables[table]!) row.splice(at, 0, null);
     };
     for (const [i, missing] of [
+      [], // 2.38
       layout37, // 2.37
       layout37, // 2.35 and 2.36
       layout34, // 2.32 to 2.34
@@ -233,7 +235,7 @@ async function decode(db: Db, bytes: Buffer, passphrase: string) {
       [...plans, "coach_absences", "substitutions", "user_delegations", "message_reads"],
     ].entries()) {
       const old = missing.includes("trainings");
-      const columns = i === 0 ? current : i < 3 ? before37 : old ? before30 : before32;
+      const columns = i < 2 ? before39 : i < 4 ? before37 : old ? before30 : before32;
       if (
         missing.every((t) => !Object.hasOwn(copy.tables, t)) &&
         copy.schema ===
@@ -242,9 +244,10 @@ async function decode(db: Db, bytes: Buffer, passphrase: string) {
             .digest("hex")
       ) {
         for (const table of missing) copy.tables[table] = [];
-        if (i > 0) fill("enrollments", "days");
-        if (i > 2) fill("swimmers", "emergency");
+        if (i > 1) fill("enrollments", "days");
+        if (i > 3) fill("swimmers", "emergency");
         if (old) fill("sessions", "training");
+        fill("sessions", "training_files");
         copy.schema = fingerprint(db);
         break;
       }

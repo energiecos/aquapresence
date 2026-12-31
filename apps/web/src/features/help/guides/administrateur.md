@@ -377,6 +377,10 @@ Une séance d’essai réservée avec une ancienne version reste visible et peut
 
 La délégation **Validation des nageurs à l’essai** est cochée pour les présidents. Elle peut être donnée à une autre personne. Une fiche créée par un administrateur n’est à l’essai que si la case **À l’essai, à valider** est cochée.
 
+Pour un entraîneur, **Déplacer** ouvre un essai. Le bureau et les comptes qui valident les essais déplacent directement.
+
+Après quatre présences ou un mois sans réponse, un essai porte la mention **Décision en retard**. Le menu et **Aujourd’hui** indiquent le nombre d’accords attendus.
+
 ### Être prévenu quand une place se libère
 
 Dans **Profil**, cocher **Place disponible en liste d’attente** sur les appareils souhaités. Le lien ouvre **Places, attente et essais**. Vérifier l’ordre de la file et l’effectif maximal prévu. La place reste libre jusqu’à la confirmation d’une inscription.

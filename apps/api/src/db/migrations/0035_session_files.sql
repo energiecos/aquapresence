@@ -1,0 +1,1 @@
+ALTER TABLE `sessions` ADD `training_files` text;

@@ -42,6 +42,7 @@ import { SessionMessages } from "../communications/CommunicationsPage";
 import { ConflictPanel } from "../sync/ConflictPanel";
 import { SyncIndicator } from "../sync/SyncIndicator";
 import { SessionTrainingSheet } from "../trainings/SessionTrainingSheet";
+import { TrainingFiles } from "../trainings/TrainingFiles";
 import { TrialSheet } from "../trials/TrialSheet";
 import { usePoolMode } from "./poolMode";
 import { StatusSheet } from "./StatusSheet";
@@ -135,6 +136,7 @@ function RollCall({ view }: { view: CallView }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { session, swimmers, marks } = view;
+  const documents = session.trainingFiles ?? [];
   const simultaneous =
     useTodaySessions(session.date)?.mine.filter(
       (s) => s.startTime < session.endTime && s.endTime > session.startTime,
@@ -368,10 +370,13 @@ function RollCall({ view }: { view: CallView }) {
         <ConflictPanel sessionId={session.id} />
         {banner}
         {!pool.on && messages}
-        {session.training && (
+        {(session.training || !!documents.length) && (
           <details className="rounded-2xl border border-line/65 bg-surface px-4 py-3">
             <summary className="min-h-8 cursor-pointer font-semibold">Entraînement</summary>
-            <p className="mt-2 whitespace-pre-wrap wrap-anywhere">{session.training}</p>
+            {session.training && (
+              <p className="mt-2 whitespace-pre-wrap wrap-anywhere">{session.training}</p>
+            )}
+            <TrainingFiles files={documents} />
           </details>
         )}
         {error && (
@@ -444,7 +449,9 @@ function RollCall({ view }: { view: CallView }) {
           ))}
         {!readOnly && (
           <Button variant="secondary" className="w-full" onClick={() => setPlanning(true)}>
-            {session.training ? "Modifier l’entraînement" : "Préparer l’entraînement"}
+            {session.training || documents.length
+              ? "Modifier l’entraînement"
+              : "Préparer l’entraînement"}
           </Button>
         )}
         <Button
@@ -483,10 +490,11 @@ function RollCall({ view }: { view: CallView }) {
       {planning && (
         <SessionTrainingSheet
           value={session.training ?? ""}
+          attached={documents}
           onClose={() => setPlanning(false)}
-          onSave={(training) => {
+          onSave={(training, trainingFiles) => {
             setPlanning(false);
-            void run(() => updateSession(user, session.id, { training }));
+            void run(() => updateSession(user, session.id, { training, trainingFiles }));
           }}
         />
       )}

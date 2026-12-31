@@ -131,7 +131,7 @@ Ouvrir **Planning**, puis **Cahier d’entraînement**. **Nouvelle séance type*
 
 Dans **Nouvelle séance type** ou **Modifier**, partie **Documents**, choisir un ou plusieurs fichiers, puis **Enregistrer**. Un document suffit : le contenu écrit devient facultatif.
 
-- **Formats acceptés** · PDF, images JPEG, PNG ou WebP, Word, Excel, PowerPoint et LibreOffice récents. Enregistrer un ancien fichier en PDF.
+- **Formats acceptés** · PDF, images JPEG ou PNG, Word, Excel, PowerPoint et LibreOffice récents. Enregistrer un ancien fichier en PDF.
 - **Limites** · 5 Mo par document, cinq documents par séance type, 24 Mo pour tout le cahier. L’espace utilisé est indiqué en bas de page.
 
 Toucher un document pour le lire. Sur ordinateur, le PDF s’ouvre dans l’application. Sur téléphone, il s’ouvre avec la visionneuse de l’appareil. Une image s’affiche partout. Les autres formats se téléchargent.
@@ -140,7 +140,9 @@ Toucher un document pour le lire. Sur ordinateur, le PDF s’ouvre dans l’appl
 
 Ouvrir l’appel, puis **Préparer l’entraînement** en bas de page. Choisir une séance type et toucher **Utiliser cette séance type**. Adapter le texte, puis **Enregistrer**. On peut aussi écrire directement.
 
-Le texte est copié dans la séance et se lit dans **Entraînement**, même sans réseau. Les documents restent dans le cahier et demandent une connexion : les télécharger avant de partir si le bassin n’a pas de réseau. Modifier le cahier ne change pas les séances déjà préparées.
+Le texte est copié dans la séance et se lit dans **Entraînement**, même sans réseau. Modifier le texte du cahier ne change pas les séances déjà préparées.
+
+Les documents de la séance type sont joints à la séance. Ils s’ouvrent depuis **Entraînement**, dans l’appel. L’application garde sur l’appareil ceux des sept prochains jours : la mention **hors ligne** indique qu’un document s’ouvrira sans réseau. Synchroniser l’application avant de partir. Un document retiré du cahier disparaît aussi des séances.
 
 ### Garder un bon entraînement
 
@@ -212,15 +214,21 @@ Pendant l’appel, un téléphone à côté du nom ou le bouton **…** l’affi
 
 **Dossier individuel**, sous le nom, montre les inscriptions et la régularité par mois dans ses groupes. Il demande une connexion.
 
+### Changer un nageur de groupe
+
+Dans **Groupes**, ouvrir le groupe, puis toucher **Déplacer** sous le nom et choisir le nouveau groupe. Le nageur y est d’abord à l’essai. Il quitte son groupe quand le référent du nouveau groupe et le président ont donné leur accord. Seul le bureau peut déplacer un nageur directement.
+
 ### Suivre et valider les essais
 
 **Groupes → Nageurs à l’essai** liste les personnes qui ne sont pas encore validées. Il faut deux accords : celui du **référent du groupe**, c’est-à-dire son titulaire, et celui du **président** ou d’un administrateur.
 
-- **Référent** · toucher **Valider** pour donner son accord. Dans **Profil**, l’alerte **Nageur à l’essai à valider** prévient sur l’appareil.
+- **Référent** · une pastille sur **Groupes** et un rappel dans **Aujourd’hui** indiquent les accords attendus. Toucher **Valider** pour donner le sien. Dans **Profil**, l’alerte **Nageur à l’essai à valider** prévient aussi sur l’appareil.
 - **Auteur de l’essai** · **Refuser** le retire. Un nageur déjà inscrit ailleurs garde son groupe.
 - **Même nom dans un autre groupe** · toucher **C’est la même personne** seulement après vérification.
 
 Une fois les deux accords donnés, un nouveau nageur devient membre du groupe. Un nageur venu d’un autre groupe quitte l’ancien. Ses présences à l’essai sont conservées.
+
+Après quatre présences ou un mois sans réponse, l’essai porte la mention **Décision en retard** et passe en tête de liste.
 
 ### Groupe complet
 

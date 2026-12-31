@@ -2,6 +2,16 @@
 
 Historique reconstitué à partir des livraisons du club. Les numéros correspondent aux archives ZIP. Pour la prochaine publication, déplacer les entrées « À venir » dans une section datée, préciser le numéro et les éventuelles opérations de migration.
 
+## 2.39.0 · Changements de groupe validés et documents hors ligne du 31 décembre 2026
+
+- **Changement de groupe validé** : pour un entraîneur, **Déplacer** met le nageur à l'essai dans le nouveau groupe. Le référent et le président donnent leur accord. Les administrateurs et les comptes qui valident les essais déplacent toujours directement.
+- **Essais à valider** : pastille sur **Groupes** et sur **Nageurs à l'essai**, rappel dans **Aujourd'hui**, sans réglage à faire.
+- **Essais oubliés** : après quatre présences ou un mois, l'essai porte la mention **Décision en retard**, passe en tête de liste et relance l'alerte de l'appareil.
+- **Documents dans l'appel** : les PDF et images de la séance type sont joints à la séance. L'appareil garde ceux des sept prochains jours, lisibles sans réseau. Un document retiré du cahier disparaît des séances.
+- **Menu administrateur** : la rubrique **Paramètres** est repliée et s'ouvre au besoin.
+- Guide de l'entraîneur corrigé : les images acceptées sont JPEG et PNG. Le format WebP n'a jamais été accepté.
+- Migration automatique `0035_session_files.sql`, une colonne ajoutée aux séances. Après la mise à jour, chaque téléphone relit toutes ses données une fois.
+
 ## 2.38.0 · Nageurs à l'essai et documents du cahier du 31 décembre 2026
 
 - **Nageurs à l'essai depuis l'appel** : chaque entraîneur ajoute un nouveau venu, ou un nageur d'un autre groupe pour tester une montée de niveau. Il figure tout de suite dans l'appel du groupe, dans une partie **À l'essai**.

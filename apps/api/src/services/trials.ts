@@ -5,6 +5,8 @@ import {
   canAccess,
   folded,
   idSchema,
+  toParisDate,
+  TRIAL_LIMIT,
   trialCommand,
   type Trial,
   type TrialCommand,
@@ -68,11 +70,43 @@ function rights(user: AuthUser, { trial, lead }: Row) {
   };
 }
 
-/** The trials this account has to approve: dashboard and device alerts. */
-export const awaiting = (db: DbLike, user: AuthUser) =>
-  open(db)
-    .filter((row) => rights(user, row).approve)
-    .map((row) => row.card.id);
+/** Presences of each swimmer on trial, and whether a decision is overdue. */
+function progress(db: DbLike, rows: Row[]) {
+  const presences = new Map(
+    rows.length
+      ? db
+          .select({ id: attendance.swimmerId, n: sql<number>`count(*)` })
+          .from(attendance)
+          .where(
+            and(
+              inArray(
+                attendance.swimmerId,
+                rows.map((r) => r.card.id),
+              ),
+              inArray(attendance.status, ["present", "retard"]),
+            ),
+          )
+          .groupBy(attendance.swimmerId)
+          .all()
+          .map((r) => [r.id, r.n])
+      : [],
+  );
+  const oldest = addDays(parisNow().date, -TRIAL_LIMIT.days);
+  return ({ trial, card }: Row) => {
+    const n = presences.get(card.id) ?? 0;
+    return {
+      presences: n,
+      late: n >= TRIAL_LIMIT.presences || toParisDate(trial.createdAt) <= oldest,
+    };
+  };
+}
+
+/** The trials this account has to approve: dashboard and device alerts, which ring again once late. */
+export function awaiting(db: DbLike, user: AuthUser) {
+  const rows = open(db).filter((row) => rights(user, row).approve);
+  const about = progress(db, rows);
+  return rows.map((row) => row.card.id + (about(row).late ? "-late" : ""));
+}
 
 function list(db: Db, user: AuthUser) {
   const visible = scopedGroups(db, user);
@@ -104,25 +138,7 @@ function list(db: Db, user: AuthUser) {
     : [];
   const byId = new Map(cards.map((c) => [c.id, c]));
   const key = (first: string, last: string) => folded(first) + "|" + folded(last);
-  const presences = new Map(
-    rows.length
-      ? db
-          .select({ id: attendance.swimmerId, n: sql<number>`count(*)` })
-          .from(attendance)
-          .where(
-            and(
-              inArray(
-                attendance.swimmerId,
-                rows.map((r) => r.card.id),
-              ),
-              inArray(attendance.status, ["present", "retard"]),
-            ),
-          )
-          .groupBy(attendance.swimmerId)
-          .all()
-          .map((r) => [r.id, r.n])
-      : [],
-  );
+  const about = progress(db, rows);
   return {
     groups: active,
     trials: rows.map((row): Trial => {
@@ -142,7 +158,7 @@ function list(db: Db, user: AuthUser) {
           : null,
         createdAt: trial.createdAt,
         proposedBy: name(trial.proposedBy),
-        presences: presences.get(card.id) ?? 0,
+        ...about(row),
         lead: lead?.name ?? null,
         leadBy: name(trial.leadBy),
         officeBy: name(trial.officeBy),

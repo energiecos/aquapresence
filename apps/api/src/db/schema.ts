@@ -1,5 +1,5 @@
 // SPEC §6. Timestamps = ISO UTC text; session dates = "YYYY-MM-DD", times = "HH:mm" (Paris). IDs = UUID v7.
-import type { Delegation, EmergencyContact } from "@aquapresence/shared";
+import type { Delegation, EmergencyContact, TrainingFile } from "@aquapresence/shared";
 import {
   ATTENDANCE_STATUSES,
   MESSAGE_KINDS,
@@ -159,6 +159,7 @@ export const sessions = sqliteTable(
     status: text("status", { enum: SESSION_STATUSES }).notNull().default("planned"),
     notes: text("notes"),
     training: text("training"),
+    trainingFiles: text("training_files", { mode: "json" }).$type<TrainingFile[]>(),
     createdBy: text("created_by")
       .notNull()
       .references(() => users.id),

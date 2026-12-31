@@ -302,10 +302,26 @@ test("a swimmer on trial: added at the call, found by name, approved by the lead
   await page.getByRole("link", { name: /ZOÉ|Zoé/ }).click();
   await expect(page.getByRole("heading", { name: `E2E Essai ${p}` })).toBeVisible();
   await expect(page.getByText("À l’essai", { exact: true })).toHaveCount(1); // that card alone
+  // For a coach, changing group is a trial too.
+  await page.getByRole("searchbox", { name: "Rechercher un nageur" }).fill("E2E02");
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: "E2E02" })
+    .getByRole("button", { name: "Déplacer" })
+    .click();
+  await expect(
+    sheet.getByRole("heading", { name: /^Tester .* dans un autre groupe$/ }),
+  ).toBeVisible();
+  await expect(sheet.getByLabel("Groupe à essayer")).toBeVisible();
+  await sheet.getByRole("button", { name: "Annuler" }).click();
 
   const upper = p.toLocaleUpperCase("fr");
   const lead = await phone(browser, "julien");
-  await lead.page.goto("/essais");
+  // The menu counts them, and « Aujourd’hui » leads there.
+  await expect(
+    lead.page.getByRole("status", { name: /^\d+ nageur\(s\) à l’essai à valider$/ }).last(),
+  ).toBeVisible();
+  await lead.page.getByRole("link", { name: /^\d+ nageurs? à l’essai à valider/ }).click();
   const mine = lead.page.getByRole("region", { name: "À valider par toi" });
   await expect(
     mine.getByRole("listitem").filter({ hasText: `E2E Essai ${p} · vient de E2E Online ${p}` }),
@@ -482,16 +498,20 @@ test("shared training library: read by all, changed by its author, copied to a c
     .getByLabel("Séance type du cahier")
     .selectOption({ label: `${title} · Camille Roche` });
   await sheet.getByRole("button", { name: "Utiliser cette séance type" }).click();
-  await expect(sheet.getByRole("textbox", { name: "Entraînement" })).toHaveValue(
-    new RegExp(`8 × 50 m dos\\n\\nDocument dans le cahier : ${title}$`),
-  );
+  await expect(sheet.getByRole("textbox", { name: "Entraînement" })).toHaveValue(/8 × 50 m dos$/);
+  await expect(sheet.getByRole("button", { name: "Retirer plan.png" })).toBeVisible();
   await sheet.getByRole("button", { name: "Enregistrer" }).click();
   await page.locator("summary", { hasText: "Entraînement" }).click();
   await expect(page.getByText("8 × 50 m dos")).toBeVisible();
   await synced(page);
 
-  // Offline: still readable, and changed by hand without the library.
+  // Offline: still readable, document included, and changed by hand without the library.
+  const picture = page.getByRole("button", { name: /^plan\.png.* · hors ligne$/ });
+  await expect(picture).toBeVisible();
   await context.setOffline(true);
+  await picture.click();
+  await expect(page.getByRole("img", { name: "plan.png" })).toHaveJSProperty("naturalWidth", 1);
+  await page.getByRole("button", { name: "Fermer la fenêtre" }).click();
   await page.getByRole("button", { name: "Modifier l’entraînement" }).click();
   await expect(sheet.getByText(/Cahier indisponible hors ligne/)).toBeVisible();
   await expect(sheet.getByRole("button", { name: "Garder ce texte" })).toHaveCount(0);

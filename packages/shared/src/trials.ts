@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { idSchema } from "./schemas.js";
 
+/** After four presences or a month, a trial without a decision is late and the reminders say so. */
+export const TRIAL_LIMIT = { presences: 4, days: 30 };
+
 /** Swimmers trying a group: added by a coach, kept once the lead coach and the office agree. */
 export const trialsSchema = z.object({
   trials: z.array(
@@ -15,6 +18,7 @@ export const trialsSchema = z.object({
       createdAt: z.string(),
       proposedBy: z.string().nullable(),
       presences: z.number().int(),
+      late: z.boolean(),
       lead: z.string().nullable(), // null: the group has no lead coach, the office decides alone
       leadBy: z.string().nullable(),
       officeBy: z.string().nullable(),

@@ -1,5 +1,5 @@
 import { PersonalRecord, range } from "./PersonalRecord";
-import { plain, formatDateFr, type Swimmer } from "@aquapresence/shared";
+import { canAccess, plain, formatDateFr, type Swimmer } from "@aquapresence/shared";
 import { Fragment, useState } from "react";
 import { Link, useParams, useLocation } from "react-router";
 import { Badge } from "../../components/ui/Badge";
@@ -142,14 +142,23 @@ function SwimmersTab({ detail }: { detail: GroupDetail }) {
     job().catch((e) => setError(messageOf(e)));
   };
 
+  // Without the right to approve trials, changing group is a trial too.
+  const direct = canAccess(user, "trials");
+  const canTry = (s: Swimmer) => !s.archived && !s.trial;
   const canDelete = (s: Swimmer) => user.role === "admin" || s.createdBy === user.id;
   /** The buttons of a swimmer; the context menu offers the same ones. */
   const actions = (s: Swimmer): MenuItem[] => [
     ...(!s.period || user.role === "admin"
       ? [{ label: "Modifier", icon: "edit" as const, onSelect: () => setEditing(s) }]
       : []),
-    ...(!s.period && !s.trial
-      ? [{ label: "Déplacer", icon: "groups" as const, onSelect: () => setMoving(s) }]
+    ...((direct ? !s.period && !s.trial : canTry(s))
+      ? [
+          {
+            label: "Déplacer",
+            icon: "groups" as const,
+            onSelect: () => (direct ? setMoving : setTrying)(s),
+          },
+        ]
       : []),
     s.archived
       ? {
@@ -221,8 +230,8 @@ function SwimmersTab({ detail }: { detail: GroupDetail }) {
                   <Card
                     {...menu.on(`${s.lastName.toLocaleUpperCase("fr")} ${s.firstName}`, [
                       { label: "Dossier individuel", icon: "account", onSelect: () => open(s) },
-                      !s.archived &&
-                        !s.trial && {
+                      direct &&
+                        canTry(s) && {
                           label: "Tester dans un autre groupe",
                           icon: "check",
                           onSelect: () => setTrying(s),
@@ -263,7 +272,7 @@ function SwimmersTab({ detail }: { detail: GroupDetail }) {
                             Autre groupe
                           </button>
                         )}
-                        {!s.archived && !s.trial && (
+                        {direct && canTry(s) && (
                           <button
                             type="button"
                             className="ml-4 min-h-11 font-semibold text-brand underline underline-offset-4"

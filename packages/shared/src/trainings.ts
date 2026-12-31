@@ -33,6 +33,15 @@ export const MAX_TRAINING_FILES = 5; // on one training
 /** All documents together. They travel in base64 in the PC copy, which stops at 64 MiB. */
 export const MAX_LIBRARY = 24 * MIB;
 
+/** A document as a list shows it; its content is read apart. */
+export const trainingFile = z.object({
+  id: z.uuid(),
+  name: z.string().max(150),
+  size: z.number().int(),
+});
+export type TrainingFile = z.infer<typeof trainingFile>;
+export const MAX_SESSION_FILES = 10; // on one session, from one or more trainings
+
 export const trainingsSchema = z.object({
   trainings: z.array(
     trainingInput.extend({
@@ -40,11 +49,10 @@ export const trainingsSchema = z.object({
       authorId: z.uuid(),
       authorName: z.string(),
       updatedAt: z.string(),
-      files: z.array(z.object({ id: z.uuid(), name: z.string(), size: z.number().int() })),
+      files: z.array(trainingFile),
     }),
   ),
 });
-export type TrainingFile = Training["files"][number];
 export type Training = z.infer<typeof trainingsSchema>["trainings"][number];
 /** Everyone reads the library; only the author and the office change an entry. */
 export const canEditTraining = (user: { id: string; role: string }, t: { authorId: string }) =>

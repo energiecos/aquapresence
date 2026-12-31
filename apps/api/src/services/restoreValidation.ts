@@ -17,6 +17,7 @@ import {
   hourDeclaration,
   intakeChoices,
   planInput,
+  trainingFile,
   trainingFileName,
   trainingInput,
   trainingText,
@@ -93,9 +94,10 @@ export function validateRestoredData(db: Db) {
     for (const row of rows("SELECT start_time AS startTime,end_time AS endTime FROM slots"))
       timeRange.parse(row);
     for (const row of rows(
-      "SELECT start_time AS startTime,end_time AS endTime,date,status,training FROM sessions",
+      "SELECT start_time AS startTime,end_time AS endTime,date,status,training,training_files AS files FROM sessions",
     )) {
       trainingText.nullable().parse(row.training);
+      trainingFile.array().parse(JSON.parse(String(row.files ?? "[]")));
       dateSchema.parse(row.date);
       timeRange.parse(row);
       sessionStates.parse(row.status);

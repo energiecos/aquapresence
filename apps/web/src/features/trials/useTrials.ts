@@ -13,6 +13,7 @@ export function useTrials() {
     queryFn: ({ signal }) => api("/api/trials", { schema: trialsSchema, signal }),
     networkMode: "always",
     retry: false,
+    refetchInterval: 60_000,
   });
 }
 

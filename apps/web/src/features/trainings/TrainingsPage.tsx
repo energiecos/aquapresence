@@ -18,7 +18,7 @@ import { Sheet } from "../../components/ui/Sheet";
 import { api, ApiError } from "../../lib/api";
 import { Async, ErrorNote } from "../admin/ui";
 import { useAuth } from "../auth/AuthContext";
-import { megabytes, TrainingFiles } from "./TrainingFiles";
+import { FileRows, megabytes, TrainingFiles } from "./TrainingFiles";
 import { TrainingText } from "./TrainingText";
 import { useTrainings, useTrainingWrite } from "./useTrainings";
 
@@ -106,7 +106,7 @@ export function TrainingsPage() {
       <ConfirmDialog
         open={!!deleting}
         title="Supprimer cette séance type ?"
-        message={`« ${deleting?.title ?? ""} » disparaît du cahier pour tout le monde, avec ses documents. Les séances qui l’utilisent gardent leur texte.`}
+        message={`« ${deleting?.title ?? ""} » disparaît du cahier pour tout le monde, avec ses documents. Les séances qui l’utilisent gardent leur texte, sans les documents.`}
         danger
         confirmLabel="Supprimer"
         onCancel={() => remove(null)}
@@ -184,33 +184,16 @@ function Editor({ item, close }: { item?: Training; close(): void }) {
         <TrainingText label="Contenu" value={content} onChange={setContent} />
         <fieldset className="space-y-2">
           <legend className="font-medium">Documents</legend>
-          {[
-            ...kept.map((f) => ({
-              ...f,
-              drop: () => setRemoved([...removed, f.id]),
-            })),
-            ...added.map((f, i) => ({
-              id: `new-${i}`,
-              name: f.name,
-              size: f.size,
-              drop: () => setAdded(added.filter((x) => x !== f)),
-            })),
-          ].map((f) => (
-            <div key={f.id} className="flex items-center justify-between gap-2">
-              <span className="wrap-anywhere">
-                {f.name} <span className="text-sm text-muted">{megabytes(f.size)}</span>
-              </span>
-              <Button
-                variant="ghost"
-                className="shrink-0 text-danger"
-                aria-label={`Retirer ${f.name}`}
-                disabled={save.isPending}
-                onClick={f.drop}
-              >
-                Retirer
-              </Button>
-            </div>
-          ))}
+          <FileRows
+            files={kept}
+            disabled={save.isPending}
+            onDrop={(f) => setRemoved([...removed, f.id])}
+          />
+          <FileRows
+            files={added.map((f, i) => ({ id: `${i}`, name: f.name, size: f.size }))}
+            disabled={save.isPending}
+            onDrop={(f) => setAdded(added.filter((_, i) => `${i}` !== f.id))}
+          />
           {kept.length + added.length < MAX_TRAINING_FILES && (
             <input
               type="file"

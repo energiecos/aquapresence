@@ -10,7 +10,7 @@ import {
 import { toParisDate } from "./dates.js";
 import { permissionFields } from "./permissions.js";
 import { laneList, lanePlan, laneSettings, laneSteps, laneUseSchema } from "./lanes.js";
-import { trainingText } from "./trainings.js";
+import { MAX_SESSION_FILES, trainingFile, trainingText } from "./trainings.js";
 import { fitsOpening, venueChain, venueKey, venueList, type Venue } from "./venues.js";
 
 // Avoid dynamic code generation under the PWA’s strict Content-Security-Policy.
@@ -152,6 +152,7 @@ export const sessionSchema = z.object({
   notes: z.string().nullable(),
   // Copied from the library, then free: a later change there never rewrites a session.
   training: z.string().nullish(),
+  trainingFiles: trainingFile.array().nullish(),
   createdBy: idSchema,
   createdAt: isoSchema,
   updatedAt: isoSchema,
@@ -267,6 +268,7 @@ export const updateSessionInput = createSessionInput
   .extend({
     status: z.enum(["planned", "done"]).optional(), // cancelling has its own route
     training: trainingText.nullish(),
+    trainingFiles: trainingFile.array().max(MAX_SESSION_FILES).optional(),
   });
 
 // Historical reports can compare several seasons. Limit each request to five years.

@@ -149,6 +149,29 @@ it("keeps documents with a training: genuine, bounded, readable by all", async (
     expect((await send(id, "trop.pdf", pdf, w.adminCookie)).statusCode).toBe(409);
     expect((await del(w, file, w.coachCookie)).statusCode).toBe(200);
     expect((await get(w.app, file, w.coachCookie)).statusCode).toBe(404);
+
+    // A session shows documents of the library, under the names the library gives them.
+    const session = w.addSession(0, { coachId: w.coach.id });
+    const [one, two] = (await list())[0]!.files;
+    const shown = async () =>
+      (await get(w.app, "/api/sync/bootstrap", coach2Cookie))
+        .json()
+        .sessions.find((s: { id: string }) => s.id === session).trainingFiles;
+    const attach = (files: object[]) =>
+      patch(w.app, `/api/sessions/${session}`, { trainingFiles: files }, w.coachCookie);
+    expect(await shown()).toBeNull();
+    expect(
+      (await attach([{ ...one, name: "faux.pdf" }, two!, { ...two, id: uuidv7() }])).statusCode,
+    ).toBe(200);
+    expect(await shown()).toEqual([one, two]);
+    await patch(w.app, `/api/sessions/${session}`, { notes: "Palmes" }, w.coachCookie);
+    expect(await shown()).toEqual([one, two]);
+    // Gone from the library, gone from the session: the phones hear of it.
+    const { serverTime } = (await get(w.app, "/api/sync/bootstrap", coach2Cookie)).json();
+    expect((await del(w, `/api/training-files/${one!.id}`, w.coachCookie)).statusCode).toBe(200);
+    const update = await get(w.app, `/api/sync/bootstrap?since=${serverTime}`, coach2Cookie);
+    expect(update.json().sessions).toMatchObject([{ id: session, trainingFiles: [two] }]);
+
     // The whole library is bounded too.
     w.db.update(trainingFiles).set({ size: MAX_LIBRARY }).run();
     expect((await send(id, "plein.pdf", pdf, w.coachCookie)).statusCode).toBe(409);
@@ -156,6 +179,7 @@ it("keeps documents with a training: genuine, bounded, readable by all", async (
     // The documents go with their training, and the log never names them.
     expect((await del(w, `/api/trainings/${id}`, w.coachCookie)).statusCode).toBe(200);
     expect(w.db.select().from(trainingFiles).all()).toEqual([]);
+    expect(await shown()).toEqual([]);
     const log = w.db.select().from(auditLog).all();
     expect(log.map((a) => a.action)).toEqual(
       expect.arrayContaining(["training.attach", "training.detach"]),

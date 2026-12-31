@@ -14,7 +14,7 @@
 
 **AquaPresence remplace les feuilles d’appel, le planning envoyé par message et le décompte des heures en fin de mois.** L’entraîneur fait l’appel sur son téléphone, même sans réseau. Le bureau voit la semaine, les présences et les heures au même endroit.
 
-Application web en français pour les clubs de natation. Libre, gratuite et hébergée par le club. Version actuelle : **2.38.0**.
+Application web en français pour les clubs de natation. Libre, gratuite et hébergée par le club. Version actuelle : **2.39.0**.
 
 ## Au bord du bassin
 
@@ -59,7 +59,7 @@ _Captures de la démonstration : les personnes et les montants sont fictifs._
 | **Appel**         | Présents, absents, retards et excuses. Contact d’urgence à côté du nom. Affichage agrandi pour le bord du bassin.             |
 | **Planning**      | Séances, remplacements entre entraîneurs, fermetures de piscine. Lignes d’eau en option. Semaine et feuilles d’appel en PDF.  |
 | **Nageurs**       | Groupes, inscriptions, liste d’attente et stages. Essais ajoutés pendant l’appel, puis validés. Import depuis un fichier CSV. |
-| **Entraînement**  | Cahier partagé entre les entraîneurs, avec PDF, images et documents.                                                          |
+| **Entraînement**  | Cahier partagé entre les entraîneurs, documents lisibles sans réseau pendant l’appel.                                         |
 | **Suivi**         | Taux de présence, absences répétées à relancer, comparaison entre saisons.                                                    |
 | **Heures**        | Heures réalisées et à venir, tarifs, relevé mensuel de chaque entraîneur, export Excel.                                       |
 | **Communication** | Annonces, consignes entre entraîneurs et messages privés au bureau.                                                           |

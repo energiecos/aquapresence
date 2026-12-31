@@ -10,10 +10,12 @@ import {
   type Bootstrap,
   type ErrorCode,
   type ServerState,
+  type TrainingFile,
 } from "@aquapresence/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setAuthHandlers } from "../lib/api";
 import { db, getMeta, resetLocal, setMeta } from "./dexie";
+import { keepTrainingFiles, openTrainingFile } from "./files";
 import {
   callView,
   claimSession,
@@ -598,6 +600,59 @@ describe("pull", () => {
     await claimSession(me, w.session.id);
     await applyBootstrap({ ...emptyBoot(), sessions: [{ ...w.session, coachId: null }] });
     expect((await db.sessions.get(w.session.id))!.coachId).toBe(me.id);
+  });
+});
+
+describe("documents of the coming sessions", () => {
+  const file = (name: string): TrainingFile => ({ id: uuidv7(), name, size: 4 });
+  const [soon, later, old] = [file("a.pdf"), file("b.pdf"), file("c.pdf")];
+  const keep = (owner = me.id) => keepTrainingFiles(owner, new AbortController().signal);
+  const kept = async () => (await db.files.toCollection().primaryKeys()).sort();
+  const fetched = vi.fn();
+
+  beforeEach(async () => {
+    fetched.mockReset().mockImplementation(async () => new Response("%PDF"));
+    vi.stubGlobal("fetch", fetched);
+    const session = (days: number, trainingFiles?: TrainingFile[]) => ({
+      ...w.session,
+      id: uuidv7(),
+      date: addDays(today, days),
+      trainingFiles,
+    });
+    await db.sessions.bulkPut([
+      session(0, [soon!]),
+      session(7, [soon!]),
+      session(8, [later!]),
+      session(-1, [old!]),
+      session(1),
+    ]);
+  });
+
+  it("are read without network, and leave with their session", async () => {
+    await db.files.put({ id: old!.id, data: new ArrayBuffer(1) });
+    await keep();
+    expect(await kept()).toEqual([soon!.id]);
+    await keep();
+    expect(fetched).toHaveBeenCalledTimes(1); // once is enough
+
+    fetched.mockRejectedValue(new TypeError("fetch failed"));
+    const { blob, name } = await openTrainingFile(soon!);
+    expect([name, blob.type, blob.size]).toEqual(["a.pdf", "application/pdf", 4]);
+    await expect(openTrainingFile(later!)).rejects.toMatchObject({ code: "NETWORK" });
+
+    await clearSyncedData(); // signed out: nothing stays
+    expect(await kept()).toEqual([]);
+  });
+
+  it("are not stored for another account, nor for every group of an administrator", async () => {
+    await keep(bob.id); // the account changed during the download
+    expect(await kept()).toEqual([]);
+    await setMeta({ key: "role", value: "admin" });
+    await keep();
+    expect(await kept()).toEqual([]);
+    await db.sessions.toCollection().modify({ coachId: me.id });
+    await keep();
+    expect(await kept()).toEqual([soon!.id]);
   });
 });
 

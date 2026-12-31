@@ -13,6 +13,7 @@ import { liveQuery } from "dexie";
 import { useSyncExternalStore } from "react";
 import { ApiError, api } from "../lib/api";
 import { db, getMeta, setMeta, SYNC_FIELDS, type OutboxRow } from "./dexie";
+import { keepTrainingFiles } from "./files";
 
 const BATCH_SIZE = 50;
 const TICK_MS = 30_000;
@@ -284,6 +285,7 @@ async function run(signal: AbortSignal, full: boolean) {
     failures = 0;
     retryAt = 0;
     setState({ phase: "idle" });
+    void keepTrainingFiles(owner, signal);
   } catch (e) {
     if (signal.aborted) return;
     // 401: queue kept, no retry loop; the login screen shows and the engine restarts after login.

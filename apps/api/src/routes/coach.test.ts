@@ -581,7 +581,9 @@ describe("swimmers", () => {
         )
       ).statusCode,
     ).toBe(200);
-    expect(body(await patch(w.app, url, { groupId: other }, w.coachCookie)).swimmer.groupId).toBe(
+    // A coach of both groups cannot skip that approval; the office moves directly.
+    expect(code(await patch(w.app, url, { groupId: other }, w.coachCookie))).toBe("FORBIDDEN");
+    expect(body(await patch(w.app, url, { groupId: other }, w.adminCookie)).swimmer.groupId).toBe(
       other,
     );
     const row = () => w.db.select().from(swimmers).where(eq(swimmers.id, id)).get();

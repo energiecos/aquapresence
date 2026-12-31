@@ -12,6 +12,8 @@ import { useDecision, useTrials } from "./useTrials";
 
 const nameOf = (t: Trial) => `${t.lastName.toLocaleUpperCase("fr")} ${t.firstName}`;
 
+const lateFirst = (a: Trial, b: Trial) => Number(b.late) - Number(a.late);
+
 export function TrialsPage() {
   const q = useTrials();
   const decide = useDecision();
@@ -54,8 +56,11 @@ export function TrialsPage() {
             {!trials.length && <Card className="text-muted">Aucun nageur à l’essai.</Card>}
             {(
               [
-                ["À valider par toi", trials.filter((t) => t.can.approve)],
-                ["En attente d’une autre validation", trials.filter((t) => !t.can.approve)],
+                ["À valider par toi", trials.filter((t) => t.can.approve).sort(lateFirst)],
+                [
+                  "En attente d’une autre validation",
+                  trials.filter((t) => !t.can.approve).sort(lateFirst),
+                ],
               ] as const
             ).map(
               ([title, list]) =>
@@ -156,6 +161,7 @@ function TrialCard({
           Proposé{t.proposedBy && ` par ${t.proposedBy}`} le {dayFr(toParisDate(t.createdAt))} ·{" "}
           {t.presences} présence{t.presences > 1 ? "s" : ""} à l’essai
         </p>
+        {t.late && <Badge tone="danger">Décision en retard</Badge>}
       </div>
       <ul className="space-y-1">
         {approvals.map(([who, by]) => (

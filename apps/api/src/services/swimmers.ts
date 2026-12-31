@@ -201,7 +201,15 @@ export function updateSwimmer(db: Db, user: AuthUser, id: string, input: UpdateS
   const { groupId, archived, ...fields } = input;
   if (groupId !== undefined) assertGroup(db, groupId);
   const moved = groupId !== undefined && groupId !== cur.groupId;
-  if (moved) assertNotOnTrial(db, id);
+  if (moved) {
+    assertNotOnTrial(db, id);
+    // Otherwise a coach of both groups would skip the approval of the lead coach and the office.
+    if (!canAccess(user, "trials"))
+      throw new AppError(
+        "FORBIDDEN",
+        "Un changement de groupe passe par un essai, validé par le référent et le président.",
+      );
+  }
   const enrollment = db.select().from(enrollments).where(eq(enrollments.swimmerId, id)).get();
   if (enrollment && moved)
     throw new AppError(

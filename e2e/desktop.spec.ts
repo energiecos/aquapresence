@@ -51,6 +51,15 @@ test("desktop navigation, saved theme, compact phone menu and weekly planning", 
     .getByRole("link", { name: "Planning", exact: true })
     .click();
   await expect(page.getByRole("table")).toBeVisible();
+  // The settings stay folded until they are needed, and open around the page they contain.
+  const backups = page.getByRole("link", { name: "Sauvegardes", exact: true });
+  await expect(backups).toBeHidden();
+  await page.locator("summary", { hasText: "Paramètres" }).click();
+  await backups.click();
+  await page.reload();
+  await expect(backups).toBeVisible();
+  await page.goto("/admin/planning");
+  await expect(backups).toBeHidden();
   await page.setViewportSize({ width: 360, height: 750 });
   await expect(page.getByRole("table")).toBeHidden();
   await page.getByRole("combobox", { name: "Administration" }).selectOption("/admin/entraineurs");
@@ -325,7 +334,7 @@ test("group clearly identifies the lead and substitute, with an accessible relea
   page,
 }) => {
   await page.goto("/admin/versions");
-  await expect(page.getByText("AquaPresence 2.38.0")).toBeVisible();
+  await expect(page.getByText("AquaPresence 2.39.0")).toBeVisible();
   await expect(page.getByText("AquaPresence 1.0.0")).toBeVisible();
   await page.goto("/admin/groupes");
   await page.getByRole("button", { name: "Nouveau", exact: true }).click();

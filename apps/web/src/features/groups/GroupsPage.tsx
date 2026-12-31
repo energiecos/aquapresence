@@ -15,6 +15,7 @@ export function GroupsPage() {
   const groups = useGroupSummaries();
   const members = useMembers();
   const trials = useTrials().data?.trials ?? [];
+  const waiting = trials.filter((t) => t.can.approve).length;
   const { user } = useAuth();
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
@@ -42,7 +43,8 @@ export function GroupsPage() {
         </div>
         <div className="flex flex-wrap gap-x-5">
           <Link className="py-3 font-semibold text-brand" to="/essais">
-            Nageurs à l’essai{!!trials.length && ` (${trials.length})`} ›
+            Nageurs à l’essai
+            {waiting ? ` · ${waiting} à valider` : !!trials.length && ` (${trials.length})`} ›
           </Link>
           <Link className="py-3 font-semibold text-brand" to="/historique">
             Bilans et exports ›

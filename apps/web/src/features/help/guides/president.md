@@ -64,7 +64,7 @@ La séance quitte le planning, les statistiques et les heures de l’entraîneur
 
 ### Le principe
 
-Un entraîneur ajoute un nageur à l’essai pendant l’appel, pour un nouveau venu ou une montée de niveau. Le nageur figure aussitôt dans l’appel du groupe. Son inscription demande deux accords : celui du référent du groupe, c’est-à-dire son titulaire, et celui du président ou d’un administrateur.
+Un entraîneur ajoute un nageur à l’essai pendant l’appel, pour un nouveau venu ou une montée de niveau. Le nageur figure aussitôt dans l’appel du groupe. Quand un entraîneur utilise **Déplacer**, cela ouvre aussi un essai. L’inscription demande deux accords : celui du référent du groupe, c’est-à-dire son titulaire, et celui du président ou d’un administrateur.
 
 ### Donner son accord
 
@@ -84,7 +84,9 @@ Un groupe sans titulaire n’a besoin que de cet accord. Une personne qui a les 
 
 ### Être prévenu
 
-Dans **Profil**, cocher **Nageur à l’essai à valider**. En haut de **Groupes**, le lien **Nageurs à l’essai** indique aussi le nombre d’essais en cours.
+Une pastille sur **Groupes** et un rappel dans **Aujourd’hui** indiquent le nombre d’accords attendus. Pour une alerte sur l’appareil, cocher **Nageur à l’essai à valider** dans **Profil**.
+
+Après quatre présences ou un mois, un essai sans réponse porte la mention **Décision en retard**. Les plus urgents sont en tête de liste.
 
 ## Fermer un bassin
 

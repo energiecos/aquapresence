@@ -1,33 +1,44 @@
+import { MAX_SESSION_FILES, type TrainingFile } from "@aquapresence/shared";
 import { useState } from "react";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
 import { Sheet } from "../../components/ui/Sheet";
 import { ErrorNote } from "../admin/ui";
-import { TrainingFiles } from "./TrainingFiles";
+import { FileRows, TrainingFiles } from "./TrainingFiles";
 import { TrainingText } from "./TrainingText";
 import { useTrainings, useTrainingWrite } from "./useTrainings";
 
 /** What this session will do: a copy from the library, or free text. Saved on the device first. */
 export function SessionTrainingSheet({
   value,
+  attached,
   onSave,
   onClose,
 }: {
   value: string;
-  onSave(text: string | null): void;
+  attached: TrainingFile[];
+  onSave(text: string | null, files: TrainingFile[]): void;
   onClose(): void;
 }) {
   const [text, setText] = useState(value);
+  const [files, setFiles] = useState(attached);
   const [chosen, choose] = useState("");
   const [title, setTitle] = useState<string | null>(null); // null: not sharing
   const share = useTrainingWrite("POST");
   const q = useTrainings();
   const model = q.data?.trainings.find((t) => t.id === chosen);
-  // A document stays in the library: the session says where to find it.
-  const pointer = model?.files.length && `Document dans le cahier : ${model.title}`;
-  const next = model && [text.trim(), model.content, pointer].filter(Boolean).join("\n\n");
-  const tooLong = !!next && next.length > 4000;
+  const next = model && [text.trim(), model.content].filter(Boolean).join("\n\n");
+  const all = [
+    ...files,
+    ...(model?.files ?? []).filter((f) => !files.some((known) => known.id === f.id)),
+  ];
+  const problem =
+    next && next.length > 4000
+      ? "Le texte dépasserait 4 000 caractères. Raccourcis-le d’abord."
+      : all.length > MAX_SESSION_FILES
+        ? `Une séance garde ${MAX_SESSION_FILES} documents au maximum. Retires-en d’abord.`
+        : "";
   return (
     <Sheet open onClose={onClose} title="Entraînement de la séance">
       <div className="space-y-4">
@@ -53,22 +64,32 @@ export function SessionTrainingSheet({
             <Button
               variant="secondary"
               className="w-full"
-              disabled={!next || tooLong}
+              disabled={!model || !!problem}
               onClick={() => {
                 setText(next!);
+                setFiles(all);
                 choose("");
               }}
             >
-              {text.trim() ? "Ajouter à la suite" : "Utiliser cette séance type"}
+              {text.trim() || files.length ? "Ajouter à la suite" : "Utiliser cette séance type"}
             </Button>
-            {tooLong && (
+            {problem && (
               <p role="alert" className="text-sm text-danger">
-                Le texte dépasserait 4 000 caractères. Raccourcis-le d’abord.
+                {problem}
               </p>
             )}
           </div>
         )}
         <TrainingText label="Entraînement" value={text} onChange={setText} />
+        {!!files.length && (
+          <fieldset className="space-y-2">
+            <legend className="font-medium">Documents de la séance</legend>
+            <FileRows
+              files={files}
+              onDrop={(gone) => setFiles(files.filter((f) => f.id !== gone.id))}
+            />
+          </fieldset>
+        )}
         {!q.isError &&
           !!text.trim() &&
           (title === null ? (
@@ -107,7 +128,7 @@ export function SessionTrainingSheet({
           </p>
         )}
         <div className="grid gap-3">
-          <Button onClick={() => onSave(text.trim() || null)}>Enregistrer</Button>
+          <Button onClick={() => onSave(text.trim() || null, files)}>Enregistrer</Button>
           <Button variant="secondary" onClick={onClose}>
             Annuler
           </Button>

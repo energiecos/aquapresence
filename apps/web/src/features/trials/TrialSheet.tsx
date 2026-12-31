@@ -44,7 +44,8 @@ export function TrialSheet({ swimmer, onClose }: { swimmer: Swimmer; onClose(): 
                   ))}
               </Select>
               <p className="text-sm text-muted">
-                Il figurera dans l’appel de ce groupe, à l’essai, et reste aussi dans le sien.
+                Il figurera dans l’appel de ce groupe, à l’essai. Il reste dans le sien jusqu’à
+                l’accord du référent et du président.
               </p>
               <ErrorNote error={propose.error} />
               <div className="grid gap-3">
