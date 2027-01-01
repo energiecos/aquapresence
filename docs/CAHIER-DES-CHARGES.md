@@ -88,7 +88,7 @@ Les entraîneurs consultent et exportent les présences de leurs seuls groupes c
 
 ### Consulter et retrouver
 
-Depuis le téléphone, ouvrir **Planning** pour consulter les sept prochains jours. Dans **Groupes**, ouvrir **Bilans et exports**. Choisir la période, le groupe et le responsable puis **Exporter les présences de cette sélection** pour reprendre ces filtres dans le fichier. Un bilan individuel ne filtre pas le fichier sur une seule personne. Vérifier la sélection avant diffusion.
+Depuis le téléphone, ouvrir **Planning** pour consulter les sept prochains jours. Ouvrir ensuite **Bilans**, choisir la période, le groupe et le responsable, puis **Exporter** pour reprendre ces filtres dans le fichier. Un bilan individuel ne filtre pas le fichier sur une seule personne. Vérifier la sélection avant diffusion.
 
 La loupe recherche en ligne les noms, lieux, groupes et dates dans le périmètre autorisé. Elle affiche jusqu’à douze résultats par catégorie. Pour une séance hors de la fenêtre hors ligne, elle ouvre le bilan de la journée.
 
@@ -106,17 +106,17 @@ Chaque remplaçant disponible peut accepter ou décliner les demandes de son éq
 
 ### Définir les droits
 
-Dans **Équipe → Comptes et droits**, choisir le profil puis vérifier les autorisations. Présidence, secrétariat, responsabilité sportive et trésorerie sont des modèles modifiables pour les comptes non administrateurs. Les pouvoirs de gestion des comptes, du journal et des sauvegardes restent réservés aux administrateurs.
+Dans **Réglages → Comptes et droits**, choisir le profil puis vérifier les autorisations. Présidence, secrétariat, responsabilité sportive et trésorerie sont des modèles modifiables pour les comptes non administrateurs. Les pouvoirs de gestion des comptes, du journal et des sauvegardes restent réservés aux administrateurs.
 
 La consultation du planning et l’export des effectifs peuvent être restreints à une partie des groupes de l’équipe. L’export délégué ne contient que l’année de naissance. Les délégations de trésorerie, d’annonces et de fermetures valent pour tout le club. Modifier les droits déconnecte le compte concerné.
 
 ### Valider les affectations
 
-Un coach doit être actif et inscrit dans l’équipe du groupe. L’ajouter explicitement comme remplaçant lui donne aussi accès aux présences de ce groupe. Consulter **Tableau de bord** pour repérer les affectations à corriger. Dans **Messages → Remplacements**, valider ou refuser les propositions en attente. Un remplacement validé conserve le verrou de la séance.
+Un coach doit être actif et inscrit dans l’équipe du groupe. L’ajouter explicitement comme remplaçant lui donne aussi accès aux présences de ce groupe. Consulter **À traiter** dans **Aujourd’hui** pour repérer les affectations à corriger. Dans **Messages → Remplacements**, valider ou refuser les propositions en attente. Un remplacement validé conserve le verrou de la séance.
 
 ### Surveiller les opérations
 
-Dans **Paramètres → Supervision**, vérifier l’espace disponible sur le volume, la dernière réussite enregistrée de chaque sauvegarde active et les contacts de synchronisation des 30 derniers jours. Ces informations sont regroupées par compte. Une erreur sur un téléphone isolé du réseau ne remonte pas avant sa reconnexion. La vérification à la création d’une copie ne remplace pas un essai de restauration.
+Dans **Réglages → Supervision**, vérifier l’espace disponible sur le volume, la dernière réussite enregistrée de chaque sauvegarde active et les contacts de synchronisation des 30 derniers jours. Ces informations sont regroupées par compte. Une erreur sur un téléphone isolé du réseau ne remonte pas avant sa reconnexion. La vérification à la création d’une copie ne remplace pas un essai de restauration.
 
 ## Simulations et contrôle des inscriptions · Recette 2.4
 

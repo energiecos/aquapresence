@@ -23,7 +23,14 @@ export function registerBackupSchedule(app: FastifyInstance, db: Db) {
   });
   app.post(
     "/backup-schedule/run",
-    { config: { rateLimit: { max: 4, timeWindow: "10 minutes" } } },
+    {
+      // After the role check: a refused caller must not use up the administrators' tries.
+      preHandler: app.rateLimit({
+        max: 4,
+        timeWindow: "10 minutes",
+        keyGenerator: (req) => req.user!.id,
+      }),
+    },
     async (req) => {
       audit(db, req.user!.id, "backup.run", "backup", "manual");
       await runManual(db);

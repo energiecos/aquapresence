@@ -167,6 +167,32 @@ for (const g of db
   }
 }
 
+// Reads the whole club, trains nobody.
+const presidentId = uuidv7();
+db.insert(t.users)
+  .values({
+    id: presidentId,
+    username: "president",
+    displayName: "Paule Renard",
+    passwordHash,
+    role: "coach",
+    mustChangePassword: false,
+    active: true,
+    createdAt: ts,
+    updatedAt: ts,
+  })
+  .run();
+db.insert(t.userDelegations)
+  .values({
+    userId: presidentId,
+    grants: {
+      staffProfile: "president",
+      permissions: ["club", "planning", "sessions", "roster"],
+      grantGroups: null,
+    },
+  })
+  .run();
+
 // accounts created by the admin, provisional password not changed yet
 db.insert(t.users)
   .values({

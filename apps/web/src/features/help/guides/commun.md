@@ -4,13 +4,13 @@
 
 ### Six types de comptes
 
-Le bureau attribue un type à chaque compte. Il s’affiche dans **Profil**, sous le nom.
+Le bureau attribue un type à chaque compte. Il s’affiche dans son profil, sous le nom.
 
 - **Entraîneur** · fait l’appel, prépare ses séances, se fait remplacer et déclare ses heures.
 - **Responsable sportif** · suit le planning de ses groupes, gère les fermetures et exporte les effectifs.
 - **Secrétaire** · consulte le planning, exporte les effectifs et publie les annonces.
 - **Trésorier** · suit les heures, les tarifs et les relevés mensuels.
-- **Président** · réunit les droits du secrétariat, du sportif et de la trésorerie, et peut supprimer des séances.
+- **Président** · lit tout le club, réunit les droits du secrétariat, du sportif et de la trésorerie. Il ne modifie que les groupes dont il fait partie.
 - **Administrateur** · gère tout le club, dont les comptes, les nageurs, les saisons et les sauvegardes.
 
 ### Quel guide lire
@@ -34,33 +34,36 @@ Le compte est personnel. Ne pas le prêter : chaque appel et chaque modification
 
 ### Installer l’application
 
-Sur iPhone, ouvrir l’adresse dans Safari, toucher **Partager**, puis **Sur l’écran d’accueil**. Sur Android et sur ordinateur, ouvrir le menu du navigateur et choisir l’installation. La marche à suivre se trouve aussi dans **Profil → Installer l’application**.
+Sur iPhone, ouvrir l’adresse dans Safari, toucher **Partager**, puis **Sur l’écran d’accueil**. Sur Android et sur ordinateur, ouvrir le menu du navigateur et choisir l’installation. La marche à suivre se trouve aussi dans **Plus → Mon profil → Installer l’application**.
 
 Lancer ensuite l’application depuis son icône. Sur iPhone, cette étape est nécessaire pour recevoir des notifications.
 
 ### Choisir l’apparence
 
-Le bouton soleil ou lune bascule entre clair et sombre. **Profil** permet aussi de suivre le réglage de l’appareil. Le choix est gardé sur l’appareil.
+Dans **Mon profil**, choisir clair, sombre ou **Système** pour suivre le réglage de l’appareil. Le choix est gardé sur l’appareil.
 
 ## Se repérer dans l’application
 
 ### Les menus
 
-Sur téléphone, les rubriques principales sont dans la barre du bas : **Aujourd’hui**, **Planning**, **Groupes**, **Messages** et **Profil**. Un compte avec des droits de gestion voit en plus **Gestion**, et un administrateur voit **Admin**. Dans cette partie, la liste en haut de l’écran permet de changer de rubrique.
+Le menu est le même pour tous les comptes. Chacun n’y trouve que ce qu’il peut ouvrir.
 
-Sur ordinateur, toutes les rubriques sont dans le menu de gauche. Le profil se trouve en bas de ce menu.
+- **Sur téléphone** · la barre du bas mène à **Aujourd’hui**, **Planning**, **Groupes**, **Messages** et **Plus**. **Plus** contient son profil, le cahier, les bilans, l’aide et les rubriques du bureau.
+- **Sur ordinateur** · toutes les rubriques sont à gauche. Le profil et l’aide se trouvent en bas de ce menu.
+
+Les écrans d’une même rubrique sont des onglets, en haut de la page. Par exemple, **Messages** contient l’onglet **Remplacements**. Dans ce guide, **Messages → Remplacements** désigne la rubrique, puis l’onglet.
 
 ### La recherche
 
-La loupe cherche les nageurs, les groupes, les lieux et les séances dans ce que le compte a le droit de voir. Elle demande une connexion et affiche jusqu’à douze résultats par catégorie.
+La loupe, en haut de l’écran, cherche les nageurs, les groupes, les lieux et les séances dans ce que le compte a le droit de voir. Elle demande une connexion et affiche jusqu’à douze résultats par catégorie.
 
 ### Les menus rapides
 
-Le bouton **⋯** d’une carte propose les actions utiles. Sur ordinateur, le clic droit ouvre le même menu sur une séance, un groupe ou un nageur. Sur Android, utiliser un appui long.
+Le bouton **⋯** propose les actions utiles, en haut de l’écran pour la page et à droite d’une ligne pour une séance. Dans un groupe, toucher un nageur ouvre ses actions. Sur ordinateur, le clic droit ouvre le même menu. Sur Android, utiliser un appui long.
 
 ### L’indicateur de synchronisation
 
-En haut de l’écran, **Synchronisé** signifie que tout est enregistré sur le serveur. Un autre message indique des saisies en attente, l’absence de réseau ou un conflit. Toucher l’indicateur relance l’envoi.
+En haut de l’écran, **Synchronisé** signifie que tout est enregistré sur le serveur. Sur téléphone, un simple point vert le remplace. Un autre message indique des saisies en attente, l’absence de réseau ou un conflit. Toucher l’indicateur relance l’envoi.
 
 ## Travailler sans réseau
 
@@ -72,7 +75,7 @@ Les messages, les exports, la recherche, le cahier d’entraînement et les écr
 
 ### Au retour du réseau
 
-Rouvrir l’application et attendre **Synchronisé**. Le téléphone peut suspendre l’envoi quand l’écran est éteint. En cas de doute, ouvrir **Profil** puis **Relancer la synchronisation**.
+Rouvrir l’application et attendre **Synchronisé**. Le téléphone peut suspendre l’envoi quand l’écran est éteint. En cas de doute, ouvrir **Mon profil → Synchronisation** puis **Relancer la synchronisation**.
 
 ### En cas de conflit
 
@@ -90,16 +93,22 @@ L’application prévient et indique leur nombre. Elles restent sept jours sur l
 
 ### Lire les annonces
 
-Une annonce du bureau s’affiche à la connexion. Toucher **J’ai lu** pour passer à la suite. Les annonces en cours se retrouvent dans **Messages**, sous **Annonces du club**.
+Une annonce du bureau s’affiche à la connexion. Toucher **J’ai lu** pour passer à la suite. Les annonces en cours se retrouvent en haut de **Messages**.
 
 ### Écrire un message
 
-Ouvrir **Messages** et choisir le bon espace.
+Ouvrir **Messages**, toucher **Écrire**, puis choisir à qui.
 
-- **Boîte à idées** · proposer une amélioration pour le club ou pour l’application. Seuls l’auteur et les administrateurs la voient.
-- **Transmissions** · laisser une consigne à toute l’équipe d’un groupe. Elle apparaît dans les prochains appels de ce groupe jusqu’à son traitement.
-- **Messages privés** · écrire aux administrateurs. Les autres comptes n’y ont pas accès.
-- **Signalements** · suivre les problèmes signalés depuis un appel avec le bouton **Signaler**.
+- **À un groupe** · laisser une consigne à toute l’équipe. Elle apparaît dans les prochains appels de ce groupe jusqu’à son traitement.
+- **Au bureau** · écrire aux administrateurs. Les autres comptes n’y ont pas accès.
+- **Proposer une idée** · pour le club ou pour l’application. Seuls l’auteur et les administrateurs la voient.
+- **Demander un remplacement** · pour une ou plusieurs de ses séances.
+
+Pour signaler un problème, ouvrir l’appel concerné, puis le menu **⋯** et **Signaler un problème**.
+
+### Retrouver un message
+
+Tous les messages sont dans une seule liste, le plus récent en premier. Les pastilles du haut n’affichent qu’un type : **Privés**, **Idées**, **Transmissions**, **Signalements** ou **Archives** pour ce qui est traité.
 
 ### Suivre les réponses
 
@@ -111,7 +120,7 @@ La pastille rouge compte les messages non lus. Ouvrir le message, puis choisir *
 
 ### Choisir ses rappels
 
-Dans **Profil**, cocher les rappels voulus sur cet appareil : appel disponible, appel à terminer, fermeture sur son planning, remplacement à consulter ou messages non lus. Un appel proche est signalé dans les 30 minutes avant le cours.
+Dans **Mon profil → Alertes**, cocher les rappels voulus sur cet appareil : appel disponible, appel à terminer, fermeture sur son planning, remplacement à consulter ou messages non lus. Un appel proche est signalé dans les 30 minutes avant le cours.
 
 Régler les heures de silence. Elles suivent l’heure de Paris et peuvent passer minuit.
 
@@ -129,7 +138,7 @@ Utiliser **Désactiver toutes mes alertes** sur chaque appareil. **Se déconnect
 
 ### Copie ou abonnement
 
-Dans **Profil**, ouvrir **Mon agenda personnel**. Une copie ICS est une photo du planning, elle ne se met pas à jour. Un lien privé suit les changements : l’ajouter par URL dans Google Agenda ou Outlook, ou comme calendrier avec abonnement sur iPhone.
+Ouvrir **Mon profil → Mon agenda personnel**. Une copie ICS est une photo du planning, elle ne se met pas à jour. Un lien privé suit les changements : l’ajouter par URL dans Google Agenda ou Outlook, ou comme calendrier avec abonnement sur iPhone.
 
 Seules les séances dont on est responsable sont incluses, sur sept jours passés et 90 jours à venir. Les agendas externes se mettent à jour avec du retard.
 
@@ -145,13 +154,13 @@ La session se ferme après 30 minutes sans activité. La synchronisation automat
 
 ### Verrouiller l’application sur son téléphone
 
-Dans **Profil**, choisir **Activer sur cet appareil** pour déverrouiller avec le visage, l’empreinte ou le code du téléphone. L’application se verrouille à chaque retour et après 5 minutes sans toucher l’écran. L’iPhone refuse généralement ce réglage : utiliser alors la connexion habituelle.
+Dans **Mon profil → Verrouillage**, choisir **Activer sur cet appareil** pour déverrouiller avec le visage, l’empreinte ou le code du téléphone. L’application se verrouille à chaque retour et après 5 minutes sans toucher l’écran. L’iPhone refuse généralement ce réglage : utiliser alors la connexion habituelle.
 
 ### Activer la double authentification
 
 Elle est proposée aux administrateurs et aux comptes avec des droits de gestion. Elle est vivement recommandée.
 
-1. Dans **Profil**, choisir **Activer la double authentification** et saisir son mot de passe.
+1. Dans **Mon profil → Double authentification**, choisir **Activer la double authentification** et saisir son mot de passe.
 2. Scanner le QR code avec une application d’authentification, dans les dix minutes.
 3. Saisir les six chiffres affichés.
 4. Garder les dix codes de secours hors du téléphone. Ils ne sont affichés qu’une seule fois.
@@ -164,7 +173,7 @@ Le bandeau **Nouvel appareil connecté à ton compte** signale un navigateur inc
 
 ### Réagir à la perte d’un téléphone
 
-Depuis un autre appareil, ouvrir **Profil → J’ai perdu un appareil** et confirmer. Les autres appareils sont déconnectés et leurs données AquaPresence effacées, **y compris les saisies non envoyées**. Synchroniser d’abord les appareils encore en sa possession.
+Depuis un autre appareil, ouvrir **Mon profil → Appareils connectés**, choisir **J’ai perdu un appareil** et confirmer. Les autres appareils sont déconnectés et leurs données AquaPresence effacées, **y compris les saisies non envoyées**. Synchroniser d’abord les appareils encore en sa possession.
 
 Un téléphone hors ligne garde ses données jusqu’à la prochaine ouverture de l’application avec du réseau. Si le mot de passe était enregistré dans le téléphone, le changer aussi. Sans autre appareil, prévenir tout de suite un administrateur.
 
@@ -194,7 +203,7 @@ Un administrateur crée un nouveau mot de passe provisoire, valable 48 heures. I
 
 ### Un groupe ou une séance n’apparaît pas
 
-Vérifier la date choisie et l’indicateur **Synchronisé**. Seuls les groupes dont on est titulaire ou remplaçant sont visibles. Être affecté à une seule séance ne suffit pas : demander à un administrateur de vérifier l’équipe du groupe.
+Vérifier la date choisie et l’indicateur **Synchronisé**. Sauf droit de lire tout le club, seuls les groupes dont on est titulaire ou remplaçant sont visibles. Être affecté à une seule séance ne suffit pas : demander à un administrateur de vérifier l’équipe du groupe.
 
 ### Déconnecté après un changement de droits
 
@@ -202,8 +211,8 @@ C’est normal. Toute modification des droits ferme les sessions du compte. Se r
 
 ### Une action est refusée
 
-Lire le message, il indique la raison : séance verrouillée, saison clôturée, délai dépassé ou groupe complet. Seul un administrateur peut débloquer ces situations.
+Lire le message, il indique la raison : groupe hors de son équipe, séance verrouillée, saison clôturée, délai dépassé ou groupe complet. Seul un administrateur peut débloquer ces situations.
 
 ### Demander de l’aide
 
-Écrire dans **Messages privés** en précisant la date, l’heure et le groupe concernés, ainsi que le texte exact du message affiché.
+Dans **Messages**, toucher **Écrire** puis **Au bureau**, en précisant la date, l’heure et le groupe concernés, ainsi que le texte exact du message affiché.

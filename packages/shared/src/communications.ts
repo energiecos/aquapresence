@@ -22,7 +22,7 @@ export const messageUpdate = z.strictObject({
   updatedAt: isoSchema,
 });
 export const messagesQuery = z.strictObject({
-  view: messageView,
+  view: z.enum([...messageView.options, "tout"]), // « tout »: one list, whatever the kind
   groupId: idSchema.optional(),
   openOnly: z.literal("1").optional(),
   archived: z.literal("1").optional(),

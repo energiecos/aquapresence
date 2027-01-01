@@ -1,5 +1,5 @@
 // Admin planning and dashboard. Both create the sessions they display (SPEC §6: on demand).
-import { dayFr, addDays, sessionSchema } from "@aquapresence/shared";
+import { dayFr, addDays, canAccess, sessionSchema } from "@aquapresence/shared";
 import { and, eq, gte, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import type { Db } from "../db/index.js";
 import { attendance, groups, onDay, seasons, sessions, slots, users } from "../db/schema.js";
@@ -20,7 +20,8 @@ export function planning(
   range: { from: string; to: string },
   removed = false,
 ) {
-  const allowed = planningGroups(db, admin);
+  // Restoring is a change: it stays limited to the teams, even for who reads the whole club.
+  const allowed = !removed && canAccess(admin, "club") ? undefined : planningGroups(db, admin);
   const lanesOf = laneReader(db);
   // shortcut: the past is not generated, only shown: a slot created today must not invent last month's sessions.
   ensureSessionsForRange(
@@ -170,10 +171,13 @@ export function overview(db: Db, admin: AuthUser) {
     .all();
 
   return {
-    incompleteFiles: incompleteFiles(db, season),
+    // The office alone completes files and corrects assignments.
+    ...(admin.role === "admin" && {
+      incompleteFiles: incompleteFiles(db, season),
+      incompatible: assignmentIssues(db),
+    }),
     trials: awaiting(db, admin).length,
     season,
-    incompatible: assignmentIssues(db),
     freeSessions,
     missingRollCalls: { count: missingCount, items: missingItems },
     presence: {

@@ -1,7 +1,7 @@
 import { summarize, type Week } from "./compute";
 import { RateChart } from "./RateChart";
 
-const pct = (rate: number | null) => (rate === null ? "—" : Math.round(rate * 100) + " %");
+export const pct = (rate: number | null) => (rate === null ? "—" : Math.round(rate * 100) + " %");
 
 export function AttendanceReport({
   weeks,
@@ -10,7 +10,7 @@ export function AttendanceReport({
 }: {
   weeks: Week[];
   threshold: number;
-  individual: boolean;
+  individual: boolean; // the collective rate is already said above
 }) {
   const { rate, sessions } = summarize(weeks);
   if (!sessions)
@@ -34,14 +34,16 @@ export function AttendanceReport({
   ];
   return (
     <>
-      <div className="grid gap-5 md:grid-cols-2 md:items-center">
+      <div className="space-y-4">
         <div className="space-y-3">
-          <p className="flex flex-wrap items-baseline gap-x-3">
-            <strong className="text-3xl tabular-nums">{pct(rate)}</strong>
-            <span className="font-semibold">
-              {sessions} séance{sessions > 1 ? "s" : ""} avec appel
-            </span>
-          </p>
+          {individual && (
+            <p className="flex flex-wrap items-baseline gap-x-3">
+              <strong className="text-3xl tabular-nums">{pct(rate)}</strong>
+              <span className="font-semibold">
+                {sessions} séance{sessions > 1 ? "s" : ""} avec appel
+              </span>
+            </p>
+          )}
           <p className="text-sm text-muted">
             {present + retard} / {total} {individual ? "séances du groupe actuel" : "pointages"} ·
             Retards inclus dans les présences.

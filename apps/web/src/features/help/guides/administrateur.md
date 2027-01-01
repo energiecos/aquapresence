@@ -10,28 +10,29 @@ Prévoir au moins deux administrateurs, chacun avec son propre compte et la doub
 
 ### Où trouver ses rubriques
 
-Sur ordinateur, tout est dans le menu de gauche, sous **Administration**. Sur téléphone, toucher **Admin**, puis choisir dans la liste en haut de l’écran. Les écrans de gestion demandent une connexion.
+Sur ordinateur, tout est dans le menu de gauche. Sur téléphone, les quatre premières rubriques sont en bas de l’écran et les autres dans **Plus**. Les écrans d’une même rubrique sont des onglets. Les écrans de gestion demandent une connexion.
 
-- **Tableau de bord** · séances sans responsable, appels manquants, messages à traiter.
-- **Organisation** · planning, simulations, saisons, fermetures et lignes d’eau.
-- **Gestion sportive** · groupes, nageurs, créneaux, cahier d’entraînement et suivi administratif.
-- **Équipe** · comptes et droits.
-- **Statistiques** et **Trésorerie** · bilans, exports, heures et budget.
-- **Communication** · messages et annonces.
-- **Paramètres** · identité du club, sauvegardes, supervision, sécurité et journal, versions.
+- **Aujourd’hui** · séances du jour, et tout ce qui attend dans **À traiter**.
+- **Planning** · semaine, fermetures, lignes d’eau, saisons et simulations.
+- **Groupes** · nageurs, équipes et créneaux, essais, liste d’attente et stages, dossiers.
+- **Cahier** · séances types partagées.
+- **Messages** · messages, remplacements et annonces.
+- **Bilans** · présences et exports, absences, bilan de saison.
+- **Heures et budget** · taux, heures et relevés mensuels.
+- **Réglages** · comptes et droits, identité du club, sauvegardes, supervision, sécurité et journal, versions.
 
 ### Chaque jour
 
-Ouvrir le **Tableau de bord** : pourvoir les séances sans responsable, relancer les appels manquants et répondre aux messages.
+Ouvrir **Aujourd’hui**, partie **À traiter** : pourvoir les séances sans responsable, relancer les appels manquants et répondre aux messages.
 
 ### Chaque semaine
 
-Vérifier la semaine suivante dans **Planning**, les fermetures à venir et les absences répétées.
+Vérifier la semaine suivante dans **Planning**, les fermetures à venir et **Bilans → Absences**.
 
 ### Chaque mois
 
 1. Contrôler les relevés d’heures avec le trésorier.
-2. Ouvrir **Supervision** et vérifier la date de la dernière sauvegarde réussie.
+2. Ouvrir **Réglages → Supervision** et vérifier la date de la dernière sauvegarde réussie.
 3. Désactiver les comptes des personnes parties.
 4. Lire **Sécurité et journal**.
 
@@ -43,15 +44,15 @@ Vérifier la semaine suivante dans **Planning**, les fermetures à venir et les 
 2. **Saisons** · dates de la saison active.
 3. **Fermetures → Gérer les lieux** · piscines, bassins et lignes.
 4. **Comptes et droits** · un compte par personne.
-5. **Créneaux et inscriptions** · groupes, équipes et créneaux.
-6. **Importer un CSV** · les nageurs.
+5. **Groupes** · groupes, équipes et créneaux.
+6. **Importer un fichier CSV** · les nageurs.
 7. **Planning** · contrôle de la première semaine.
 8. **Sauvegardes** · première copie et copie hors du serveur.
 9. Un appel d’essai avec un entraîneur, sur son propre téléphone.
 
 ### Personnaliser l’application
 
-Avec un compte administrateur, ouvrir **Paramètres → Identité du club**. Sur téléphone, choisir **Admin**, puis **Identité du club** dans la liste. Renseigner le nom de l’application et le message d’accueil. Ajouter le logo du club, une photo de connexion et, si souhaité, un favicon distinct pour l’onglet du navigateur. Les images et le texte sont visibles avant la connexion.
+Avec un compte administrateur, ouvrir **Réglages → Identité du club**. Renseigner le nom de l’application et le message d’accueil. Ajouter le logo du club, une photo de connexion et, si souhaité, un favicon distinct pour l’onglet du navigateur. Les images et le texte sont visibles avant la connexion.
 
 Privilégier un logo carré de 512 pixels ou plus avec une marge autour du dessin. Les images PNG, JPEG ou WebP de 8 Mo maximum sont redimensionnées sur l’appareil. Vérifier l’aperçu puis sélectionner **Enregistrer**. Le logo sert aussi d’icône d’installation. **Valeurs par défaut** prépare le retour à l’identité AquaPresence, à confirmer en enregistrant.
 
@@ -59,17 +60,17 @@ Le nom et le logo s’actualisent à la prochaine ouverture en ligne. L’écran
 
 ### Créer la saison
 
-Dans **Saisons**, choisir **Nouvelle**, puis vérifier le nom et les dates. La première saison devient active. Deux saisons ne peuvent pas se chevaucher.
+Dans **Planning → Saisons**, choisir **Nouvelle**, puis vérifier le nom et les dates. La première saison devient active. Deux saisons ne peuvent pas se chevaucher.
 
 ### Ordonner les groupes
 
-Dans **Groupes → Créneaux et inscriptions**, choisir **Nouveau** ou **Modifier**. Saisir une priorité de 0 à 9 999. Le plus petit numéro passe en tête. Laisser de la place entre les numéros, par exemple 10 pour Débutants, 20 pour Jeunes, 30 pour Confirmés. Un groupe peut ensuite s’intercaler avec 15.
+Dans **Groupes**, choisir **Ajouter** puis **Un groupe**, ou **Modifier** sur un groupe existant. Saisir une priorité de 0 à 9 999. Le plus petit numéro passe en tête. Laisser de la place entre les numéros, par exemple 10 pour Débutants, 20 pour Jeunes, 30 pour Confirmés. Un groupe peut ensuite s’intercaler avec 15.
 
 ### Composer l’équipe
 
-Dans **Équipe du groupe**, choisir le **Titulaire du groupe**, puis cocher les **Remplaçants**. Un changement de titulaire conserve l’ancien comme remplaçant, à décocher si nécessaire. Enregistrer et vérifier la liste sur la carte du groupe. Répéter pour chaque groupe, y compris lorsque deux groupes ont le même entraîneur.
+Dans **Équipe du groupe**, choisir le **Titulaire du groupe**, puis cocher les **Remplaçants**. Un changement de titulaire conserve l’ancien comme remplaçant, à décocher si nécessaire. Enregistrer et vérifier la liste en haut du groupe. Répéter pour chaque groupe, y compris lorsque deux groupes ont le même entraîneur.
 
-Ouvrir **Créneaux** pour préciser le jour, l’heure et le lieu. Le créneau peut préciser le responsable parmi les comptes habilités. Sans affectation explicite ni verrou, le premier membre actif de l’équipe devient responsable. Sans membre disponible, la séance reste libre.
+Ouvrir l’onglet **Créneaux** du groupe pour préciser le jour, l’heure et le lieu. Le créneau peut préciser le responsable parmi les comptes habilités. Sans affectation explicite ni verrou, le premier membre actif de l’équipe devient responsable. Sans membre disponible, la séance reste libre.
 
 ### Créer un créneau sur plusieurs jours
 
@@ -79,7 +80,7 @@ Dans **Créneaux**, choisir **Ajouter un créneau** et cocher tous les jours con
 
 ### Activer ou couper l’option
 
-L’option est coupée au départ. Ouvrir **Organisation → Lignes d’eau**, cocher **Utiliser les lignes d’eau**, régler l’onglet **Bassins**, puis **Enregistrer**.
+L’option est coupée au départ. Ouvrir **Planning → Lignes d’eau**, cocher **Utiliser les lignes d’eau**, régler l’onglet **Bassins**, puis **Enregistrer**.
 
 L’écran a trois onglets : **Groupes** pour choisir les lignes, **Semaine** pour voir le bassin, **Bassins** pour les lieux et le nombre de lignes. Changer d’onglet ne perd pas les choix en cours. **Enregistrer** vaut pour les trois.
 
@@ -118,14 +119,14 @@ Le bouton apparaît dans la carte du groupe, à côté du créneau, et dans **Li
 
 ### Changer une seule séance
 
-Dans **Planning**, faire un clic droit ou un appui long sur la séance, puis choisir **Lignes d’eau de cette séance**. Les lignes peuvent aussi y changer en cours de séance. Les autres semaines ne changent pas. **Revenir aux lignes habituelles** retire l’exception.
+Dans **Planning**, toucher la séance, puis choisir **Lignes d’eau de cette séance**. Les lignes peuvent aussi y changer en cours de séance. Les autres semaines ne changent pas. **Revenir aux lignes habituelles** retire l’exception.
 
 ### Voir l’aperçu du bassin
 
 L’aperçu dessine le bassin heure par heure : une colonne par ligne, une couleur par groupe. Un espace vide est une ligne libre. Une ligne partagée est coupée en deux. La liste placée dessous donne le nombre approximatif de nageurs par ligne.
 
 - L’onglet **Semaine** de **Lignes d’eau** montre la semaine habituelle. Il suit les choix en cours, avant l’enregistrement.
-- **Planning → Aperçu des lignes d’eau** montre les vraies séances de la semaine affichée, sans les séances supprimées ni les lieux fermés.
+- L’**Aperçu des lignes d’eau**, sous le planning de la semaine, montre les vraies séances de la semaine affichée, sans les séances supprimées ni les lieux fermés.
 - En changeant un jour ou une séance, un petit aperçu montre aussi les groupes voisins.
 
 Dans le **Planning**, la mention « partagé » signale une ligne prise deux fois.
@@ -138,7 +139,7 @@ Les entraîneurs les lisent dans **Aujourd’hui**, sur l’appel, dans leur pla
 
 ### Créer un compte
 
-1. Ouvrir **Comptes et droits**, puis **Nouveau compte**.
+1. Ouvrir **Réglages → Comptes et droits**, puis **Nouveau compte**.
 2. Saisir un identifiant et le nom affiché.
 3. Choisir le **Rôle**.
 4. Ajuster les **Délégations** si besoin, puis **Créer le compte**.
@@ -152,7 +153,7 @@ Un compte correspond à une seule personne. Un compte partagé empêche de savoi
 - **Responsable sportif** · planning en lecture, fermetures et export des effectifs.
 - **Secrétaire** · planning en lecture, export des effectifs et annonces.
 - **Trésorier** · heures, tarifs et relevés de tout le club.
-- **Président** · toutes les délégations, dont la suppression de séances.
+- **Président** · toutes les délégations, dont la lecture de tout le club.
 - **Administrateur** · tous les droits. À réserver aux personnes qui gèrent réellement l’application.
 
 Le président valide aussi les nageurs à l’essai. Le rôle remplit les délégations par défaut. Les cases cochées comptent seules : elles peuvent être ajoutées ou retirées une par une.
@@ -160,20 +161,22 @@ Le président valide aussi les nageurs à l’essai. Le rôle remplit les délé
 ### Comprendre les délégations
 
 - **Trésorerie**, **fermetures**, **annonces** et **validation des nageurs à l’essai** couvrent toujours tout le club. Elles ne peuvent pas être limitées à certains groupes.
-- **Planning**, **suppression de séances** et **export des effectifs** portent seulement sur les groupes où la personne est titulaire ou remplaçante.
+- **Lecture de tout le club** montre toutes les séances, tous les appels, les nageurs et les bilans. Hors de ses équipes, la personne lit sans rien modifier.
+- **Planning** et **export des effectifs** portent sur les groupes où la personne est titulaire ou remplaçante, ou sur tout le club avec la lecture de tout le club.
+- **Suppression de séances** reste limitée aux groupes dont elle fait partie.
 - **Restreindre ces délégations à certains groupes** réduit encore cette liste.
 
-Pour qu’un président ou un secrétaire voie tout le club, l’ajouter comme remplaçant dans chaque groupe, après les entraîneurs. Il aura alors accès aux nageurs et aux présences de ces groupes, et pourra recevoir des demandes de remplacement.
+La lecture de tout le club est cochée d’office pour un président. Elle donne accès aux contacts d’urgence, pas aux messages des équipes. Elle peut être donnée à un secrétaire ou à un responsable sportif.
 
 Un compte délégué ne peut pas enregistrer une fermeture qui modifie plus de dix séances. Il ne peut ni fixer son propre taux ni valider son propre relevé. Modifier les droits ferme les sessions du compte.
 
 ### Valider les affectations
 
-Un coach doit être actif et inscrit dans l’équipe du groupe. L’ajouter explicitement comme remplaçant lui donne aussi accès aux présences de ce groupe. Consulter **Tableau de bord** pour repérer les affectations à corriger. Dans **Messages → Remplacements**, valider ou refuser les propositions en attente. Un remplacement validé conserve le verrou de la séance.
+Un coach doit être actif et inscrit dans l’équipe du groupe. L’ajouter explicitement comme remplaçant lui donne aussi accès aux présences de ce groupe. **Aujourd’hui** signale les **Affectations à corriger**. Dans **Messages → Remplacements**, valider ou refuser les propositions en attente. Un remplacement validé conserve le verrou de la séance.
 
 ### Agir sur un compte existant
 
-Dans **Comptes et droits**, choisir **Gérer** sur la ligne du compte.
+Dans **Réglages → Comptes et droits**, choisir **Gérer** sur la ligne du compte.
 
 - **Réinitialiser le mot de passe** · crée un mot de passe provisoire et déconnecte la personne.
 - **Déconnecter tous ses appareils** · ferme ses sessions sans changer le mot de passe.
@@ -190,7 +193,7 @@ Choisir **Effacer ses appareils (perte ou vol)**, puis réinitialiser le mot de 
 
 ### Préparer le fichier
 
-Utiliser **Groupes → Importer un CSV** avec un compte administrateur connecté. Pour un fichier Excel, exporter la feuille en CSV UTF-8. Le modèle de fichier est aussi téléchargeable dans l’application.
+Dans **Groupes**, choisir **Ajouter** puis **Importer un fichier CSV**, avec un compte administrateur connecté. Pour un fichier Excel, exporter la feuille en CSV UTF-8. Le modèle de fichier est aussi téléchargeable dans l’application.
 
 ### Une liste avec seulement des noms
 
@@ -215,21 +218,21 @@ Choisir le **Groupe par défaut**. Chaque ligne sans groupe sera rangée dans ce
 - L’aperçu liste les **groupes à créer**, même lors du premier import. Vérifier leur orthographe avant de confirmer. Le bouton **Importer** crée les groupes et leurs nageurs ensemble. Les groupes actifs sont réutilisés, en ignorant les écarts de casse, d’accents et d’espacement. La première orthographe rencontrée est conservée pour chaque nouveau groupe. Réactiver les groupes archivés ou corriger les noms ambigus avant de recommencer.
 - Limiter chaque fichier à **1 000 lignes de membres et 256 Kio**. Les noms et prénoms sont limités à 100 caractères chacun. Éviter les formules et les sauts de ligne dans les cellules.
 
-Sélectionner **Vérifier le fichier**. Contrôler le nombre à ajouter, les noms, les groupes et les lignes signalées. Les erreurs bloquent l’ensemble. Corriger le CSV puis recommencer. Les doublons sont ignorés, y compris si la fiche est archivée. Pour réactiver une fiche, ouvrir le groupe et cocher **Afficher les archivés**.
+Sélectionner **Vérifier le fichier**. Contrôler le nombre à ajouter, les noms, les groupes et les lignes signalées. Les erreurs bloquent l’ensemble. Corriger le CSV puis recommencer. Les doublons sont ignorés, y compris si la fiche est archivée. Pour réactiver une fiche, ouvrir le groupe, son menu **⋯**, puis **Voir les nageurs archivés**.
 
-La détection compare le nom et le prénom dans le même groupe, sans tenir compte de la casse ni des accents. Avec une naissance manquante ou incomplète, vérifier les homonymes. Deux dates complètes différentes permettent de distinguer deux personnes. Un nouvel import ne met pas à jour les fiches existantes. Pour compléter une naissance, utiliser **Modifier**. Pour une inscription datée, préparer le changement de groupe dans le dossier individuel.
+La détection compare le nom et le prénom dans le même groupe, sans tenir compte de la casse ni des accents. Avec une naissance manquante ou incomplète, vérifier les homonymes. Deux dates complètes différentes permettent de distinguer deux personnes. Un nouvel import ne met pas à jour les fiches existantes. Pour compléter une naissance, utiliser **Modifier la fiche**. Pour une inscription datée, préparer le changement de groupe dans le dossier individuel.
 
 Sélectionner **Importer** après contrôle. Si des fiches ont changé depuis l’aperçu, une nouvelle vérification peut être demandée. Confirmer l’effectif dans **Groupes**. Un ajout manuel reste possible dans la fiche d’un groupe.
 
 ### Exporter les effectifs
 
-Dans **Groupes → Créneaux et inscriptions**, choisir **Exporter les nageurs**, puis un groupe ou l’ensemble du club. Choisir **Préparer le CSV** et télécharger chaque fichier. Vérifier le total et conserver une copie originale dans un emplacement à accès restreint.
+Dans **Groupes**, ouvrir le menu **⋯** en haut de l’écran et choisir **Exporter les nageurs**, puis un groupe ou l’ensemble du club. Choisir **Préparer le CSV** et télécharger chaque fichier. Vérifier le total et conserver une copie originale dans un emplacement à accès restreint.
 
 Le fichier reprend le nom, le prénom, la date ou l’année de naissance disponible et le groupe des nageurs actifs des groupes actifs. Il décrit l’effectif actuel. Les historiques d’appel se trouvent dans les exports de présence et les archives de saison.
 
 ### Conserver les bonnes fiches
 
-Les inscriptions datées gardent leur historique. Préparer les réinscriptions dans Saisons. Pour un transfert, ouvrir le dossier individuel, terminer la première période et en ajouter une autre. Examiner les homonymes avant tout rapprochement.
+Les inscriptions datées gardent leur historique. Préparer les réinscriptions dans **Planning → Saisons**. Pour un transfert, ouvrir le dossier individuel, terminer la première période et en ajouter une autre. Examiner les homonymes avant tout rapprochement.
 
 Préférer **Archiver** pour les départs. La mise à la corbeille retire le groupe et ses éléments liés des listes courantes. Vérifier le récapitulatif et conserver une sauvegarde. Un administrateur peut restaurer la copie. La purge définitive exige d’attendre le délai prévu.
 
@@ -239,9 +242,9 @@ Préférer **Archiver** pour les départs. La mise à la corbeille retire le gro
 
 ### Modifier, archiver ou supprimer
 
-Ouvrir **Groupes**, choisir le groupe puis **Nageurs**. Rechercher la personne et choisir **Modifier** pour corriger son nom, son prénom, sa naissance ou ses notes. Le coach peut saisir une année de naissance. L’administrateur gère les dates complètes. Dans **Admin → Groupes et créneaux**, le nombre de nageurs ouvre aussi cette liste pour les groupes archivés.
+Ouvrir **Groupes**, choisir le groupe puis toucher le nageur. **Modifier la fiche** permet de corriger son nom, son prénom, sa naissance ou ses notes. Le coach peut saisir une année de naissance. L’administrateur gère les dates complètes. Le menu **⋯** de **Groupes** affiche aussi les groupes archivés.
 
-**Archiver** permet de retirer un nageur de l’appel et de le réactiver ensuite. Cocher **Afficher les archivés** pour retrouver sa fiche.
+**Archiver** permet de retirer un nageur de l’appel et de le réactiver ensuite. Le menu **⋯** du groupe, puis **Voir les nageurs archivés**, retrouve sa fiche.
 
 **Supprimer** demande une connexion et une confirmation du nom affiché. Dans ses groupes autorisés, le coach peut mettre à la corbeille les fiches dont il est le créateur, même après modification par un collègue. Un administrateur peut aussi supprimer les fiches importées ou dont le créateur est inconnu.
 
@@ -249,13 +252,13 @@ Le retrait est journalisé. La récupération reste possible dans la corbeille d
 
 ### Saisir un contact d’urgence
 
-Ouvrir **Groupes**, le groupe, puis **Modifier** sur la fiche du nageur. Renseigner **Nom et lien**, par exemple « Anne, mère », puis **Téléphone du contact**. Les deux champs vont ensemble. Les vider retire le contact.
+Ouvrir **Groupes**, le groupe, toucher le nageur, puis **Modifier la fiche**. Renseigner **Nom et lien**, par exemple « Anne, mère », puis **Téléphone du contact**. Les deux champs vont ensemble. Les vider retire le contact.
 
 Seuls les administrateurs peuvent le saisir ou le changer. Une personne inscrite dans plusieurs groupes garde le même contact partout. À la clôture de la saison, il est repris sur les fiches de la saison suivante.
 
 ### Qui voit ce contact et combien de temps
 
-Les entraîneurs de l’équipe du groupe le lisent pendant l’appel. Il est enregistré sur leur téléphone pour rester lisible sans réseau. Il en disparaît à la synchronisation qui suit un changement d’équipe, un archivage ou un retrait.
+Les entraîneurs de l’équipe du groupe le lisent pendant l’appel, ainsi que les comptes qui lisent tout le club. Il est enregistré sur leur téléphone pour rester lisible sans réseau. Il en disparaît à la synchronisation qui suit un changement d’équipe, un archivage ou un retrait.
 
 Il s’efface 30 jours après l’archivage de la fiche ou la clôture de sa saison. Les sauvegardes et la corbeille le gardent jusqu’à leur propre échéance.
 
@@ -263,11 +266,11 @@ Il s’efface 30 jours après l’archivage de la fiche ou la clôture de sa sai
 
 ### Suivre licences, cotisations et autorisations
 
-Ouvrir **Suivi administratif** dans **Gestion sportive**. Choisir la saison et le groupe, puis cocher **Licence**, **Cotisation** ou **Autorisation parentale**. Chaque case est enregistrée aussitôt. L’autorisation n’est pas demandée aux majeurs. Sans naissance renseignée, elle reste demandée.
+Ouvrir **Groupes → Dossiers**. Choisir le groupe, puis cocher **Licence**, **Cotisation** ou **Autorisation parentale**. Chaque case est enregistrée aussitôt. L’autorisation n’est pas demandée aux majeurs. Sans naissance renseignée, elle reste demandée.
 
-Pour un paquet de licences, choisir le groupe puis **Cocher licence**. Le nombre de nageurs affichés est rappelé avant la confirmation. **Annuler** retire seulement ce qui vient d’être coché. Le tableau de bord indique le nombre de dossiers incomplets dès qu’un premier statut est saisi.
+Pour un paquet de licences, choisir le groupe puis **Tout cocher** en haut de la colonne. Le nombre de nageurs affichés est rappelé avant la confirmation. **Annuler** retire seulement ce qui vient d’être coché. **Aujourd’hui** indique le nombre de dossiers incomplets dès qu’un premier statut est saisi.
 
-**Afficher** limite la liste aux dossiers incomplets ou à une pièce manquante. Une ligne cochée reste visible jusqu’au changement de filtre. Une saison clôturée se consulte seulement.
+**Incomplets** et **Tous** changent la liste. Le nombre de pièces manquantes, en haut d’une colonne, n’affiche que les nageurs concernés. Une ligne cochée reste visible jusqu’au changement de filtre. Une saison clôturée se consulte seulement.
 
 ### Qui voit ce suivi et combien de temps
 
@@ -285,7 +288,7 @@ Le retrait d’une fiche masque ses informations nominatives et les commentaires
 
 ### Restaurer depuis la corbeille
 
-Dans **Groupes et créneaux → Corbeille**, rechercher le nom. Vérifier l’auteur, la date et les dépendances, puis choisir **Restaurer** et **Confirmer la restauration**. Si le groupe et un membre ont été retirés séparément, restaurer le groupe en premier. Contrôler les affectations, les fermetures, les remplacements et le planning. Resynchroniser les appareils.
+Dans **Groupes**, ouvrir le menu **⋯** en haut de l’écran, puis **Corbeille**. Rechercher le nom. Vérifier l’auteur, la date et les dépendances, puis choisir **Restaurer** et **Confirmer la restauration**. Si le groupe et un membre ont été retirés séparément, restaurer le groupe en premier. Contrôler les affectations, les fermetures, les remplacements et le planning. Resynchroniser les appareils.
 
 En cas de conflit, la restauration est annulée. Conserver la copie et vérifier les noms réutilisés, les droits de l’équipe, les périodes et les données modifiées entre-temps. Une séance restaurée est protégée lors du retrait ultérieur d’une publication.
 
@@ -297,7 +300,7 @@ Le délai minimal est de 30 jours par défaut. Le régler entre 1 et 365 jours a
 
 ### Lire un dossier individuel
 
-Dans **Groupes**, ouvrir un groupe puis **Dossier individuel** sous le nom du nageur. La chronologie présente les inscriptions visibles et la régularité mensuelle par groupe et saison. Les retards comptent comme présences. Le graphique porte sur les pointages des appels terminés. La consultation du dossier nécessite le réseau.
+Dans **Groupes**, ouvrir un groupe, toucher le nageur, puis **Dossier individuel**. La chronologie présente les inscriptions visibles et la régularité mensuelle par groupe et saison. Les retards comptent comme présences. Le graphique porte sur les pointages des appels terminés. La consultation du dossier nécessite le réseau.
 
 ### Définir les dates
 
@@ -311,7 +314,7 @@ Cocher **Ajouter une inscription ou un autre groupe**. Pour deux activités, lai
 
 Exemple : Dupont nage avec les Débutants le mardi et le jeudi, et avec les Compétiteurs le vendredi seulement.
 
-1. Ouvrir **Groupes**, puis son groupe habituel. Sous son nom, choisir **Autre groupe**.
+1. Ouvrir **Groupes**, puis son groupe habituel. Toucher son nom, puis **Ajouter à un autre groupe**.
 2. Dans **Groupe de destination**, choisir les Compétiteurs.
 3. Dans **Jours dans Compétiteurs**, toucher **Vendredi**.
 4. Choisir **Enregistrer les inscriptions**.
@@ -348,7 +351,7 @@ Ouvrir la fiche qui doit redevenir indépendante. Choisir Séparer cette fiche e
 
 ### Comparer les effectifs
 
-Dans **Groupes et créneaux → Places et essais**, comparer les effectifs du jour et les maximums prévus. Les inscriptions sans dates occupent une place en continu. Un nageur à l’essai occupe une place, comme un inscrit.
+Dans **Groupes → Liste d’attente et stages**, comparer les effectifs du jour et les maximums prévus. Les inscriptions sans dates occupent une place en continu. Un nageur à l’essai occupe une place, comme un inscrit.
 
 ### Régler une capacité
 
@@ -356,52 +359,52 @@ Ouvrir **Gérer les places**, puis **Régler la capacité**. Le minimum sert à 
 
 ### Traiter les demandes
 
-Dans **Nouvelle demande**, saisir le nom et le prénom. L’année de naissance est facultative. L’ordre initial suit les ajouts. **Remonter d’une place** modifie la priorité. Un signal dans la gestion des groupes indique les groupes avec un plafond, de la marge et une file d’attente. L’écran se met à jour toutes les minutes lorsqu’il est ouvert.
+Dans **Nouvelle demande**, saisir le nom et le prénom. L’année de naissance est facultative. L’ordre initial suit les ajouts. **Remonter d’une place** modifie la priorité. **Aujourd’hui** signale les groupes avec un plafond, de la marge et une file d’attente. L’écran se met à jour toutes les minutes lorsqu’il est ouvert.
 
 Pour proposer un autre groupe, vérifier le niveau et l’accord de la personne avant de transférer sa demande en fin de file. Aucune inscription et aucun message externe ne partent automatiquement.
 
 ### Mettre une demande à l’essai
 
-Dans la file, **Mettre à l’essai** crée la fiche du nageur dans le groupe et le place dans l’appel, sans attendre une date. La suite se passe dans **Nageurs à l’essai**. **Inscrire** l’ajoute directement comme membre. Vérifier tout homonyme avant de confirmer.
+Dans la file, **Mettre à l’essai** crée la fiche du nageur dans le groupe et le place dans l’appel, sans attendre une date. La suite se passe dans **Groupes → Essais**. **Inscrire** l’ajoute directement comme membre. Vérifier tout homonyme avant de confirmer.
 
 Une séance d’essai réservée avec une ancienne version reste visible et peut être annulée. On ne réserve plus de nouvelle séance de cette façon.
 
 ### Valider les nageurs à l’essai
 
-**Gestion sportive → Nageurs à l’essai** réunit les essais de tout le club : ceux proposés par les entraîneurs pendant l’appel et ceux du bureau. L’inscription demande l’accord du référent du groupe et celui du président. Un administrateur peut donner l’accord du président.
+**Groupes → Essais** réunit les essais de tout le club : ceux proposés par les entraîneurs pendant l’appel et ceux du bureau. L’inscription demande l’accord du référent du groupe et celui du président. Un administrateur peut donner l’accord du président.
 
-- **Référent** · le titulaire du groupe, choisi dans **Groupes et créneaux**. Sans titulaire, un seul accord suffit.
+- **Référent** · le titulaire du groupe, choisi dans **Groupes**. Sans titulaire, un seul accord suffit.
 - **Forcer le groupe** · inscrit tout de suite dans le groupe choisi, sans l’accord du référent.
 - **Refuser** · un nouveau nageur va dans la corbeille, un nageur venu d’un autre groupe y reste. Une fiche restaurée depuis la corbeille redevient une fiche ordinaire du groupe, sans validation à demander.
 - **C’est la même personne** · relie l’essai à une fiche du même nom dans un autre groupe. Après validation, une seule fiche reste active.
 
 La délégation **Validation des nageurs à l’essai** est cochée pour les présidents. Elle peut être donnée à une autre personne. Une fiche créée par un administrateur n’est à l’essai que si la case **À l’essai, à valider** est cochée.
 
-Pour un entraîneur, **Déplacer** ouvre un essai. Le bureau et les comptes qui valident les essais déplacent directement.
+Un entraîneur ne peut que **Tester dans un autre groupe**. Le bureau et les comptes qui valident les essais peuvent aussi **Déplacer dans un autre groupe**, sans essai.
 
 Après quatre présences ou un mois sans réponse, un essai porte la mention **Décision en retard**. Le menu et **Aujourd’hui** indiquent le nombre d’accords attendus.
 
 ### Être prévenu quand une place se libère
 
-Dans **Profil**, cocher **Place disponible en liste d’attente** sur les appareils souhaités. Le lien ouvre **Places, attente et essais**. Vérifier l’ordre de la file et l’effectif maximal prévu. La place reste libre jusqu’à la confirmation d’une inscription.
+Dans **Mon profil → Alertes**, cocher **Place disponible en liste d’attente** sur les appareils souhaités. Le lien ouvre **Liste d’attente et stages**. Vérifier l’ordre de la file et l’effectif maximal prévu. La place reste libre jusqu’à la confirmation d’une inscription.
 
 ## Piloter le planning de la semaine
 
 ### Remplacer une personne pour une séance
 
-Dans **Planning**, aller à la bonne semaine et ouvrir la séance. Vérifier que le remplaçant est actif et appartient à l’équipe du groupe. Choisir le remplaçant, décider du verrouillage et confirmer. Vérifier le nom sur la carte avant de prévenir les deux coachs.
+Dans **Planning**, aller à la bonne semaine et toucher la séance. Sur ordinateur, elle s’ouvre à côté de la semaine. Sur téléphone, son menu s’ouvre. Vérifier que le remplaçant est actif et appartient à l’équipe du groupe. Choisir le remplaçant, décider du verrouillage et confirmer. Vérifier le nom sur la carte avant de prévenir les deux coachs.
 
 En laissant la séance déverrouillée, les entraîneurs peuvent la reprendre selon les règles habituelles du club. Seuls les coachs inscrits dans l’équipe du groupe et les administrateurs peuvent reprendre l’appel. Le verrou protège le responsable choisi. Seul un administrateur peut le lever.
 
 ### Modifier une seule séance
 
-Dans **Planning**, faire un clic droit sur la séance puis **Modifier l’horaire, le lieu ou la note**. L’action figure aussi dans la fenêtre d’affectation. Seule cette séance change. Le lieu et la note s’affichent en haut de l’appel : ne pas y écrire d’information médicale ou privée.
+Dans **Planning**, toucher la séance puis **Modifier l’horaire, le lieu ou la note**. Seule cette séance change. Le lieu et la note s’affichent en haut de l’appel : ne pas y écrire d’information médicale ou privée.
 
 Pour changer toutes les semaines, modifier le créneau du groupe. Attention, l’option **Appliquer aux séances futures** remplace aussi un horaire ou un lieu ajusté à la main.
 
 ### Affecter plusieurs séances
 
-Choisir **Sélectionner des séances**, toucher les séances, puis **Affecter**. Seules les personnes présentes dans l’équipe de tous les groupes choisis sont proposées. **Sans responsable** libère les séances. Si une seule séance est refusée, aucune n’est modifiée et le message indique laquelle.
+Choisir **Sélectionner**, dans le menu **⋯** sur téléphone, toucher les séances, puis **Affecter**. Seules les personnes présentes dans l’équipe de tous les groupes choisis sont proposées. **Sans responsable** libère les séances. Si une seule séance est refusée, aucune n’est modifiée et le message indique laquelle.
 
 ### Attribuer deux groupes simultanés
 
@@ -411,7 +414,7 @@ Dès 17 h 30, les deux appels remontent dans **Aujourd’hui** chez le responsab
 
 ### Relancer un appel oublié
 
-Dans le **Tableau de bord**, chaque appel à vérifier propose **Ouvrir l’appel**. **Relancer** envoie une consigne visible par toute l’équipe du groupe, pas un message privé. Ce bouton disparaît après sept jours, car l’entraîneur ne peut plus corriger. Marquer la consigne comme traitée une fois l’appel terminé.
+Dans **Aujourd’hui**, partie **À traiter**, ouvrir **Appels oubliés**. Chaque appel propose **Ouvrir l’appel**. **Relancer** envoie une consigne visible par toute l’équipe du groupe, pas un message privé. Ce bouton disparaît après sept jours, car l’entraîneur ne peut plus corriger. Marquer la consigne comme traitée une fois l’appel terminé.
 
 ### Vérifier le travail réalisé
 
@@ -421,25 +424,25 @@ Consulter les appels manquants et les séances libres. Demander aux responsables
 
 ### Comprendre le verrou
 
-Le verrou impose le responsable choisi. Les entraîneurs ne peuvent plus reprendre ni rendre la séance, mais le responsable fait l’appel normalement. Dans **Planning**, cocher **Verrouillées** pour les retrouver. Le changement concerne une seule séance : pour les suivantes, modifier le créneau du groupe.
+Le verrou impose le responsable choisi. Les entraîneurs ne peuvent plus reprendre ni rendre la séance, mais le responsable fait l’appel normalement. Dans **Planning**, toucher **Verrouillées** pour les retrouver. Le changement concerne une seule séance : pour les suivantes, modifier le créneau du groupe.
 
 ### Afficher le planning au mur
 
-Dans **Planning**, choisir la semaine puis **Semaine en PDF**. Le document contient toutes les séances de la semaine, sans tenir compte des filtres. Il indique le nom des entraîneurs : obtenir leur accord avant un affichage public.
+Dans **Planning**, choisir la semaine puis **PDF**. Sur téléphone, l’action **Semaine en PDF** est dans le menu **⋯**. Le document contient toutes les séances de la semaine, sans tenir compte des filtres. Il indique le nom des entraîneurs : obtenir leur accord avant un affichage public.
 
 ### Imprimer une feuille d’appel
 
-Faire un clic droit sur la séance dans **Planning**, puis **Feuille d’appel à imprimer**. Elle contient le nom des nageurs, souvent mineurs. Ne pas l’afficher ni la laisser au bord du bassin. La détruire une fois l’appel reporté.
+Toucher la séance dans **Planning**, puis **Feuille d’appel à imprimer**. Elle contient le nom des nageurs, souvent mineurs. Ne pas l’afficher ni la laisser au bord du bassin. La détruire une fois l’appel reporté.
 
 ## Supprimer des séances
 
 ### Une seule séance
 
-Dans **Planning**, faire un clic droit sur la séance, ou un appui long sur Android, puis **Supprimer la séance**. Un clic simple ouvre l’affectation, qui propose la même action. Depuis **Aujourd’hui**, utiliser le bouton **⋯** de la carte. Aucun motif n’est demandé.
+Dans **Planning**, toucher la séance, puis **Supprimer la séance**. Depuis **Aujourd’hui**, utiliser le bouton **⋯** de la séance. Aucun motif n’est demandé.
 
 ### Plusieurs séances
 
-Choisir **Sélectionner des séances** et toucher celles à retirer, puis **Supprimer**. Le clic droit propose aussi toute la journée ou toute la semaine d’un groupe. Les filtres limitent la sélection aux séances affichées.
+Choisir **Sélectionner** et toucher celles à retirer, puis **Supprimer**. Le clic droit propose aussi toute la journée ou toute la semaine d’un groupe. Les filtres limitent la sélection aux séances affichées.
 
 ### Effets et retour en arrière
 
@@ -449,13 +452,13 @@ Pour revenir en arrière, choisir **Rétablir** juste après, ou ouvrir **Séanc
 
 ### Choisir la bonne action
 
-Pour une piscine fermée, préférer **Fermetures**, qui suspend toutes les séances concernées. Pour arrêter un horaire toute la saison, désactiver le créneau dans **Groupes et créneaux**.
+Pour une piscine fermée, préférer **Fermetures**, qui suspend toutes les séances concernées. Pour arrêter un horaire toute la saison, désactiver le créneau dans **Groupes**, onglet **Créneaux** du groupe.
 
 ## Fermetures, jours fériés et annonces
 
 ### Planifier une vidange
 
-Ouvrir **Fermetures**, puis **Nouvelle fermeture**. Saisir le motif et les dates de début et de fin incluses. Garder **Journée entière** pour une vidange du lundi au vendredi. Un lieu vide couvre tous les sites, y compris les séances sans lieu. Personne ne peut créer de séance ponctuelle pendant la plage fermée.
+Ouvrir **Planning → Fermetures**, puis **Nouvelle fermeture**. Saisir le motif et les dates de début et de fin incluses. Garder **Journée entière** pour une vidange du lundi au vendredi. Un lieu vide couvre tous les sites, y compris les séances sans lieu. Personne ne peut créer de séance ponctuelle pendant la plage fermée.
 
 Pour un seul bassin, reprendre le libellé exact du créneau. La casse et les espaces extérieurs sont ignorés. Une séance sans lieu ne correspond pas à un bassin nommé. Contrôler les créneaux concernés avant de publier.
 
@@ -479,7 +482,7 @@ Vérifier les dates sur le site du ministère de l’Éducation nationale. La Co
 
 ### Diffuser une annonce
 
-Dans **Annonces**, choisir **Nouvelle alerte**. Renseigner un titre, un message, le type, les destinataires et les heures de diffusion à Paris. Utiliser **Diffusion activée** pour publier ou conserver un brouillon. Une alerte peut être modifiée, suspendue, réactivée ou supprimée.
+Dans **Messages → Annonces**, choisir **Nouvelle alerte**. Renseigner un titre, un message, le type, les destinataires et les heures de diffusion à Paris. Utiliser **Diffusion activée** pour publier ou conserver un brouillon. Une alerte peut être modifiée, suspendue, réactivée ou supprimée.
 
 **Exemple** · « Bassin A fermé jeudi de 17 h à 18 h. Rendez-vous au bassin B à 18 h. » Une alerte informe les comptes connectés. Pour bloquer un cours, enregistrer aussi la fermeture. Pour une urgence, contacter directement les absents.
 
@@ -487,7 +490,7 @@ Dans **Annonces**, choisir **Nouvelle alerte**. Renseigner un titre, un message,
 
 ### Décrire le site
 
-Sous Fermetures, ouvrir Gérer les lieux. Ajouter un site, puis un bassin ou une salle. Ajouter les lignes au bassin. Chaque nom doit être unique dans le club. Préférer « Bassin Nord, ligne 1 » à « Ligne 1 » si plusieurs bassins utilisent la même numérotation.
+Dans **Planning → Fermetures**, ouvrir **Gérer les lieux**. Ajouter un site, puis un bassin ou une salle. Ajouter les lignes au bassin. Chaque nom doit être unique dans le club. Préférer « Bassin Nord, ligne 1 » à « Ligne 1 » si plusieurs bassins utilisent la même numérotation.
 
 ### Horaires et capacités
 
@@ -519,7 +522,7 @@ Les créneaux hebdomadaires utilisent les inscriptions du jour, les séances dat
 
 ### Paramétrer la saison
 
-Dans **Organisation → Planning → Simulations**, choisir une saison active ou prévue et une période future de 366 jours maximum. Saisir le même lieu que dans **Fermetures**, la capacité simultanée et les ouvertures hebdomadaires. Ajouter plusieurs plages pour une pause entre midi et deux. Utiliser une simulation par site.
+Dans **Planning → Simulations**, choisir une saison active ou prévue et une période future de 366 jours maximum. Saisir le même lieu que dans **Fermetures**, la capacité simultanée et les ouvertures hebdomadaires. Ajouter plusieurs plages pour une pause entre midi et deux. Utiliser une simulation par site.
 
 ### Décrire les besoins
 
@@ -563,13 +566,13 @@ Pour corriger un planning, choisir **Remplacer au prochain calcul**, modifier le
 
 ### Examiner les inscriptions
 
-Dans **Groupes → Créneaux et inscriptions**, choisir **Vérifier les inscriptions**. Les homonymes, même si leurs années de naissance diffèrent, sont à examiner individuellement. Les pointages montrent un historique observé. Ils ne fixent aucune date d’adhésion. Ce rapport ne modifie aucune fiche.
+Dans **Groupes**, ouvrir le menu **⋯** en haut de l’écran, puis **Vérifier les inscriptions**. Les homonymes, même si leurs années de naissance diffèrent, sont à examiner individuellement. Les pointages montrent un historique observé. Ils ne fixent aucune date d’adhésion. Ce rapport ne modifie aucune fiche.
 
 ## Organiser un stage
 
 ### Choisir les participants
 
-Dans Groupes et créneaux, ouvrir Stages puis Préparer un stage. Indiquer un nom, une saison et un nombre de places. Préparer les séances avant de choisir les participants pour que la liste tienne compte des dates.
+Dans **Groupes → Liste d’attente et stages**, ouvrir **Stages** puis **Préparer un stage**. Indiquer un nom, une saison et un nombre de places. Préparer les séances avant de choisir les participants pour que la liste tienne compte des dates.
 
 Filtrer par groupe et rechercher chaque participant. Les inscriptions doivent couvrir tout le stage. Pour les fiches sans dates, la confirmation rattache le groupe d’origine à la totalité de la saison active. Si cette période est inexacte, corriger la fiche avant de préparer le stage.
 
@@ -585,11 +588,11 @@ Vérifier le stage. Examiner les conflits, les heures et les minutes sans tarif.
 
 ### Choisir une période
 
-Ouvrir **Bilans et exports**. Sélectionner la quinzaine (du 1er au 15 ou du 16 à la fin du mois), le mois, deux mois, le trimestre ou le semestre. Choisir une date de référence, puis filtrer par groupe ou par responsable. Pour une période différente, saisir les dates personnalisées. Se connecter pour les historiques anciens.
+Ouvrir **Bilans**. La saison est affichée d’abord. Sélectionner si besoin la quinzaine (du 1er au 15 ou du 16 à la fin du mois), le mois, deux mois, le trimestre ou le semestre. Choisir une date de référence, puis filtrer par groupe ou par responsable. Pour une période différente, saisir les dates personnalisées. Se connecter pour les historiques anciens.
 
 ### Interpréter la régularité
 
-Dans **Suivi de la régularité**, consulter la répartition des statuts et la courbe hebdomadaire. Choisir un nageur actif pour examiner sa progression dans son groupe actuel. Les présences et retards comptent au numérateur. Le dénominateur individuel est le nombre de séances de ce groupe avec appel sur la période filtrée.
+Dans **Régularité**, consulter la répartition des statuts et la courbe hebdomadaire. Choisir un nageur actif pour examiner sa progression dans son groupe actuel. Les présences et retards comptent au numérateur. Le dénominateur individuel est le nombre de séances de ce groupe avec appel sur la période filtrée.
 
 Un pointage manquant peut faire baisser le taux, y compris si le nageur a rejoint le groupe en cours de période. Contrôler les feuilles et ajuster les dates avant de conclure à une irrégularité. Le bilan ne mesure pas le niveau sportif.
 
@@ -599,7 +602,7 @@ Une saisie reste provisoire tant que l’appel n’est pas terminé. Un appel pa
 
 ### Régler les alertes d’absence
 
-Ouvrir Bilans et exports puis Suivi des absences. Le bureau règle les seuils pour toute la saison active. Les valeurs initiales signalent trois absences consécutives, un taux inférieur à 50 % après trois appels, une absence constatée au moins trente jours après la dernière présence ou une baisse de 25 points entre deux séries de cinq appels. Un inscrit jamais venu est signalé après trois appels retenus.
+Ouvrir **Bilans → Absences**. Le bureau règle les seuils pour toute la saison active. Les valeurs initiales signalent trois absences consécutives, un taux inférieur à 50 % après trois appels, une absence constatée au moins trente jours après la dernière présence ou une baisse de 25 points entre deux séries de cinq appels. Un inscrit jamais venu est signalé après trois appels retenus.
 
 Les retards comptent comme présences. Une excuse peut être ignorée en conservant la série, l’interrompre ou compter comme une absence. Une fermeture, une annulation ou une absence de saisie ne crée aucune absence.
 
@@ -611,7 +614,7 @@ Ces réglages sont partagés par le club. Le filtre de taux de l’historique re
 
 ### Superviser le cahier d’entraînement
 
-Ouvrir **Cahier d’entraînement** dans la partie **Gestion sportive**. Le bureau peut modifier ou supprimer toute séance type, y compris celles d’un entraîneur parti. Le nom de l’auteur d’origine reste affiché. Le journal indique qui a ajouté, modifié ou supprimé, sans recopier le texte.
+Ouvrir **Cahier**. Le bureau peut modifier ou supprimer toute séance type, y compris celles d’un entraîneur parti. Le nom de l’auteur d’origine reste affiché. Le journal indique qui a ajouté, modifié ou supprimé, sans recopier le texte.
 
 Tous les comptes actifs peuvent lire le cahier et y ajouter des séances types. La limite est de 500 séances types.
 
@@ -635,7 +638,7 @@ Un entraîneur responsable de deux groupes de 18 h à 19 h totalise une heure. A
 
 ### Ouvrir un relevé mensuel
 
-Dans **Heures et budget**, ouvrir **Relevés mensuels**. Choisir le compte et le mois civil. Les administrateurs et bénéficiaires du droit de trésorerie ont accès à tous les comptes. L’estimation de la saison et son export Excel restent fondés sur les séances. Le relevé individuel inclut aussi les corrections et les heures exceptionnelles.
+Dans **Heures et budget**, aller à **Relevés mensuels**. Choisir le compte et le mois civil. Les administrateurs et bénéficiaires du droit de trésorerie ont accès à tous les comptes. L’estimation de la saison et son export Excel restent fondés sur les séances. Le relevé individuel inclut aussi les corrections et les heures exceptionnelles.
 
 ### Vérifier avant validation
 
@@ -659,7 +662,7 @@ Vérifier les heures sans taux, les appels échus non terminés et les séances 
 
 ### Comparer deux saisons
 
-Dans Bilans et exports, ouvrir Bilans de saison et PDF. Sélectionner une saison, un mois éventuel et une saison antérieure. Les deux colonnes commencent après le même nombre de jours de saison et sont ramenées à la même durée. Lire les dates exactes affichées, notamment en année bissextile.
+Ouvrir **Bilans → Saison**. Sélectionner une saison, un mois éventuel et une saison antérieure. Les deux colonnes commencent après le même nombre de jours de saison et sont ramenées à la même durée. Lire les dates exactes affichées, notamment en année bissextile.
 
 ### Lire les coûts
 
@@ -677,13 +680,13 @@ En cas d’erreur, consulter la date de la tentative et vérifier les données. 
 
 ### Traiter les demandes
 
-Ouvrir **Administration**. Le tableau de bord affiche les messages en attente par catégorie. Sélectionner le compteur des signalements pour retrouver les incidents, leur auteur et la séance concernée. L’accès général se trouve dans **Messages et idées**, abrégé en **Messages** sur téléphone.
+Dans **Aujourd’hui**, **Messages à traiter** ouvre ceux qui attendent une réponse. La rubrique **Messages** les réunit tous, avec leur auteur et la séance concernée. Les pastilles du haut n’affichent qu’un type.
 
-Choisir **Suivi et réponse**, passer de **Nouveau** à **En cours**, puis à **Traité** une fois la demande résolue. Ajouter une réponse si nécessaire. Pour retrouver un élément terminé, retirer le filtre des messages à traiter.
+Choisir **Suivi et réponse**, passer de **Nouveau** à **En cours**, puis à **Traité** une fois la demande résolue. Ajouter une réponse si nécessaire. Un élément terminé se retrouve dans **Archives**.
 
 ### Choisir le bon public
 
-Les idées concernent le club ou l’application. Comme les signalements et les messages privés, elles sont accessibles aux administrateurs et à leur auteur. Une réponse reste visible dans la même rubrique.
+Les idées concernent le club ou l’application. Comme les signalements et les messages privés, elles sont accessibles aux administrateurs et à leur auteur. Une réponse reste visible sous le message.
 
 Les **Transmissions** sont partagées avec les membres de l’équipe, les responsables des créneaux actifs et les entraîneurs affectés au groupe aujourd’hui ou ultérieurement. Une consigne ouverte apparaît sur les feuilles d’appel du groupe. La traiter retire ce rappel.
 
@@ -693,7 +696,7 @@ Dans **Messages → Remplacements**, lire les propositions en attente, puis les 
 
 ### Retrouver les évolutions
 
-Dans **Administration**, ouvrir **Paramètres → À propos et versions** pour consulter les changements de chaque livraison. Le **Journal** retrace les actions des comptes. Il indique l’envoi et le suivi sans recopier le texte des messages.
+Ouvrir **Réglages → À propos et versions** pour consulter les changements de chaque livraison. Le **Journal** retrace les actions des comptes. Il indique l’envoi et le suivi sans recopier le texte des messages.
 
 **Confidentialité** · Les messages nécessitent une connexion. Pour annoncer un événement à tous les coachs, utiliser les alertes de connexion. Réserver les consignes aux informations que l’équipe entière peut lire.
 
@@ -701,11 +704,11 @@ Dans **Administration**, ouvrir **Paramètres → À propos et versions** pour c
 
 ### Partir de la saison active
 
-Dans Saisons, créer la saison suivante puis choisir Préparer la rentrée. Vérifier le nom de la saison proposée. Chaque groupe affiche son effectif de fin de saison et le maximum prévu pour la suivante. Les inscriptions déjà enregistrées et les essais réservés y figurent.
+Dans **Planning → Saisons**, créer la saison suivante puis choisir **Préparer la rentrée**. Vérifier le nom de la saison proposée. Chaque groupe affiche son effectif de fin de saison et le maximum prévu pour la suivante. Les inscriptions déjà enregistrées et les essais réservés y figurent.
 
 ### Recueillir l’avis de l’équipe
 
-Préparer la rentrée et **enregistrer le brouillon**. Les entraîneurs de chaque groupe peuvent alors proposer un maintien, une progression, un départ ou une mise en attente depuis leur planning. Si une inscription a changé, actualiser la préparation avant de poursuivre.
+Préparer la rentrée et **enregistrer le brouillon**. Les entraîneurs de chaque groupe peuvent alors proposer un maintien, une progression, un départ ou une mise en attente depuis leur profil. Si une inscription a changé, actualiser la préparation avant de poursuivre.
 
 Enregistrer les modifications en cours avant de solliciter l’équipe. Recharger ensuite le brouillon. Plusieurs entraîneurs peuvent donner des avis différents. Choisir **Retenir cet avis** pour alimenter les suggestions. Vérifier la décision et la capacité pour chaque personne, puis enregistrer. La validation finale ferme le recueil des avis.
 
@@ -721,7 +724,7 @@ Enregistrer avant de quitter. Une ancienne fiche sans dates sera rattachée à t
 
 ### Clôturer la saison
 
-Attendre la synchronisation des appareils. Vérifier les derniers appels, conserver le relevé de trésorerie et exporter la liste des nageurs. Effectuer une sauvegarde manuelle puis clôturer via **Saisons**. Vérifier la saison active et les fichiers Excel et CSV dans **Archives**.
+Attendre la synchronisation des appareils. Vérifier les derniers appels, conserver le relevé de trésorerie et exporter la liste des nageurs. Effectuer une sauvegarde manuelle puis clôturer dans **Planning → Saisons**. Vérifier la saison active et les fichiers Excel et CSV dans **Archives**.
 
 Pour une correction, utiliser **Rouvrir la saison** et saisir le motif. La saison auparavant active repasse en attente. Après correction et synchronisation, clôturer de nouveau, vérifier la nouvelle archive et contrôler la saison active.
 
@@ -731,13 +734,13 @@ Synchroniser les appareils et sauvegarder avant de clôturer. Les décisions pre
 
 ### Rouvrir une saison
 
-Pour corriger une saison clôturée, un administrateur choisit **Saisons → Rouvrir la saison**, saisit le motif enregistré dans le journal et confirme. Les archives sont conservées. La saison rouverte devient active et les coachs retrouvent leurs droits habituels. La saison auparavant active repasse en **Planifiée** et la génération automatique de ses séances est suspendue. Après correction et synchronisation des appareils, clôturer de nouveau pour créer une nouvelle archive. Vérifier la saison active, qui sera la prochaine saison planifiée dans l’ordre chronologique.
+Pour corriger une saison clôturée, un administrateur ouvre **Planning → Saisons**, choisit **Rouvrir la saison**, saisit le motif enregistré dans le journal et confirme. Les archives sont conservées. La saison rouverte devient active et les coachs retrouvent leurs droits habituels. La saison auparavant active repasse en **Planifiée** et la génération automatique de ses séances est suspendue. Après correction et synchronisation des appareils, clôturer de nouveau pour créer une nouvelle archive. Vérifier la saison active, qui sera la prochaine saison planifiée dans l’ordre chronologique.
 
 ## Sauvegarder et restaurer
 
 ### Copier sur l’ordinateur
 
-Dans **Administration → Sauvegardes**, cliquer sur **Sauvegarder sur mon PC**. Choisir et confirmer une phrase secrète de 15 à 200 caractères, différente du mot de passe du compte. Confirmer avec le mot de passe administrateur actuel.
+Dans **Réglages → Sauvegardes**, cliquer sur **Sauvegarder sur mon PC**. Choisir et confirmer une phrase secrète de 15 à 200 caractères, différente du mot de passe du compte. Confirmer avec le mot de passe administrateur actuel.
 
 Conserver le fichier **.aqua** chiffré et la phrase séparément. La copie inclut les comptes, les données synchronisées, le journal et les archives de saison. Le serveur conserve ses réglages de sauvegarde. La limite du format PC est de 64 Mio avant compression.
 
@@ -755,7 +758,7 @@ Demander au responsable du NAS de configurer une copie chiffrée hors du volume,
 
 ### Vérifier une copie
 
-Ouvrir Supervision. Contrôler la copie sur chaque cible. Le serveur lit le manifeste, vérifie les fichiers et l’intégrité de la base puis indique le résultat et l’espace libre accessible. La date de dernière réussite reste un repère historique. Une ancienne réussite ne garantit pas la disponibilité actuelle du support.
+Ouvrir **Réglages → Supervision**. Contrôler la copie sur chaque cible. Le serveur lit le manifeste, vérifie les fichiers et l’intégrité de la base puis indique le résultat et l’espace libre accessible. La date de dernière réussite reste un repère historique. Une ancienne réussite ne garantit pas la disponibilité actuelle du support.
 
 Planifier aussi une restauration sur une installation isolée. Les nouvelles sauvegardes serveur excluent les sessions et les abonnements personnels. Après une restauration, régénérer les liens d’agenda nécessaires.
 
@@ -779,25 +782,25 @@ Sur le PC comme sur le serveur, l’aperçu contrôle les données de plusieurs 
 
 ### Surveiller les opérations
 
-Dans **Paramètres → Supervision**, vérifier l’espace disponible sur le volume, la dernière réussite enregistrée de chaque sauvegarde active et les contacts de synchronisation des 30 derniers jours. Ces informations sont regroupées par compte. Le bloc **Sécurité de l’installation** signale les réglages manquants et la correction attendue : le consulter après chaque mise à jour, par l’adresse HTTPS du club. Il ne contrôle ni les mises à jour du NAS, ni son pare-feu, ni le certificat. Une erreur sur un téléphone isolé du réseau ne remonte pas avant sa reconnexion. La vérification à la création d’une copie ne remplace pas un essai de restauration.
+Dans **Réglages → Supervision**, vérifier l’espace disponible sur le volume, la dernière réussite enregistrée de chaque sauvegarde active et les contacts de synchronisation des 30 derniers jours. Ces informations sont regroupées par compte. Le bloc **Sécurité de l’installation** signale les réglages manquants et la correction attendue : le consulter après chaque mise à jour, par l’adresse HTTPS du club. Il ne contrôle ni les mises à jour du NAS, ni son pare-feu, ni le certificat. Une erreur sur un téléphone isolé du réseau ne remonte pas avant sa reconnexion. La vérification à la création d’une copie ne remplace pas un essai de restauration.
 
 ### Interpréter une alerte de sauvegarde
 
-Après une heure de retard, la tâche automatique apparaît en alerte dans **Supervision**. Une copie manuelle récente ne remplace pas le passage automatique. Vérifier le calendrier et la destination, puis contrôler la prochaine exécution. Pour recevoir les alertes, cocher **Sauvegarde à contrôler** dans le profil.
+Après une heure de retard, la tâche automatique apparaît en alerte dans **Supervision**. Une copie manuelle récente ne remplace pas le passage automatique. Vérifier le calendrier et la destination, puis contrôler la prochaine exécution. Pour recevoir les alertes, cocher **Sauvegarde à contrôler** dans **Mon profil → Alertes**.
 
 Si la destination n’a pas assez de place, la copie n’est pas lancée et Supervision affiche l’espace libre et l’espace nécessaire. Libérer de la place ou réduire la durée de conservation, puis relancer la copie.
 
 ### Comprendre un contact ancien
 
-Dans **Paramètres → Supervision**, une date antérieure au redémarrage est normale. Les contacts restent visibles 30 jours, avec au plus une lecture enregistrée par minute et par compte. Une restauration repart sans ces indicateurs. Avant de conclure à un problème, vérifier le réseau du coach et la file de synchronisation de son appareil.
+Dans **Réglages → Supervision**, une date antérieure au redémarrage est normale. Les contacts restent visibles 30 jours, avec au plus une lecture enregistrée par minute et par compte. Une restauration repart sans ces indicateurs. Avant de conclure à un problème, vérifier le réseau du coach et la file de synchronisation de son appareil.
 
 ### Lire le journal
 
-**Sécurité et journal** indique qui a fait quoi et quand : comptes, affectations, suppressions, fermetures et restaurations. Le contenu des messages et les mots de passe n’y figurent pas. En cas de doute sur une action, commencer par ce journal.
+**Réglages → Sécurité et journal** indique qui a fait quoi et quand : comptes, affectations, suppressions, fermetures et restaurations. Le contenu des messages et les mots de passe n’y figurent pas. En cas de doute sur une action, commencer par ce journal.
 
 ### Protéger son propre compte
 
-Activer la double authentification dans **Profil** et conserver les codes de secours hors du téléphone. La session d’un administrateur dure douze heures au plus. Un administrateur qui a perdu tous ses codes doit s’adresser au responsable du serveur.
+Activer la double authentification dans **Mon profil → Double authentification** et conserver les codes de secours hors du téléphone. La session d’un administrateur dure douze heures au plus. Un administrateur qui a perdu tous ses codes doit s’adresser au responsable du serveur.
 
 ### Réagir à un incident
 

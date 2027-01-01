@@ -39,7 +39,7 @@ import {
   users,
 } from "../db/schema.js";
 import { AppError } from "../errors.js";
-import { scopedGroups } from "./access.js";
+import { visibleGroups } from "./access.js";
 import { runSessionAction, type CoachAction } from "./assignment.js";
 import { clearAttendance, upsertAttendance } from "./attendance.js";
 import type { AuthUser } from "./auth.js";
@@ -202,7 +202,8 @@ export function push(db: Db, user: AuthUser, batch: { id: string }[]): PushResul
               .from(sessions)
               .where(eq(sessions.id, sid))
               .get();
-          if (!session || !scopedGroups(db, user)?.includes(session.groupId))
+          const readable = visibleGroups(db, user);
+          if (!session || (readable && !readable.includes(session.groupId)))
             outcome = { code: "FORBIDDEN", message: new AppError("FORBIDDEN").message };
         }
       }
@@ -232,8 +233,10 @@ export function bootstrap(db: Db, user: AuthUser, since?: string) {
   const from = addDays(today, -SYNC_PAST_DAYS);
   const to = addDays(today, SYNC_FUTURE_DAYS);
   ensureSessionsForRange(db, today, to, user.id); // like the planning: never invent the past
-  const visible = scopedGroups(db, user);
+  const visible = visibleGroups(db, user);
   let s = since && new Date(since).toISOString();
+  // Rights just changed: rows that did not move since then may now be readable.
+  if (s && user.updatedAt >= s) s = undefined;
   // A new membership must load unchanged children too. A transfer out must
   // remove the old profile even though its new group is now invisible.
   if (

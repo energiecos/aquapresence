@@ -24,7 +24,7 @@ import { useAdminQuery, useAdminWrite } from "./query";
 import { Async, ErrorNote } from "./ui";
 
 const currency = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
-const money = (cents: number) => currency.format(cents / 100);
+export const money = (cents: number) => currency.format(cents / 100);
 const hours = (minutes: number) =>
   Math.floor(minutes / 60) + " h " + String(minutes % 60).padStart(2, "0");
 type Coach = PayrollReport["coaches"][number];
@@ -392,7 +392,6 @@ export function PayrollPage() {
   const [id, setId] = useState("");
   return (
     <div className="space-y-4">
-      <h2 className="text-2xl font-bold">Trésorerie</h2>
       <Async q={seasons}>
         {({ seasons }) => {
           const season =

@@ -44,9 +44,22 @@ it("keeps reports, suggestions and admin replies between sender and administrato
       expect((await read(other)).items).toHaveLength(0);
       expect((await get(app, path + "?view=" + view + "&openOnly=1", admin)).json().total).toBe(0);
     }
-    expect((await get(app, path + "?view=groupes&groupId=" + groupId, other)).json().items).toEqual(
-      [],
-    );
+    // One list for every kind: the same rules, a colleague still reads none of them.
+    const all = async (cookie: string) =>
+      messagesResponse
+        .parse((await get(app, path + "?view=tout", cookie)).json())
+        .items.map((m) => m.kind)
+        .sort();
+    expect(await all(admin)).toEqual(["club", "private", "report"]);
+    expect(await all(sender)).toEqual(["club", "private", "report"]);
+    expect(await all(other)).toEqual([]);
+    const shared = { kind: "group", groupId, body: "Pour toute l’équipe" };
+    expect((await post(app, path, shared, sender)).statusCode).toBe(201);
+    expect(await all(other)).toEqual(["group"]);
+    db.update(groups)
+      .set({ coachIds: [w.coach.id] })
+      .run();
+    expect(await all(other)).toEqual([]);
     expect(JSON.stringify(db.select().from(auditLog).all())).not.toContain("confidentiel");
     for (const body of [
       { kind: "report", body: "x" },

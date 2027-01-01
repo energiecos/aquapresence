@@ -38,42 +38,35 @@ export function SessionList({ rows, today }: { rows: SessionRow[]; today: string
   const past = rows.filter((r) => r.date <= today).reverse(); // most recent first
   if (!past.length) return <Card className="text-muted">Aucune séance sur cette période.</Card>;
   return (
-    <ul className="grid gap-3 md:grid-cols-2">
-      {past.map((r) => (
-        <li key={r.id}>
-          <Link
-            to={`/appel/${r.id}`}
-            className="block rounded-2xl border border-line/60 bg-surface p-4 shadow-sm"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="flex items-center gap-2 text-lg font-bold">
-                  <span
-                    className="size-4 shrink-0 rounded-full"
-                    style={{ backgroundColor: r.groupColor }}
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">{r.groupName}</span>
-                </h3>
-                <p className="text-muted">
-                  {fr(r.date)} · {r.startTime} · {r.coachName ?? "Sans responsable"}
-                </p>
-              </div>
-              <div className="shrink-0 text-right">
-                <Badge tone={r.status === "done" && r.marked ? "ok" : "warn"}>
-                  {callLabel(r, r.marked)}
-                </Badge>
-                {r.marked ? (
-                  <div className="shrink-0 text-right font-bold">
-                    {r.present}/{r.marked}
-                    <div className="text-sm font-semibold text-muted">{pct(r.rate)}</div>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          </Link>
-        </li>
-      ))}
+    <ul className="list">
+      {past.map((r) => {
+        const state = callLabel(r, r.marked);
+        return (
+          <li key={r.id}>
+            <Link to={`/appel/${r.id}`} className="line">
+              <time className="w-12 shrink-0 font-bold" title={fr(r.date)}>
+                {fr(r.date).slice(0, 5)}
+              </time>
+              <span
+                className="h-9 w-1 shrink-0 rounded-full"
+                style={{ backgroundColor: r.groupColor }}
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold wrap-anywhere">{r.groupName}</span>
+                <span className="block text-sm text-muted">
+                  {r.startTime} · {r.coachName ?? "Sans responsable"}
+                </span>
+              </span>
+              {state !== "Terminée" && <Badge tone="warn">{state}</Badge>}
+              {!!r.marked && (
+                <span className="shrink-0 text-right font-bold">
+                  {r.present} sur {r.marked}
+                </span>
+              )}
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -113,7 +106,7 @@ export function Matrix({ matrix, showGroup }: { matrix: History["matrix"]; showG
                   scope="row"
                   className="sticky left-0 z-10 max-w-40 truncate border-t border-line/40 bg-surface px-2 py-1 text-left text-sm font-semibold"
                 >
-                  {w.lastName.toLocaleUpperCase("fr")} {w.firstName}
+                  {w.lastName} {w.firstName}
                   {showGroup && (
                     <div className="text-xs font-normal text-muted">
                       {matrix.groupNames.get(w.groupId)}
@@ -185,7 +178,7 @@ export function SwimmerTable({
               return (
                 <tr key={s.swimmerId} className="border-t border-line/40">
                   <th scope="row" className="px-2 py-2 text-left font-semibold">
-                    {s.lastName.toLocaleUpperCase("fr")} {s.firstName}
+                    {s.lastName} {s.firstName}
                     {showGroup && (
                       <div className="text-xs font-normal text-muted">{s.groupName}</div>
                     )}

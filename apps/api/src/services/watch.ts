@@ -25,7 +25,7 @@ import {
   closures,
 } from "../db/schema.js";
 import { AppError } from "../errors.js";
-import { scopedGroups } from "./access.js";
+import { requireTeam, visibleGroups } from "./access.js";
 import { readDirectory } from "./venues.js";
 import { parisNow } from "./sessionFactory.js";
 import { audit } from "./audit.js";
@@ -46,7 +46,7 @@ function board(db: DbLike, user: AuthUser): WatchBoard {
   const { rules, revision } = settings(db);
   const items: WatchBoard["items"] = [];
   const result = { today, season: s?.label ?? null, rules, revision, items };
-  const visible = scopedGroups(db, user);
+  const visible = visibleGroups(db, user);
   if (!s || visible?.length === 0) return result;
   const day = today < s.endDate ? today : s.endDate;
   const members = db
@@ -205,6 +205,7 @@ export function registerWatch(app: FastifyInstance) {
             r.seasonId === input.seasonId,
         );
         if (!item) throw new AppError("NOT_FOUND");
+        requireTeam(tx, req.user!, input.groupId); // the « club » right only reads
         if (item.revision !== input.revision || item.lastAbsence !== input.lastAbsence)
           throw conflict();
         if (

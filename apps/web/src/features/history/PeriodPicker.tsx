@@ -1,19 +1,34 @@
-import { formatDateFr, validReportRange } from "@aquapresence/shared";
-import { Input } from "../../components/ui/Input";
-import { Select } from "../../components/ui/Select";
+import { formatDateFr, monthRange, validReportRange, type DateRange } from "@aquapresence/shared";
+import { Icon } from "../../components/ui/Icon";
 import { PERIOD_KINDS, rangeOf, step, type Period, type PeriodKind } from "./period";
 
 const fr = (d: string) => formatDateFr(`${d}T12:00:00Z`);
+/** Whole months are said as months: it must fit beside the list on a phone. */
+const label = ({ from, to }: DateRange) => {
+  const days = from.slice(0, 7) === to.slice(0, 7) ? [to] : [from, to];
+  if (from.endsWith("-01") && to === monthRange(to).to)
+    return days.map((d) => fr(d).slice(3)).join(" – ");
+  return from === to ? fr(from) : `${fr(from).slice(0, 5)} – ${fr(to)}`;
+};
 
-/** Period kind + previous/next arrows (or two dates for « Personnalisé »). Shared by Historique and Exports. */
+/** Period kind, then its previous/next arrows (or two dates for « Personnalisé »). In a row of chips. */
 export function PeriodPicker({ value, onChange }: { value: Period; onChange(p: Period): void }) {
   const range = rangeOf(value);
-  const arrow =
-    "inline-flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-line text-xl font-bold";
+  const arrow = (dir: -1 | 1, label: string) => (
+    <button
+      type="button"
+      className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-soft"
+      aria-label={label}
+      onClick={() => onChange(step(value, dir))}
+    >
+      <Icon name={dir < 0 ? "back" : "arrow"} className="size-4" />
+    </button>
+  );
   return (
-    <div className="space-y-3">
-      <Select
-        label="Période"
+    <>
+      <select
+        aria-label="Période"
+        className="chip"
         value={value.kind}
         onChange={(e) => onChange({ ...value, kind: e.target.value as PeriodKind })}
       >
@@ -22,50 +37,35 @@ export function PeriodPicker({ value, onChange }: { value: Period; onChange(p: P
             {k.label}
           </option>
         ))}
-      </Select>
+      </select>
       {value.kind === "custom" ? (
-        <div className="grid grid-cols-2 gap-3">
+        <span className="flex flex-wrap items-center gap-2">
           {(["from", "to"] as const).map((k) => (
-            <Input
+            <input
               key={k}
               type="date"
-              label={k === "from" ? "Du" : "Au"}
+              className="chip"
+              aria-label={k === "from" ? "Du" : "Au"}
               value={value.custom[k]}
-              error={
-                k === "to" && !validReportRange(range)
-                  ? "Vérifie les dates. La période est limitée à cinq ans."
-                  : null
-              }
               onChange={(e) =>
                 e.target.value &&
                 onChange({ ...value, custom: { ...value.custom, [k]: e.target.value } })
               }
             />
           ))}
-        </div>
+          {!validReportRange(range) && (
+            <span role="alert" className="text-sm font-medium text-danger">
+              Vérifie les dates. La période est limitée à cinq ans.
+            </span>
+          )}
+        </span>
       ) : (
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className={arrow}
-            aria-label="Période précédente"
-            onClick={() => onChange(step(value, -1))}
-          >
-            ‹
-          </button>
-          <div className="min-w-0 flex-1 text-center font-semibold">
-            {range.from === range.to ? fr(range.from) : `${fr(range.from)} – ${fr(range.to)}`}
-          </div>
-          <button
-            type="button"
-            className={arrow}
-            aria-label="Période suivante"
-            onClick={() => onChange(step(value, 1))}
-          >
-            ›
-          </button>
-        </div>
+        <span className="flex shrink-0 items-center text-sm font-semibold">
+          {arrow(-1, "Période précédente")}
+          {label(range)}
+          {arrow(1, "Période suivante")}
+        </span>
       )}
-    </div>
+    </>
   );
 }

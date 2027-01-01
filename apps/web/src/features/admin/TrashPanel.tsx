@@ -15,17 +15,11 @@ const date = (v: string) =>
     dateStyle: "short",
     timeStyle: "short",
   });
-export function TrashPanel() {
-  const [open, show] = useState(false);
+export function TrashPanel({ onClose }: { onClose(): void }) {
   return (
-    <>
-      <Button variant="secondary" onClick={() => show(true)}>
-        Corbeille
-      </Button>
-      <Sheet open={open} onClose={() => show(false)} title="Corbeille du club">
-        {open && <Contents />}
-      </Sheet>
-    </>
+    <Sheet open onClose={onClose} title="Corbeille du club">
+      <Contents />
+    </Sheet>
   );
 }
 

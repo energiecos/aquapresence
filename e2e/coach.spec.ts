@@ -2,14 +2,15 @@
 import { readFile } from "node:fs/promises";
 import { uuidv7 } from "../packages/shared/src/index.js";
 import { expect, test } from "@playwright/test";
-import { APP, apiWrite, card, phone, row, sessionId, synced } from "./helpers";
+import { APP, apiWrite, card, choose, phone, row, sessionId, synced, take } from "./helpers";
 
 type Session = { id: string; groupName: string; coachId: string | null; status: string };
 
 test("manual sync recovers a hanging request without navigating", async ({ browser }) => {
   const { context, page } = await phone(browser, "camille");
-  await page.getByRole("link", { name: "Profil" }).click();
-  await expect(page.getByText("Synchronisé", { exact: true })).toBeVisible();
+  await page.goto("/profil/synchronisation");
+  const panel = page.getByRole("region", { name: "Synchronisation" });
+  await expect(panel.getByText("Synchronisé", { exact: true })).toBeVisible();
   await page.evaluate(() => {
     const request = window.fetch;
     window.fetch = (url, options) => {
@@ -23,9 +24,9 @@ test("manual sync recovers a hanging request without navigating", async ({ brows
     };
     window.dispatchEvent(new Event("pageshow"));
   });
-  await expect(page.getByText("Synchronisation…", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Relancer la synchronisation" }).click();
-  await expect(page.getByText("Synchronisé", { exact: true })).toBeVisible();
+  await expect(panel.getByText("Synchronisation…", { exact: true })).toBeVisible();
+  await panel.getByRole("button", { name: "Relancer la synchronisation" }).click();
+  await expect(panel.getByText("Synchronisé", { exact: true })).toBeVisible();
   await context.close();
 });
 
@@ -48,7 +49,7 @@ test("first login: the password change is forced, then a new device is announced
   await page.getByLabel("Confirmer le nouveau mot de passe").fill("un-nouveau-mdp-2026");
   await page.getByRole("button", { name: "Enregistrer" }).click();
 
-  await expect(page.getByRole("heading", { name: "Aujourd'hui" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Aujourd’hui" })).toBeVisible();
   const me = await (await page.request.get("/api/auth/me", APP)).json();
   expect(me.user).toMatchObject({ username, mustChangePassword: false });
 
@@ -65,7 +66,7 @@ test("first login: the password change is forced, then a new device is announced
   await expect(notice).toContainText("Nouvel appareil connecté à ton compte");
   await notice.getByRole("button", { name: "C’était moi" }).click();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Aujourd'hui" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Aujourd’hui" })).toBeVisible();
   await expect(notice).toHaveCount(0);
   await other.close();
 });
@@ -79,13 +80,9 @@ test("a lost phone erases its unsent entries at the next connection", async ({ b
   await lost.page.getByLabel("Identifiant").fill(username);
   await lost.page.getByLabel("Mot de passe", { exact: true }).fill("demo-aquapresence");
   await lost.page.getByRole("button", { name: "Se connecter" }).click();
-  const take = card(lost.page, "E2E Perdu").getByRole("button", {
-    name: "Prendre et faire l'appel",
-  });
-  await expect(take).toBeVisible();
+  await expect(card(lost.page, "E2E Perdu")).toBeVisible();
   await lost.context.setOffline(true);
-  await take.click();
-  await expect(lost.page).toHaveURL(/\/appel\//);
+  await take(lost.page, "E2E Perdu");
   const stored = () =>
     lost.page.evaluate(
       () =>
@@ -130,13 +127,12 @@ test("a lost phone erases its unsent entries at the next connection", async ({ b
 
 test("take a free session and do the whole roll call online", async ({ browser }) => {
   const { context, page } = await phone(browser, "camille");
-  await card(page, "E2E Online").getByRole("button", { name: "Prendre et faire l'appel" }).click();
-  await expect(page).toHaveURL(/\/appel\//);
+  await take(page, "E2E Online");
   const id = sessionId(page);
   await page.getByRole("button", { name: "Tous présents" }).click();
   await row(page, 2).click(); // present → absent
   await expect(page.getByLabel("5 présents sur 6")).toBeVisible();
-  await page.getByRole("button", { name: "Terminer l'appel" }).click();
+  await page.getByRole("button", { name: "Terminer l’appel, 6 pointés sur 6" }).click();
   await expect(card(page, "E2E Online").getByText("6/6")).toBeVisible();
   await synced(page);
 
@@ -178,9 +174,10 @@ test("a session locked by the admin offers no claim, takeover or release to a co
   const { context, page } = await phone(browser, "camille");
   const locked = card(page, "E2E Verrou");
   await expect(locked.getByRole("link", { name: "Voir l'appel" })).toBeVisible();
-  for (const name of ["Prendre et faire l'appel", "Reprendre", "Rendre"]) {
-    await expect(locked.getByRole("button", { name })).toHaveCount(0);
-  }
+  await expect(locked.getByRole("button", { name: /Prendre|Reprendre/ })).toHaveCount(0);
+  await locked.getByRole("button", { name: /^Autres actions/ }).click();
+  await expect(page.getByRole("menuitem", { name: "Voir l’appel" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /la séance$/ })).toHaveCount(0);
   await context.close();
 });
 
@@ -192,7 +189,7 @@ test("a coach who is not responsible cannot write the roll call: UI and direct A
   await expect(page.getByText("Séance encadrée par Julien Marais : lecture seule.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Tous présents" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Touche pour changer/ })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Terminer l'appel" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Terminer l’appel/ })).toHaveCount(0);
 
   const id = sessionId(page);
   const swimmerId = uuidv7(); // the right is checked before the swimmers
@@ -228,9 +225,39 @@ test("a coach who is not responsible cannot write the roll call: UI and direct A
   await context.close();
 });
 
+test("the president reads the whole club, and only reads what is not their team's", async ({
+  browser,
+}) => {
+  const { context, page } = await phone(browser, "president");
+  const name = `E2E Verrou ${test.info().project.name}`;
+  await expect(page.getByRole("heading", { name: /^Séances du jour/ })).toBeVisible();
+  await card(page, "E2E Verrou").getByRole("link", { name: "Ouvrir" }).click();
+  await expect(page.getByText("Hors de ton équipe : lecture seule.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tous présents" })).toHaveCount(0);
+  const put = await apiWrite(page, "PUT", `/api/sessions/${sessionId(page)}/attendance`, {
+    entries: [{ swimmerId: uuidv7(), status: "present", updatedAt: new Date().toISOString() }],
+  });
+  expect(put.status()).toBe(403);
+
+  await page.goto("/groupes");
+  await page.getByRole("link", { name: new RegExp(name) }).click();
+  await expect(page.getByText(/ce groupe est en lecture seule/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ajouter un nageur" })).toHaveCount(0);
+  await page.getByRole("button", { name: /^E2E01/ }).click();
+  await expect(page.getByRole("menuitem", { name: "Dossier individuel" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /fiche|Archiver|Supprimer/ })).toHaveCount(0);
+
+  await page.goto("/planning");
+  await page.getByRole("button", { name: new RegExp(name) }).click();
+  await expect(page.getByRole("menuitem", { name: "Ouvrir l’appel" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /Supprimer|Responsable/ })).toHaveCount(0);
+  await context.close();
+});
+
 test("export the club as xlsx and as csv (Excel FR)", async ({ browser }) => {
   const { context, page } = await phone(browser, "camille");
-  await page.goto("/exports");
+  await page.goto("/historique");
+  await page.getByRole("button", { name: "Exporter" }).click();
 
   const xlsx = page.waitForEvent("download");
   await page.getByRole("button", { name: "Télécharger" }).click();
@@ -257,20 +284,21 @@ test("coach adds, edits and deletes a personal swimmer on mobile", async ({ brow
   const { context, page } = await phone(browser, "camille");
   await page.goto("/groupes");
   await page.getByRole("link", { name: new RegExp("E2E Online " + info.project.name) }).click();
-  await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+  await page.getByRole("button", { name: "Ajouter un nageur", exact: true }).click();
   await page.getByLabel("Prénom", { exact: true }).fill("Essai");
   await page.getByLabel("Nom", { exact: true }).fill("Temporaire");
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
-  const target = page.getByRole("listitem").filter({ hasText: "TEMPORAIRE" });
-  await target.getByRole("button", { name: "Modifier" }).click();
+  const target = page.getByRole("button", { name: /^Temporaire/ });
+  await choose(page, target, "Modifier la fiche");
   await page.getByLabel("Prénom", { exact: true }).fill("Correction");
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(target).toContainText("Correction");
-  await target.getByRole("button", { name: "Supprimer", exact: true }).click();
+  await choose(page, target, "Supprimer");
   await page.getByRole("button", { name: "Mettre à la corbeille" }).click();
   await expect(target).toHaveCount(0);
-  await page.getByLabel("Afficher les archivés").check();
-  await expect(target).toHaveCount(0);
+  await page.getByRole("button", { name: "Autres actions du groupe" }).click();
+  await expect(page.getByRole("menuitem", { name: "Bilan du groupe" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /archivés/ })).toHaveCount(0);
   await context.close();
 });
 
@@ -279,17 +307,17 @@ test("a swimmer on trial: added at the call, found by name, approved by the lead
 }, info) => {
   const p = info.project.name;
   const { context, page } = await phone(browser, "camille");
-  await card(page, "E2E Essai").getByRole("button", { name: "Prendre et faire l'appel" }).click();
-  const add = page.getByRole("button", { name: "Ajouter un nageur à l’essai" });
+  await take(page, "E2E Essai");
+  const add = () => choose(page, "Autres actions de l’appel", "Ajouter un nageur à l’essai");
   const sheet = page.getByRole("dialog");
   const zone = page.getByRole("region", { name: "À l’essai" });
-  await add.click();
+  await add();
   await sheet.getByLabel("Prénom").fill("Zoé");
   await sheet.getByLabel("Nom", { exact: true }).fill(`Nouvelle-${p}`);
   await sheet.getByRole("button", { name: "Ajouter", exact: true }).click();
   await expect(zone.getByRole("listitem")).toHaveCount(1);
   // Someone of another group tries this one, and keeps their place.
-  await add.click();
+  await add();
   const other = sheet.locator(`optgroup[label="E2E Online ${p}"] option`).first();
   await sheet.getByLabel("Nageur").selectOption((await other.getAttribute("value"))!);
   await expect(sheet.getByLabel("Prénom")).toHaveCount(0);
@@ -304,11 +332,7 @@ test("a swimmer on trial: added at the call, found by name, approved by the lead
   await expect(page.getByText("À l’essai", { exact: true })).toHaveCount(1); // that card alone
   // For a coach, changing group is a trial too.
   await page.getByRole("searchbox", { name: "Rechercher un nageur" }).fill("E2E02");
-  await page
-    .getByRole("listitem")
-    .filter({ hasText: "E2E02" })
-    .getByRole("button", { name: "Déplacer" })
-    .click();
+  await choose(page, /^E2E02/, "Tester dans un autre groupe");
   await expect(
     sheet.getByRole("heading", { name: /^Tester .* dans un autre groupe$/ }),
   ).toBeVisible();
@@ -321,7 +345,7 @@ test("a swimmer on trial: added at the call, found by name, approved by the lead
   await expect(
     lead.page.getByRole("status", { name: /^\d+ nageur\(s\) à l’essai à valider$/ }).last(),
   ).toBeVisible();
-  await lead.page.getByRole("link", { name: /^\d+ nageurs? à l’essai à valider/ }).click();
+  await lead.page.getByRole("link", { name: /Nageurs à l’essai à valider/ }).click();
   const mine = lead.page.getByRole("region", { name: "À valider par toi" });
   await expect(
     mine.getByRole("listitem").filter({ hasText: `E2E Essai ${p} · vient de E2E Online ${p}` }),
@@ -383,15 +407,15 @@ test("pool-side call: repeated absences, what is left, undo and large display", 
   browser,
 }) => {
   const { context, page } = await phone(browser, "camille");
-  await card(page, "E2E Bassin").getByRole("button", { name: "Prendre et faire l'appel" }).click();
+  await take(page, "E2E Bassin");
   await expect(row(page, 1)).toContainText("3 absences de suite");
-  const id = sessionId(page); // only once the call is open: the address changes after the click
+  const id = sessionId(page);
   await expect(row(page, 2)).not.toContainText("absences");
   const undo = page.getByRole("button", { name: "Annuler la dernière saisie" });
   await expect(undo).toBeDisabled();
 
   await row(page, 1).click();
-  await page.getByRole("button", { name: "Reste à pointer (2)" }).click();
+  await page.getByRole("button", { name: "À pointer 2", exact: true }).click();
   await expect(row(page, 1)).toHaveCount(0);
   await row(page, 2).click(); // stays under the finger: a second tap marks the same swimmer absent
   await row(page, 2).click();
@@ -399,8 +423,8 @@ test("pool-side call: repeated absences, what is left, undo and large display", 
   await undo.click();
   await expect(row(page, 2)).toContainText("Présent");
   await undo.click();
-  await expect(row(page, 2)).toContainText("—");
-  await page.getByRole("button", { name: "Reste à pointer (2)" }).click();
+  await expect(row(page, 2)).toContainText("À pointer");
+  await page.getByRole("button", { name: "Tous 3", exact: true }).click();
   await expect(row(page, 1)).toBeVisible();
 
   await page.getByRole("button", { name: "Tous présents" }).click();
@@ -415,7 +439,7 @@ test("pool-side call: repeated absences, what is left, undo and large display", 
   await expect(page.getByLabel("1 présents sur 3")).toBeVisible();
 
   const paper = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Feuille d’appel à imprimer" }).click();
+  await choose(page, "Autres actions de l’appel", "Feuille d’appel à imprimer");
   expect((await paper).suggestedFilename()).toMatch(/^appel-E2E_Bassin.*\.pdf$/);
 
   const html = page.locator("html");
@@ -431,8 +455,8 @@ test("help opens the guide of the account, finds a word and is readable offline"
   browser,
 }) => {
   const { context, page } = await phone(browser, "camille");
-  await page.goto("/profil");
-  await page.getByRole("link", { name: "Aide et guides" }).click();
+  await page.getByRole("link", { name: "Plus" }).click();
+  await page.getByRole("link", { name: "Aide" }).click();
   await expect(page.getByLabel("Guide", { exact: true })).toHaveValue("coach");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -457,8 +481,8 @@ test("shared training library: read by all, changed by its author, copied to a c
 }) => {
   const title = `Endurance ${test.info().project.name}`;
   const { context, page } = await phone(browser, "camille");
-  await page.goto("/planning");
-  await page.getByRole("link", { name: "Cahier d’entraînement" }).click();
+  await page.getByRole("link", { name: "Plus" }).click();
+  await page.getByRole("link", { name: "Cahier" }).click();
   await page.getByRole("button", { name: "Nouvelle séance type" }).click();
   const sheet = page.getByRole("dialog");
   await sheet.getByLabel("Titre").fill(title);
@@ -492,8 +516,8 @@ test("shared training library: read by all, changed by its author, copied to a c
   );
 
   await page.goto("/");
-  await card(page, "E2E Cahier").getByRole("button", { name: "Prendre et faire l'appel" }).click();
-  await page.getByRole("button", { name: "Préparer l’entraînement" }).click();
+  await take(page, "E2E Cahier");
+  await choose(page, "Autres actions de l’appel", "Préparer l’entraînement");
   await sheet
     .getByLabel("Séance type du cahier")
     .selectOption({ label: `${title} · Camille Roche` });
@@ -501,9 +525,12 @@ test("shared training library: read by all, changed by its author, copied to a c
   await expect(sheet.getByRole("textbox", { name: "Entraînement" })).toHaveValue(/8 × 50 m dos$/);
   await expect(sheet.getByRole("button", { name: "Retirer plan.png" })).toBeVisible();
   await sheet.getByRole("button", { name: "Enregistrer" }).click();
-  await page.locator("summary", { hasText: "Entraînement" }).click();
-  await expect(page.getByText("8 × 50 m dos")).toBeVisible();
+  await expect(sheet).toHaveCount(0);
   await synced(page);
+  const note = page.getByRole("button", { name: /^Entraînement : / });
+  const reading = page.getByRole("dialog", { name: /^E2E Cahier/ });
+  await note.click();
+  await expect(reading.getByText("8 × 50 m dos")).toBeVisible();
 
   // Offline: still readable, document included, and changed by hand without the library.
   const picture = page.getByRole("button", { name: /^plan\.png.* · hors ligne$/ });
@@ -511,18 +538,20 @@ test("shared training library: read by all, changed by its author, copied to a c
   await context.setOffline(true);
   await picture.click();
   await expect(page.getByRole("img", { name: "plan.png" })).toHaveJSProperty("naturalWidth", 1);
-  await page.getByRole("button", { name: "Fermer la fenêtre" }).click();
-  await page.getByRole("button", { name: "Modifier l’entraînement" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("img", { name: "plan.png" })).toHaveCount(0);
+  await reading.getByRole("button", { name: "Fermer la fenêtre" }).click();
+  await choose(page, "Autres actions de l’appel", "Modifier l’entraînement");
   await expect(sheet.getByText(/Cahier indisponible hors ligne/)).toBeVisible();
   await expect(sheet.getByRole("button", { name: "Garder ce texte" })).toHaveCount(0);
   await sheet.getByRole("textbox", { name: "Entraînement" }).fill("Jeux libres");
   await sheet.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByText("Jeux libres")).toBeVisible();
+  await expect(note).toContainText("Jeux libres");
   await context.setOffline(false);
   await synced(page);
 
   // A text written at the pool can join the library.
-  await page.getByRole("button", { name: "Modifier l’entraînement" }).click();
+  await choose(page, "Autres actions de l’appel", "Modifier l’entraînement");
   await sheet.getByRole("button", { name: "Garder ce texte dans le cahier" }).click();
   await sheet.getByLabel("Titre dans le cahier").fill(`Jeux ${title}`);
   await sheet.getByRole("button", { name: "Ajouter au cahier" }).click();
@@ -546,41 +575,46 @@ test("administrative follow-up: ticked by the office, kept from the coaches", as
   const office = await phone(browser, "admin");
   const page = office.page;
   await page.goto("/admin/dossiers");
-  await page.getByLabel("Groupe").selectOption(`E2E Cahier ${info.project.name}`);
-  await expect(page.getByText(/3 nageur\(s\) · Manquantes : licence 3/)).toBeVisible();
+  const team = page.getByLabel("Groupe", { exact: true });
+  await team.selectOption(`E2E Cahier ${info.project.name}`);
+  const missing = (field: string, n: number) =>
+    page.getByRole("button", { name: `${field} : ${n} manquante(s), voir seulement ces nageurs` });
   const line = page.getByRole("group", { name: /^E2E01 Nageur/ });
-  await page.getByLabel("Afficher").selectOption("licence");
+  await missing("Licence", 3).click();
   const saved = page.waitForResponse((r) => r.request().method() === "PATCH" && r.ok());
   await line.getByLabel("Licence").check();
   await saved;
   // The line stays under the finger until the filter changes.
   await expect(line.getByLabel("Licence")).toBeChecked();
-  await expect(page.getByText(/licence 2, cotisation 3/)).toBeVisible();
-  await page.getByLabel("Afficher").selectOption("any");
-  await page.getByLabel("Afficher").selectOption("licence");
+  await expect(missing("Cotisation", 3)).toBeVisible();
+  await page.getByRole("button", { name: /^Incomplets/ }).click();
+  await missing("Licence", 2).click();
   await expect(line).toBeHidden();
   await page.reload();
-  await page.getByLabel("Groupe").selectOption(`E2E Cahier ${info.project.name}`);
+  await team.selectOption(`E2E Cahier ${info.project.name}`);
   await expect(line.getByLabel("Licence")).toBeChecked();
   // The whole group at once, confirmed, then undone without touching the first tick.
-  await page.getByRole("button", { name: "Cocher licence (2)" }).click();
+  await page.getByRole("button", { name: "Tout cocher : Licence (2)" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Cocher" }).click();
-  await expect(page.getByText(/Manquantes : licence 0/)).toBeVisible();
+  await expect(missing("Licence", 0)).toBeVisible();
   await page.getByRole("button", { name: "Annuler", exact: true }).click();
-  await expect(page.getByText(/Manquantes : licence 2/)).toBeVisible();
+  await expect(missing("Licence", 2)).toBeVisible();
   await expect(line.getByLabel("Licence")).toBeChecked();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
   ).toBeLessThanOrEqual(0);
-  await page.goto("/admin");
-  await page.getByRole("link", { name: /^Dossiers administratifs incomplets/ }).click();
-  await expect(page.getByLabel("Afficher")).toHaveValue("any");
+  await page.goto("/");
+  await page.getByRole("link", { name: /Dossiers incomplets/ }).click();
+  await expect(page.getByRole("button", { name: /^Incomplets/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await office.context.close();
 
   const coach = await phone(browser, "camille");
   expect((await coach.page.request.get("/api/admin/files", APP)).status()).toBe(403);
   await coach.page.goto("/admin/dossiers");
-  await expect(coach.page.getByRole("heading", { name: "Suivi administratif" })).toBeHidden();
+  await expect(coach.page).toHaveURL("http://127.0.0.1:3196/");
   await coach.context.close();
 });
 
@@ -591,7 +625,7 @@ test("emergency contact: entered by the office, one tap to call at the pool with
   const office = await phone(browser, "admin");
   await office.page.goto("/groupes");
   await office.page.getByRole("link", { name: new RegExp(group) }).click();
-  await office.page.getByRole("button", { name: "Modifier" }).first().click();
+  await choose(office.page, /^E2E01/, "Modifier la fiche");
   const sheet = office.page.getByRole("dialog");
   await sheet.getByLabel("Nom et lien").fill("Anne, mère");
   await sheet.getByRole("button", { name: "Enregistrer" }).click();
@@ -604,9 +638,7 @@ test("emergency contact: entered by the office, one tap to call at the pool with
 
   const holder = await phone(browser, "camille");
   const claimed = holder.page.waitForResponse((r) => r.url().includes("/api/sync/push") && r.ok());
-  await card(holder.page, "E2E Urgence")
-    .getByRole("button", { name: "Prendre et faire l'appel" })
-    .click();
+  await take(holder.page, "E2E Urgence");
   await claimed;
   await holder.context.setOffline(true);
   await holder.page.getByRole("button", { name: /contact d’urgence pour E2E01/ }).click();
@@ -619,7 +651,7 @@ test("emergency contact: entered by the office, one tap to call at the pool with
 
   // A colleague of the team who does not hold the call can still phone.
   const other = await phone(browser, "julien");
-  await card(other.page, "E2E Urgence").getByRole("link", { name: "Voir l'appel" }).click();
+  await card(other.page, "E2E Urgence").getByRole("link", { name: group }).click();
   await other.page.getByRole("button", { name: /^Contact d’urgence de E2E01/ }).click();
   await expect(other.page.getByRole("link", { name: /Anne, mère/ })).toBeVisible();
   await expect(other.page.getByRole("radiogroup")).toHaveCount(0);

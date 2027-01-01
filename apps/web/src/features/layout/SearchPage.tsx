@@ -7,6 +7,7 @@ import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
 import { useActiveGroups } from "../../db/repository";
 import { useAuth } from "../auth/AuthContext";
+import { PageHeader } from "./PageHeader";
 type Results = {
   groups: { id: string; name: string }[];
   people: { id: string; groupId: string; first: string; last: string; group: string }[];
@@ -36,8 +37,8 @@ export function SearchPage() {
   const today = toParisDate(new Date().toISOString());
   const link = "block min-h-11 py-3 border-b border-line last:border-0 text-brand font-semibold";
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-bold">Rechercher dans le club</h1>
+    <section className="max-w-5xl space-y-4">
+      <PageHeader title="Rechercher dans le club" search={false} />
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -82,7 +83,7 @@ export function SearchPage() {
                     state={{ person: s.id }}
                     to={"/groupes/" + s.groupId}
                   >
-                    {s.first} {s.last} · {s.group}
+                    {s.last} {s.first} · {s.group}
                   </Link>
                 ))
               : "Aucun résultat"}

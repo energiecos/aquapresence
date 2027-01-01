@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { APP, card, sessionId, phone } from "./helpers";
+import { APP, card, phone, sessionId, take } from "./helpers";
 
 test("offline idle expiration hides the call and reconnecting its owner restores and sends the draft", async ({
   page,
@@ -16,12 +16,11 @@ test("offline idle expiration hides the call and reconnecting its owner restores
   const group = card(page, "E2E Brouillon");
   await expect(group).toBeVisible();
   await context.setOffline(true);
-  await group.getByRole("button", { name: "Prendre et faire l'appel" }).click();
-  await expect(page).toHaveURL(/\/appel\//);
+  await take(page, "E2E Brouillon");
   const id = sessionId(page);
   await page.getByRole("button", { name: "Tous présents" }).click();
   await expect(page.getByLabel("3 présents sur 3")).toBeVisible();
-  await page.getByRole("button", { name: "Terminer l'appel" }).click();
+  await page.getByRole("button", { name: /^Terminer l’appel/ }).click();
   await expect(group.getByText("3/3")).toBeVisible();
   await page.clock.fastForward(30 * 60000 + 5000);
   await expect(page.getByRole("heading", { name: "Connexion" })).toBeVisible();
@@ -48,8 +47,7 @@ test("mobile coach downloads a sports report and uses the profile without horizo
 }) => {
   const { context, page } = await phone(browser, "camille");
   try {
-    await page.goto("/historique");
-    await page.getByRole("button", { name: "Bilans de saison et PDF" }).click();
+    await page.goto("/historique/saison");
     await expect(page.getByText(/Mes groupes actuels · Calcul/)).toBeVisible();
     await expect(page.getByText("Budget et archives du club")).toHaveCount(0);
     const file = page.waitForEvent("download");
@@ -58,10 +56,14 @@ test("mobile coach downloads a sports report and uses the profile without horizo
     const overflow = () =>
       page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(await overflow()).toBeLessThanOrEqual(1);
-    await page.goto("/profil");
-    await page.getByRole("button", { name: "Mon agenda personnel" }).click();
+    await page.goto("/plus");
+    await page.getByRole("link", { name: /Mon profil/ }).click();
+    await page.getByRole("link", { name: "Alertes" }).click();
     await page.getByRole("checkbox", { name: "Messages non lus" }).check();
     await expect(page.getByRole("checkbox", { name: "Sauvegarde à contrôler" })).toHaveCount(0);
+    expect(await overflow()).toBeLessThanOrEqual(1);
+    await page.getByRole("link", { name: "Retour au profil" }).click();
+    await page.getByRole("link", { name: "Mon agenda personnel" }).click();
     await expect(page.getByRole("button", { name: "Créer le lien privé" })).toBeDisabled();
     expect(await overflow()).toBeLessThanOrEqual(1);
   } finally {

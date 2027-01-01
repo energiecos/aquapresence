@@ -28,8 +28,9 @@ export function Sheet({ open, onClose, title, wide, children }: Props) {
   return (
     <dialog
       ref={ref}
-      onClose={() => {
-        if (!covered) onClose(); // hidden by the lock, not closed by the user
+      onClose={(e) => {
+        // React passes on the « close » of a window opened from this one.
+        if (e.target === ref.current && !covered) onClose(); // covered: hidden by the lock
       }}
       onClick={(e) => {
         if (e.target !== ref.current) return;

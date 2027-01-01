@@ -108,7 +108,7 @@ export function ClubPage() {
   const logo = value.logo?.small ?? "/icons/icon-192.png";
   return (
     <div className="space-y-5">
-      <h2 className="text-2xl font-bold">Identité du club</h2>
+      <h2 className="sr-only">Identité du club</h2>
       <div className="grid items-start gap-6 md:grid-cols-2">
         <form onSubmit={save} className="min-w-0">
           <Card>

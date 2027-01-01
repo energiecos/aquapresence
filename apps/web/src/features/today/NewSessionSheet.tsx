@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
 import { Sheet } from "../../components/ui/Sheet";
-import { closedReason, createSession, useActiveGroups } from "../../db/repository";
+import { canWriteTeam, closedReason, createSession, useActiveGroups } from "../../db/repository";
 import { useAuth } from "../auth/AuthContext";
 
 type Props = {
@@ -29,7 +29,7 @@ const read = (form: HTMLFormElement) => {
 /** One-off session: its creator becomes the coach (the repository applies the same rule as the server). */
 export function NewSessionSheet({ open, date, onClose, onCreated }: Props) {
   const { user } = useAuth();
-  const groups = useActiveGroups();
+  const groups = useActiveGroups().filter((g) => user && canWriteTeam(user, g));
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<ReturnType<typeof read>>();
   // Said while the form is being filled in: a closed time is not something to try.

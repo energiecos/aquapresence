@@ -23,61 +23,28 @@ type Props = {
   target: AssignTarget | null;
   onClose(): void;
   onDone?(sessionId: string): void;
-  onRemove?(sessionId: string): void;
-  onEdit?(sessionId: string): void;
-  onLanes?(sessionId: string): void;
 };
 
 /** « Imposer un entraîneur » / « Libérer » / « Déverrouiller » on one session (POST /admin/sessions/:id/assign). */
-export function AssignSheet({ target, onClose, onDone, onRemove, onEdit, onLanes }: Props) {
+export function AssignSheet({ target, onClose, onDone }: Props) {
   return (
     <Sheet open={!!target} onClose={onClose} title="Responsable et verrouillage">
       {target && (
-        <>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <p className="font-semibold">
+              {target.groupName} · {dayLabel(target.date)} · {target.startTime}–{target.endTime}
+            </p>
+            <CoachChip name={target.coachName ?? null} locked={target.coachLocked} />
+          </div>
           <AssignForm key={target.id} target={target} onClose={onClose} onDone={onDone} />
-          {onEdit && (
-            <Button
-              variant="secondary"
-              className="mt-3 w-full"
-              onClick={() => {
-                onClose();
-                onEdit(target.id);
-              }}
-            >
-              Modifier l’horaire, le lieu ou la note
-            </Button>
-          )}
-          {onLanes && (
-            <Button
-              variant="secondary"
-              className="mt-3 w-full"
-              onClick={() => {
-                onClose();
-                onLanes(target.id);
-              }}
-            >
-              Lignes d’eau de cette séance
-            </Button>
-          )}
-          {onRemove && (
-            <button
-              type="button"
-              className="mt-3 min-h-12 w-full border-t border-line/60 pt-3 font-semibold text-danger"
-              onClick={() => {
-                onClose();
-                onRemove(target.id);
-              }}
-            >
-              Supprimer la séance
-            </button>
-          )}
-        </>
+        </div>
       )}
     </Sheet>
   );
 }
 
-function AssignForm({ target, onClose, onDone }: Props & { target: AssignTarget }) {
+export function AssignForm({ target, onClose, onDone }: Props & { target: AssignTarget }) {
   const users = useAdminQuery(["users"], "/users", usersResponseSchema);
   return (
     <Async q={users}>
@@ -128,12 +95,6 @@ function Fields({
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <p className="font-semibold">
-          {target.groupName} · {dayLabel(target.date)} · {target.startTime}–{target.endTime}
-        </p>
-        <CoachChip name={target.coachName ?? null} locked={target.coachLocked} />
-      </div>
       <fieldset className="max-h-60 overflow-y-auto">
         <legend className="sr-only">Entraîneur</legend>
         {[...coaches]
@@ -163,9 +124,9 @@ function Fields({
         !team.includes(coachId) && (
           <p role="alert" className="text-danger">
             Cette affectation ne donne pas accès à l’appel. Ajoute aussi cet entraîneur comme
-            titulaire ou remplaçant dans Groupes et créneaux.{" "}
+            titulaire ou remplaçant du groupe.{" "}
             {target.groupId && (
-              <Link className="font-bold underline" to={"/admin/groupes?equipe=" + target.groupId}>
+              <Link className="font-bold underline" to={"/groupes?equipe=" + target.groupId}>
                 Modifier l’équipe
               </Link>
             )}

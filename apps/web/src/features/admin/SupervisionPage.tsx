@@ -36,7 +36,7 @@ export function SupervisionPage() {
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-xl font-bold">Supervision</h2>
+        <h2 className="text-lg font-bold">Supervision</h2>
         <Button variant="secondary" loading={q.isFetching} onClick={() => void q.refetch()}>
           Actualiser
         </Button>

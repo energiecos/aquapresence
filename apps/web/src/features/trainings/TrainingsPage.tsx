@@ -13,11 +13,13 @@ import { useState, type FormEvent } from "react";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
+import { Icon } from "../../components/ui/Icon";
 import { Input } from "../../components/ui/Input";
 import { Sheet } from "../../components/ui/Sheet";
 import { api, ApiError } from "../../lib/api";
 import { Async, ErrorNote } from "../admin/ui";
 import { useAuth } from "../auth/AuthContext";
+import { PageHeader } from "../layout/PageHeader";
 import { FileRows, megabytes, TrainingFiles } from "./TrainingFiles";
 import { TrainingText } from "./TrainingText";
 import { useTrainings, useTrainingWrite } from "./useTrainings";
@@ -31,10 +33,15 @@ export function TrainingsPage() {
   const del = useTrainingWrite("DELETE");
   return (
     <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Cahier d’entraînement</h1>
-        <Button onClick={() => edit("new")}>Nouvelle séance type</Button>
-      </div>
+      <PageHeader>
+        <Button
+          className="max-sm:min-h-11 max-sm:px-3 max-sm:text-sm"
+          onClick={() => edit("new")}
+          aria-label="Nouvelle séance type"
+        >
+          <Icon name="plus" /> Nouvelle
+        </Button>
+      </PageHeader>
       <p className="text-muted">
         Partagé entre tous les entraîneurs. Seuls son auteur et le bureau modifient une séance type.
         Pour l’utiliser, ouvre un appel puis « Préparer l’entraînement ».

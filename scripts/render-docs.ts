@@ -29,6 +29,20 @@ const dir = mkdtempSync(join(tmpdir(), "aq-docs-"));
 process.env.NODE_ENV = "test";
 process.env.DATA_DIR = dir;
 
+// The screens always show the end of the afternoon, whatever the time of the run.
+const RealDate = Date;
+const [hour, minute] = toParisTime(new Date().toISOString()).split(":").map(Number) as [
+  number,
+  number,
+];
+const shift = (17 * 60 + 40 - hour * 60 - minute) * 60_000;
+globalThis.Date = class extends RealDate {
+  constructor(...args: [number]) {
+    super(...(args.length ? args : ([RealDate.now() + shift] as [number])));
+  }
+  static override now = () => RealDate.now() + shift;
+} as DateConstructor;
+
 // --- A small fictitious club ---------------------------------------------------------------------
 const db = openDb(join(dir, "demo.db"));
 migrateDb(db);
@@ -64,7 +78,16 @@ const office = [
   }),
   staff("president", "Bruno Delmas", {
     staffProfile: "president",
-    permissions: ["planning", "sessions", "roster", "notices", "closures", "payroll"],
+    permissions: [
+      "planning",
+      "sessions",
+      "roster",
+      "notices",
+      "closures",
+      "payroll",
+      "trials",
+      "club",
+    ],
   }),
 ];
 staff("tresorier", "Hélène Caron", { staffProfile: "treasurer", permissions: ["payroll"] });
@@ -202,6 +225,7 @@ async function as(
     timezoneId: "Europe/Paris",
     colorScheme: "light",
   });
+  await context.clock.install({ time: Date.now() });
   const login = await context.request.post("/api/auth/login", {
     headers: { "X-Requested-With": "docs" },
     data: { username, password: DEMO_PASSWORD },
@@ -219,7 +243,7 @@ await as("camille", phone, async (page) => {
   await shoot(page, "phone-today");
   await visit(page, "/planning");
   await shoot(page, "phone-planning");
-  await visit(page, "/messages?vue=remplacements");
+  await visit(page, "/remplacements");
   await shoot(page, "phone-replace");
   await visit(page, "/aide");
   await shoot(page, "phone-help");
@@ -242,22 +266,18 @@ await as("camille", phone, async (page) => {
 });
 await as("admin", desktop, async (page) => {
   for (const [name, url] of [
-    ["dashboard", "/admin"],
-    ["planning", "/admin/planning"],
+    ["dashboard", "/"],
+    ["planning", "/planning"],
     ["accounts", "/admin/entraineurs"],
     ["history", "/historique"],
   ] as const) {
     await visit(page, url);
-    if (name === "history")
-      await page
-        .getByRole("heading", { name: "Bilan de présence" })
-        .evaluate((h) => scrollTo(0, h.getBoundingClientRect().top - 90));
     await shoot(page, name);
   }
 });
 for (const [who, name, url] of [
   ["tresorier", "payroll", "/admin/tresorerie"],
-  ["president", "president", "/admin/planning"],
+  ["president", "president", "/"],
   ["sportif", "closures", "/admin/fermetures"],
   ["secretaire", "notices", "/admin/alertes"],
 ] as const)

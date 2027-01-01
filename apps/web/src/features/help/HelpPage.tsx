@@ -4,6 +4,7 @@ import { Card } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
 import { useAuth } from "../auth/AuthContext";
+import { PageHeader } from "../layout/PageHeader";
 import { chapterText, parseGuide, pieces, type Block } from "./guide";
 import admin from "./guides/administrateur.md?raw";
 import common from "./guides/commun.md?raw";
@@ -64,7 +65,7 @@ export function HelpPage() {
   });
   return (
     <div className="max-w-3xl space-y-4">
-      <h1 className="text-2xl font-bold">Aide</h1>
+      <PageHeader title="Aide" />
       <Card className="grid gap-3 sm:grid-cols-2">
         <Select label="Guide" value={id} onChange={(e) => setId(e.target.value as GuideId)}>
           {(Object.keys(guides) as GuideId[]).map((g) => (

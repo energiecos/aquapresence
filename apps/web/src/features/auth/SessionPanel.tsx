@@ -56,7 +56,6 @@ export function SessionPanel({ owner }: { owner: string }) {
   }
   return (
     <Card className="space-y-2">
-      <h2 className="font-bold">Mes sessions</h2>
       {q.data ? (
         <ul className="max-h-44 overflow-y-auto divide-y divide-line text-sm">
           {sessions.map((s, i) => (

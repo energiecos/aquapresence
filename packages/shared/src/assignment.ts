@@ -15,6 +15,8 @@ export interface AssignmentSession {
   date?: string;
   endTime?: string;
   markedCount?: number;
+  /** Seen thanks to the « club » right only: whoever is not in the group's team changes nothing. */
+  outsideTeam?: boolean;
 }
 
 export interface AssignmentInput {
@@ -28,8 +30,9 @@ export type Check = { ok: true } | { ok: false; code: ErrorCode };
 const OK: Check = { ok: true };
 const no = (code: ErrorCode): Check => ({ ok: false, code });
 
-/** Closed season and cancelled session freeze every action. */
-function frozen({ session: s }: AssignmentInput): Check | undefined {
+/** Another team's session, closed season and cancelled session freeze every action. */
+function frozen({ user, session: s }: AssignmentInput): Check | undefined {
+  if (s.outsideTeam && user.role !== "admin") return no("FORBIDDEN");
   if (s.seasonStatus === "closed") return no("SEASON_CLOSED");
   if (s.status === "cancelled") return no("SESSION_CANCELLED");
 }

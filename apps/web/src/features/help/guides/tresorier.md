@@ -15,7 +15,7 @@ Fixer le budget annuel, archiver les bilans financiers, corriger une affectation
 
 ### Où trouver ses rubriques
 
-Sur téléphone, toucher **Gestion**. Sur ordinateur, ouvrir **Heures et budget** dans le menu de gauche. Cette partie couvre tout le club. Sans groupe attribué, les écrans **Aujourd’hui**, **Planning** et **Groupes** restent vides : c’est normal.
+Ouvrir **Heures et budget**, dans **Plus** sur téléphone et dans le menu de gauche sur ordinateur. Cette partie couvre tout le club. **Aujourd’hui** montre le budget et les relevés à vérifier. Sans groupe attribué, les écrans **Planning** et **Groupes** restent vides : c’est normal.
 
 ### Chaque mois
 
@@ -86,7 +86,7 @@ Le bouton d’export produit le détail quotidien de la période affichée. En g
 
 ### Contrôler un relevé
 
-1. Ouvrir **Relevés mensuels**, choisir le compte puis le mois.
+1. Dans **Relevés mensuels**, choisir le compte puis le mois.
 2. Comparer les horaires réels et les horaires prévus. Un écart porte la mention **Écart à justifier**.
 3. Lire les motifs des corrections, des séances exclues et des heures exceptionnelles.
 4. Vérifier qu’aucune minute n’est sans tarif. Sinon, la validation est impossible.
@@ -119,7 +119,7 @@ Les trois montants en haut de **Heures et budget** suivent la période choisie. 
 
 ### Budget annuel et bilans financiers
 
-Les administrateurs saisissent le budget annuel et consultent les coûts dans **Bilans de saison et PDF**. Leur demander ce document pour une assemblée générale.
+Les administrateurs saisissent le budget annuel et consultent les coûts dans **Bilans → Saison**. Leur demander ce document pour une assemblée générale.
 
 ### Ne pas additionner deux fois
 

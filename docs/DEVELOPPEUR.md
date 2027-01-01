@@ -1,6 +1,6 @@
 # Reprendre le développement d'AquaPresence
 
-Guide pour un développeur qui découvre le projet. Il décrit la version 2.39.0. Interface et documentation en français, code et commentaires en anglais.
+Guide pour un développeur qui découvre le projet. Il décrit la version 2.40.0. Interface et documentation en français, code et commentaires en anglais.
 
 ## Recevoir le projet
 
@@ -30,7 +30,7 @@ Le site répond sur http://localhost:5173 et transmet `/api` au serveur local. L
 | `apps/api/src/services` | Toute la logique du serveur. Une transaction par action, avec son écriture au journal. Certains services déclarent aussi leurs routes (`registerXxx`). |
 | `apps/api/src/plugins/auth.ts` | Session, protection CSRF, plafond par compte, `requireAuth`, `requireAdmin`. |
 | `apps/api/src/db` | `schema.ts` (tables) et `migrations/`. |
-| `apps/web/src/features` | Un dossier par écran. `components/ui` regroupe les éléments communs. |
+| `apps/web/src/features` | Un dossier par écran. `components/ui` regroupe les éléments communs. `layout/navigation.ts` décrit le menu unique : une page ajoutée se déclare là, avec le droit demandé. |
 | `apps/web/src/db` | Copie locale de l'entraîneur (Dexie), file d'attente des saisies et synchronisation. |
 | `e2e` | Scénarios Playwright : ordinateur, iPhone et Android simulés, clôture de saison. |
 | `deploy`, `Dockerfile`, `docker-compose*.yml` | Hébergement. |
@@ -47,7 +47,7 @@ Les routes directes `/api/sessions/…`, `/api/swimmers/…` et `/api/today` ne 
 
 1. Les règles d'affectation restent dans `packages/shared/src/assignment.ts`. Le site et le serveur appellent la même fonction. Ne pas les recopier dans un écran.
 2. Tout changement de responsable d'une séance s'écrit dans `audit_log`. Le journal ne contient ni nom de nageur, ni texte libre.
-3. Le serveur valide chaque entrée avec un schéma zod et vérifie l'équipe avec `requireTeam` ou `scopedGroups`. Masquer un bouton ne protège rien.
+3. Le serveur valide chaque entrée avec un schéma zod et vérifie l'équipe avec `requireTeam` ou `scopedGroups`. Le droit « Lecture de tout le club » (`club`) passe par `requireVisible` ou `visibleGroups`, réservés à la lecture. Masquer un bouton ne protège rien.
 4. Un entraîneur ne reçoit jamais la date de naissance complète : passer par `visibleSwimmer`.
 5. Une saison clôturée est en lecture seule (`SEASON_CLOSED`).
 6. Ne jamais afficher ni journaliser un secret. Pas de `dangerouslySetInnerHTML`.
@@ -110,6 +110,6 @@ Le fichier `.github/workflows/release.yml` fait ces contrôles, construit et pub
 
 ## Points à connaître avant de commencer
 
-- Les fichiers les plus longs sont `PlannerPage.tsx`, `UsersPage.tsx`, `CommunicationsPage.tsx`, `GroupsAdminPage.tsx` et `portableBackup.ts` (600 à 700 lignes). Ils sont testés. Les découper seulement à l'occasion d'un vrai changement.
+- Les fichiers les plus longs sont `PlannerPage.tsx`, `UsersPage.tsx`, `CommunicationsPage.tsx` et `portableBackup.ts` (600 à 700 lignes). Ils sont testés. Les découper seulement à l'occasion d'un vrai changement.
 - `@types/node` décrit Node 22 alors que l'application tourne avec Node 24. Sans effet constaté, à aligner lors d'une mise à jour des dépendances.
 - Le serveur garde les limites de débit en mémoire : elles repartent de zéro au redémarrage et supposent **un seul processus**. SQLite impose déjà cette contrainte.

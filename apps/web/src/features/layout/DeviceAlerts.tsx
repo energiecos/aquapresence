@@ -116,7 +116,6 @@ export function AlertPreferences({ owner, admin }: Props) {
   }
   return (
     <Card className="space-y-3">
-      <h2 className="font-bold">Mes alertes sur cet appareil</h2>
       <p className="text-sm">
         Choisir les rappels à afficher dans l’application ouverte. Une connexion est nécessaire. Les
         notifications à distance nécessitent une activation séparée.
@@ -214,9 +213,9 @@ export function AlertPreferences({ owner, admin }: Props) {
 }
 const links: Record<Category, string> = {
   message: "/messages",
-  replacement: "/messages?vue=remplacements",
+  replacement: "/remplacements",
   trial: "/essais",
-  vacancy: "/admin/groupes?places=1",
+  vacancy: "/admin/inscriptions",
   backup: "/admin/sauvegardes",
   closed: "/planning",
   reminder: "/",

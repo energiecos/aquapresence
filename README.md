@@ -14,13 +14,13 @@
 
 **AquaPresence remplace les feuilles d’appel, le planning envoyé par message et le décompte des heures en fin de mois.** L’entraîneur fait l’appel sur son téléphone, même sans réseau. Le bureau voit la semaine, les présences et les heures au même endroit.
 
-Application web en français pour les clubs de natation. Libre, gratuite et hébergée par le club. Version actuelle : **2.39.0**.
+Application web en français pour les clubs de natation. Libre, gratuite et hébergée par le club. Version actuelle : **2.40.0**.
 
 ## Au bord du bassin
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/images/mobile-aujourdhui.png" alt="Écran Aujourd’hui sur téléphone : deux séances avec le bouton Faire l’appel"></td>
+    <td width="33%"><img src="docs/images/mobile-aujourdhui.png" alt="Écran Aujourd’hui sur téléphone : les séances du moment avec le bouton Faire l’appel"></td>
     <td width="33%"><img src="docs/images/mobile-appel.png" alt="Appel d’un groupe sur téléphone : nageurs marqués présents ou absents"></td>
     <td width="33%"><img src="docs/images/mobile-planning.png" alt="Planning de l’entraîneur sur téléphone"></td>
   </tr>
@@ -41,7 +41,7 @@ Après une première synchronisation, l’appel se fait hors connexion. Il part 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/bilans.png" alt="Bilan de présence : taux de 86 %, retards, absences et courbe par semaine"></td>
+    <td width="50%"><img src="docs/images/bilans.png" alt="Bilans : taux de présence par groupe, retards, absences et courbe par semaine"></td>
     <td width="50%"><img src="docs/images/heures.png" alt="Trésorerie : montants réalisés, à venir et budget estimé"></td>
   </tr>
   <tr>
@@ -72,7 +72,7 @@ _Captures de la démonstration : les personnes et les montants sont fictifs._
 | Responsable sportif | Suit ses groupes, gère les fermetures, exporte les effectifs  | [PDF](docs/GUIDE-RESPONSABLE-SPORTIF.pdf) |
 | Secrétaire          | Publie les annonces, prépare les listes                       | [PDF](docs/GUIDE-SECRETAIRE.pdf)          |
 | Trésorier           | Définit les tarifs, valide les relevés d’heures               | [PDF](docs/GUIDE-TRESORIER.pdf)           |
-| Président           | Réunit les trois rôles précédents, valide les essais          | [PDF](docs/GUIDE-PRESIDENT.pdf)           |
+| Président           | Lit tout le club, réunit les trois rôles précédents           | [PDF](docs/GUIDE-PRESIDENT.pdf)           |
 | Administrateur      | Gère les comptes, les nageurs, les saisons et les sauvegardes | [PDF](docs/GUIDE-ADMIN.pdf)               |
 
 ### Ce qu’elle ne fait pas
@@ -82,7 +82,7 @@ Elle ne propose pas de compte aux familles et ne leur envoie rien. Elle ne gère
 ## Données et sécurité
 
 - **Chez le club** : l’application et sa base sont installées sur le serveur choisi par le club.
-- **Accès limités** : chaque entraîneur voit seulement les nageurs de ses groupes.
+- **Accès limités** : chaque entraîneur voit seulement les nageurs de ses groupes. Le président lit tout le club sans modifier les groupes des autres.
 - **Téléphone perdu** : le compte est déconnecté et les données sont effacées à la prochaine ouverture en ligne.
 - **Sauvegardes** : copies automatiques, restauration depuis l’application et chiffrement possible des copies externes.
 - **Traçabilité** : les actions importantes sont inscrites dans un journal.

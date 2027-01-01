@@ -1,6 +1,7 @@
 import { registerSeasonReports } from "../services/seasonReports.js";
 import { registerWatch } from "../services/watch.js";
-import { scopedGroups } from "../services/access.js";
+import { visibleGroups } from "../services/access.js";
+import { audit } from "../services/audit.js";
 import { exportsQuery, statsQuery, swimmerStatsQuery } from "@aquapresence/shared";
 import type { FastifyInstance, FastifyPluginAsync } from "fastify";
 import { requireAuth } from "../plugins/auth.js";
@@ -34,7 +35,13 @@ export const reportRoutes: FastifyPluginAsync = async (app) => {
       const q = exportsQuery.parse(req.query);
       const file = await buildExport(db, {
         ...q,
-        groupIds: scopedGroups(db, req.user!, q.groupIds),
+        groupIds: visibleGroups(db, req.user!, q.groupIds),
+      });
+      // Names and comments leave the application: who took them stays known.
+      audit(db, req.user!.id, "attendance.export", "user", req.user!.id, {
+        from: q.from,
+        to: q.to,
+        groupIds: q.groupIds,
       });
       return reply
         .header("Content-Type", file.type)
@@ -50,7 +57,7 @@ function registerStats(app: FastifyInstance) {
     const { groupId, coachId, swimmerId, granularity, ...range } = statsQuery.parse(req.query);
     const filter = {
       ...range,
-      groupIds: scopedGroups(db, req.user!, groupId ? [groupId] : undefined),
+      groupIds: visibleGroups(db, req.user!, groupId ? [groupId] : undefined),
       coachIds: coachId ? [coachId] : undefined,
     };
     return {
@@ -65,7 +72,7 @@ function registerStats(app: FastifyInstance) {
       swimmers: swimmerStats(db, {
         ...range,
         coachIds: coachId ? [coachId] : undefined,
-        groupIds: scopedGroups(db, req.user!, groupId ? [groupId] : undefined),
+        groupIds: visibleGroups(db, req.user!, groupId ? [groupId] : undefined),
       }),
     };
   });

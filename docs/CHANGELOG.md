@@ -2,6 +2,18 @@
 
 Historique reconstitué à partir des livraisons du club. Les numéros correspondent aux archives ZIP. Pour la prochaine publication, déplacer les entrées « À venir » dans une section datée, préciser le numéro et les éventuelles opérations de migration.
 
+## 2.40.0 · Menu unique et lecture du club pour le président du 1er janvier 2027
+
+- **Un seul menu** pour tous les comptes : Aujourd'hui, Planning, Groupes, Cahier, Messages, Bilans, Heures et budget, Réglages. Chaque compte voit seulement ce qu'il peut ouvrir. Sur téléphone, les quatre premiers besoins sont en bas de l'écran et le reste dans **Plus**. Les anciens liens et favoris ouvrent la nouvelle page.
+- **Appel sur téléphone** : quatre nageurs de plus visibles sans faire défiler. Les actions rares sont dans le menu **⋯**.
+- **Aujourd'hui** : la prochaine séance en premier. Le bureau y trouve **À traiter** : séances sans responsable, appels oubliés, essais, places libres. Le tableau de bord séparé disparaît.
+- **Planning et Groupes** : un seul écran chacun, pour l'entraîneur comme pour le bureau. Chaque compte y trouve les actions permises.
+- **Président** : il lit tout le club, c'est-à-dire le planning, les appels, les groupes, les nageurs et les bilans. Il modifie seulement les groupes dont il est titulaire ou remplaçant. Le droit **Lecture de tout le club** peut être donné ou retiré dans **Réglages → Comptes et droits**.
+- **Messages et Bilans** : conversations, remplacements et annonces côte à côte. Les filtres des bilans tiennent sur une ligne.
+- **Corrections** : deux touches rapides sur un nom marquent toujours « Absent », même sur un téléphone lent. Fermer une fenêtre ouverte par-dessus une autre ne ferme plus les deux. Sur ordinateur, un nageur trouvé dans un autre groupe est bien affiché.
+- **Sécurité** : l'export des présences est inscrit au journal. Un compte sans droit ne peut plus bloquer les sauvegardes manuelles en répétant des demandes refusées.
+- Migration automatique `0036_club_view.sql` : elle ajoute le droit de lecture aux comptes de président qui ne sont pas limités à certains groupes. Aucune autre donnée ne change.
+
 ## 2.39.0 · Changements de groupe validés et documents hors ligne du 31 décembre 2026
 
 - **Changement de groupe validé** : pour un entraîneur, **Déplacer** met le nageur à l'essai dans le nouveau groupe. Le référent et le président donnent leur accord. Les administrateurs et les comptes qui valident les essais déplacent toujours directement.

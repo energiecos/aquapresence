@@ -1,4 +1,5 @@
 import { useClub } from "../club/ClubProvider";
+import { PageHeader } from "../layout/PageHeader";
 import { Link } from "react-router";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -18,7 +19,10 @@ export function InstallPage() {
   const standalone = isStandalone();
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Installer l'application</h1>
+      <PageHeader
+        title="Installer l’application"
+        back={{ to: "/profil", label: "Retour au profil" }}
+      />
       <div className="max-w-2xl space-y-4">
         {standalone ? (
           <Card>

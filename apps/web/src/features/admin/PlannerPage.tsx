@@ -47,7 +47,7 @@ export function PlannerPage() {
   });
   return (
     <>
-      <h2 className="text-2xl font-bold mb-2">Planning prévisionnel</h2>
+      <h2 className="sr-only">Planning prévisionnel</h2>
       <p className="text-muted mb-5">
         Prépare les entraînements de la saison. Par défaut, le calcul conserve les séances et
         créneaux existants.

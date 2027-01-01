@@ -72,7 +72,7 @@ function Menu({ title, items, x, y, onClose }: Opened & { onClose(): void }) {
         {title}
       </p>
       <div role="menu" aria-label={title}>
-        {items.map((item) => (
+        {items.map((item, i) => (
           <button
             key={item.label}
             type="button"
@@ -80,6 +80,11 @@ function Menu({ title, items, x, y, onClose }: Opened & { onClose(): void }) {
             className={cn(
               "flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left font-medium hover:bg-bg sm:min-h-10",
               item.danger && "text-danger",
+              // What cannot be undone in one tap stands apart.
+              item.danger &&
+                i > 0 &&
+                !items[i - 1]!.danger &&
+                "mt-1 border-t border-line/60 sm:pt-1",
             )}
             onClick={() => {
               ref.current?.close(); // first: the action may open a sheet

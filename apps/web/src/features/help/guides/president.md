@@ -4,11 +4,12 @@
 
 ### Ce que permet ce compte
 
-- Consulter le planning de ses groupes et supprimer des séances, sans motif.
+- Lire tout le club : planning, appels, groupes, nageurs et bilans.
+- Supprimer des séances de ses propres groupes, sans motif.
 - Valider les nageurs à l’essai de tous les groupes.
 - Enregistrer les fermetures et publier les annonces du club.
 - Suivre les heures, les tarifs et les relevés mensuels de tous les entraîneurs.
-- Exporter les effectifs de ses groupes.
+- Exporter les effectifs et les présences.
 - Utiliser les bilans de présence et la messagerie.
 
 ### Ce qui reste au bureau administrateur
@@ -17,30 +18,32 @@ Créer des comptes et donner des droits, affecter un entraîneur, inscrire des n
 
 ### Où trouver ses rubriques
 
-Sur téléphone, toucher **Gestion**, puis choisir dans la liste en haut de l’écran. Sur ordinateur, les rubriques sont dans le menu de gauche.
+Sur téléphone, **Aujourd’hui**, **Planning**, **Groupes** et **Messages** sont en bas de l’écran, les autres rubriques dans **Plus**. Sur ordinateur, tout est dans le menu de gauche. Les écrans d’une même rubrique sont des onglets : **Fermetures** est dans **Planning**, **Annonces** dans **Messages**.
 
-### Ce qui dépend de ses groupes
+### Lire tout, modifier ses groupes
 
-Le planning, la suppression de séances et l’export des effectifs portent sur les groupes dont le compte est titulaire ou remplaçant. Pour voir tout le club, demander à un administrateur d’ajouter le compte comme remplaçant dans chaque groupe. Les nageurs à l’essai, les fermetures, les annonces et la trésorerie couvrent toujours tout le club.
+Le compte voit toutes les séances, tous les appels et tous les groupes. Hors des groupes dont il est titulaire ou remplaçant, il lit sans rien modifier : l’écran indique « lecture seule ». Les messages d’une équipe restent entre ses membres et le bureau. Les nageurs à l’essai, les fermetures, les annonces et la trésorerie couvrent toujours tout le club.
+
+Si un groupe manque, demander à un administrateur de vérifier la délégation **Lecture de tout le club** dans ses droits.
 
 ### En dix minutes par semaine
 
-1. **Planning** · repérer les séances sans responsable et les appels manquants.
-2. **Fermetures** · vérifier les deux semaines à venir.
+1. **Aujourd’hui** · lire **À traiter** : séances sans responsable, appels oubliés, essais à valider.
+2. **Planning → Fermetures** · vérifier les deux semaines à venir.
 3. **Heures et budget** · lire les trois montants et les alertes.
-4. **Nageurs à l’essai** · donner les accords attendus.
+4. **Bilans** · comparer la présence des groupes.
 5. **Messages** · lire les annonces et les réponses.
 
 ## Suivre le planning et supprimer une séance
 
 ### Lire la semaine
 
-Dans **Gestion → Planning**, les flèches changent de semaine. Chaque séance montre l’horaire, le responsable et l’état de l’appel. **Sans responsable** isole les séances à pourvoir. **Semaine en PDF** produit le document à imprimer.
+Dans **Planning**, les flèches changent de semaine. Chaque séance montre l’horaire, le responsable et l’état de l’appel. **Sans responsable** isole les séances à pourvoir. **PDF** produit le document à imprimer. Sur téléphone, l’action **Semaine en PDF** est dans le menu **⋯**.
 
 ### Supprimer une séance
 
 1. Toucher la séance. Sur ordinateur, le clic droit fonctionne aussi.
-2. Choisir **Supprimer la séance**.
+2. Choisir **Supprimer la séance**. L’action n’apparaît que pour ses propres groupes.
 3. Lire la confirmation. Un appel déjà saisi y est signalé.
 4. Confirmer.
 
@@ -48,7 +51,7 @@ Aucun motif n’est demandé. L’auteur et la date sont inscrits au journal. La
 
 ### Supprimer plusieurs séances
 
-Choisir **Sélectionner des séances**, toucher celles à retirer, puis **Supprimer**. Le menu d’une séance propose aussi toute la journée ou toute la semaine du groupe.
+Choisir **Sélectionner**, dans le menu **⋯** sur téléphone, toucher celles à retirer, puis **Supprimer**. Le menu d’une séance propose aussi toute la journée ou toute la semaine du groupe.
 
 ### Revenir en arrière
 
@@ -64,11 +67,11 @@ La séance quitte le planning, les statistiques et les heures de l’entraîneur
 
 ### Le principe
 
-Un entraîneur ajoute un nageur à l’essai pendant l’appel, pour un nouveau venu ou une montée de niveau. Le nageur figure aussitôt dans l’appel du groupe. Quand un entraîneur utilise **Déplacer**, cela ouvre aussi un essai. L’inscription demande deux accords : celui du référent du groupe, c’est-à-dire son titulaire, et celui du président ou d’un administrateur.
+Un entraîneur ajoute un nageur à l’essai pendant l’appel, pour un nouveau venu ou une montée de niveau. Le nageur figure aussitôt dans l’appel du groupe. Un entraîneur peut aussi choisir **Tester dans un autre groupe** pour un de ses nageurs. L’inscription demande deux accords : celui du référent du groupe, c’est-à-dire son titulaire, et celui du président ou d’un administrateur.
 
 ### Donner son accord
 
-1. Ouvrir **Nageurs à l’essai**, dans le menu ou depuis **Groupes**.
+1. Ouvrir **Groupes → Essais**, ou le rappel dans **Aujourd’hui**.
 2. Lire le groupe demandé, le groupe d’origine, l’auteur et le nombre de présences à l’essai.
 3. Toucher **Valider**. S’il manque l’accord du référent, le nageur reste à l’essai.
 
@@ -84,7 +87,7 @@ Un groupe sans titulaire n’a besoin que de cet accord. Une personne qui a les 
 
 ### Être prévenu
 
-Une pastille sur **Groupes** et un rappel dans **Aujourd’hui** indiquent le nombre d’accords attendus. Pour une alerte sur l’appareil, cocher **Nageur à l’essai à valider** dans **Profil**.
+Une pastille sur **Groupes** et un rappel dans **Aujourd’hui** indiquent le nombre d’accords attendus. Pour une alerte sur l’appareil, cocher **Nageur à l’essai à valider** dans **Mon profil → Alertes**.
 
 Après quatre présences ou un mois, un essai sans réponse porte la mention **Décision en retard**. Les plus urgents sont en tête de liste.
 
@@ -92,7 +95,7 @@ Après quatre présences ou un mois, un essai sans réponse porte la mention **D
 
 ### Enregistrer la fermeture
 
-1. Ouvrir **Gestion → Fermetures**, puis **Nouvelle fermeture**.
+1. Ouvrir **Planning → Fermetures**, puis **Nouvelle fermeture**.
 2. Saisir le motif et choisir le lieu. Laissé vide, il ferme tout le club.
 3. Indiquer les dates, puis les heures si la fermeture ne dure pas toute la journée.
 4. **Enregistrer** et vérifier la semaine dans **Planning**.
@@ -111,7 +114,7 @@ En bas de l’écran, choisir la zone scolaire, puis **Préparer** à côté de 
 
 ### Publier une annonce
 
-Ouvrir **Gestion → Annonces**, puis **Nouvelle alerte**. Renseigner le titre, le message, le type, les destinataires et la période d’affichage, puis **Enregistrer**. L’annonce s’affiche à l’ouverture de l’application pour les comptes concernés.
+Ouvrir **Messages → Annonces**, puis **Nouvelle alerte**. Renseigner le titre, le message, le type, les destinataires et la période d’affichage, puis **Enregistrer**. L’annonce s’affiche à l’ouverture de l’application pour les comptes concernés.
 
 Les familles n’ont pas de compte. Les prévenir par les moyens habituels du club.
 
@@ -133,17 +136,17 @@ Convenir avec le trésorier de qui valide, pour éviter les doubles contrôles. 
 
 ### Préparer une assemblée générale
 
-Demander à un administrateur le document **Bilans de saison et PDF**. Il réunit la présence, la comparaison avec une saison antérieure et les coûts. Le bilan téléchargé avec ce compte contient la partie sportive.
+**Bilans → Saison** produit un PDF avec la présence de tout le club et la comparaison avec une saison antérieure. Les coûts figurent seulement dans le document des administrateurs : le leur demander.
 
 ## Exporter les effectifs et suivre la présence
 
 ### Liste des nageurs
 
-**Gestion → Export des effectifs** produit un CSV avec le nom, le prénom, l’année de naissance et le groupe. Le supprimer après usage, car il contient des noms d’enfants.
+Dans **Groupes**, ouvrir le menu **⋯** en haut de l’écran, puis **Exporter les nageurs**. Le fichier CSV contient le nom, le prénom, l’année de naissance et le groupe. Le supprimer après usage, car il contient des noms d’enfants.
 
 ### Bilans de présence
 
-**Bilans et exports** montre la régularité par groupe et par période. **Suivi des absences** liste les nageurs à contacter. Les retards comptent comme des présences.
+**Bilans** montre le taux de la saison, puis celui de chaque groupe. Toucher un groupe pour le détail. **Bilans → Absences** liste les nageurs à contacter. Les retards comptent comme des présences.
 
 ## Assumer ses responsabilités
 
@@ -153,7 +156,7 @@ Le club est responsable des données enregistrées. Vérifier avec les administr
 
 ### Sécurité
 
-Activer la double authentification dans **Profil**. Demander au moins une fois par trimestre à l’administrateur la date de la dernière sauvegarde réussie, l’existence d’une copie hors du serveur et la date du dernier essai de restauration.
+Activer la double authentification dans **Mon profil**. Demander au moins une fois par trimestre à l’administrateur la date de la dernière sauvegarde réussie, l’existence d’une copie hors du serveur et la date du dernier essai de restauration.
 
 ### Continuité
 

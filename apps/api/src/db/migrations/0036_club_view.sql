@@ -1,0 +1,2 @@
+UPDATE `users` SET `updated_at` = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE `id` IN (SELECT `user_id` FROM `user_delegations` WHERE json_extract(`grants`, '$.staffProfile') = 'president' AND json_extract(`grants`, '$.grantGroups') IS NULL);--> statement-breakpoint
+UPDATE `user_delegations` SET `grants` = json_set(`grants`, '$.permissions', json_insert(coalesce(json_extract(`grants`, '$.permissions'), json('[]')), '$[#]', 'club')) WHERE json_extract(`grants`, '$.staffProfile') = 'president' AND json_extract(`grants`, '$.grantGroups') IS NULL;

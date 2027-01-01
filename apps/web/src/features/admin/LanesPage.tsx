@@ -36,7 +36,7 @@ export function LanesPage() {
   const q = useAdminQuery(["lanes"], "/lanes", laneBoard);
   return (
     <>
-      <h2 className="mb-5 hidden text-2xl font-bold lg:block">Lignes d’eau</h2>
+      <h2 className="sr-only">Lignes d’eau</h2>
       <Async q={q}>{(data) => <Editor data={data} />}</Async>
     </>
   );
@@ -271,7 +271,7 @@ function Editor({ data }: { data: LaneBoard }) {
                 </div>
               ) : (
                 <Card>
-                  <Link className="font-semibold text-brand" to="/admin/groupes">
+                  <Link className="font-semibold text-brand" to="/groupes">
                     Crée d’abord un groupe et ses créneaux ›
                   </Link>
                 </Card>

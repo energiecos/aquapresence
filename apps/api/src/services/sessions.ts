@@ -14,7 +14,13 @@ import { and, eq, inArray, gte, isNull, lte, ne, sql, type SQL } from "drizzle-o
 import type { Db } from "../db/index.js";
 import { groups, onDay, seasons, sessions, slots, trainingFiles, users } from "../db/schema.js";
 import { AppError } from "../errors.js";
-import { scopedGroups, requireTeam, assertSessionWritable, loadSessionForWrite } from "./access.js";
+import {
+  scopedGroups,
+  visibleGroups,
+  requireTeam,
+  assertSessionWritable,
+  loadSessionForWrite,
+} from "./access.js";
 import { assertBookable, assertOpen } from "./calendar.js";
 import { audit } from "./audit.js";
 import type { AuthUser } from "./auth.js";
@@ -55,7 +61,8 @@ function selectSessions(db: Db, where?: SQL) {
 export function todaySessions(db: Db, user: AuthUser) {
   const { date } = parisNow();
   ensureSessionsForRange(db, date, date, user.id);
-  const visible = scopedGroups(db, user);
+  const visible = visibleGroups(db, user);
+  const mine = scopedGroups(db, user);
   const items = selectSessions(
     db,
     and(
@@ -65,7 +72,11 @@ export function todaySessions(db: Db, user: AuthUser) {
     ),
   ).map((s) => ({
     ...s,
-    availableActions: availableActions({ user, session: s, now: parisNow() }),
+    availableActions: availableActions({
+      user,
+      session: { ...s, outsideTeam: !!mine && !mine.includes(s.groupId) },
+      now: parisNow(),
+    }),
   }));
   return {
     mine: items.filter((s) => s.coachId === user.id),

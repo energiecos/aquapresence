@@ -1,124 +1,95 @@
 import { canAccess, type Permission, type User } from "@aquapresence/shared";
 import type { IconName } from "../../components/ui/Icon";
 
-export type Item = {
-  to: string;
-  label: string;
-  icon: IconName;
-  section?: string;
-  permission?: Permission;
-  delegatedOnly?: boolean;
-  parent?: string;
-};
-export const mobile: Item[] = [
-  { to: "/", label: "Aujourd’hui", icon: "calendar" },
-  { to: "/planning", label: "Planning", icon: "schedule" },
-  { to: "/groupes", label: "Groupes", icon: "groups" },
-  { to: "/messages", label: "Messages", icon: "messages" },
-  { to: "/profil", label: "Profil", icon: "account" },
-];
-export const personal: Item[] = [
-  mobile[0]!,
-  mobile[1]!,
-  mobile[2]!,
-  { to: "/entrainements", label: "Cahier d’entraînement", icon: "edit" },
-  { to: "/historique", label: "Bilans et exports", icon: "history" },
-  mobile[3]!,
-];
-const pages: Item[] = [
-  { to: "/admin", label: "Tableau de bord", icon: "dashboard", section: "Pilotage" },
+/** `permission`: granted accounts and administrators. `office`: administrators only. Neither: everybody. */
+type Page = { to: string; label: string; icon?: IconName; permission?: Permission; office?: true };
+export type Section = { to: string; label: string; icon: IconName; pages: Page[] };
+
+// One menu for every account: each one only gets what they may open. Neighbours are tabs of one entry.
+const SECTIONS: Omit<Section, "to">[] = [
+  { label: "Aujourd’hui", icon: "calendar", pages: [{ to: "/", label: "Aujourd’hui" }] },
   {
-    to: "/admin/planning",
     label: "Planning",
     icon: "schedule",
-    section: "Organisation",
-    permission: "planning",
+    pages: [
+      { to: "/planning", label: "Semaine" },
+      { to: "/admin/fermetures", label: "Fermetures", permission: "closures" },
+      { to: "/admin/lignes", label: "Lignes d’eau", office: true },
+      { to: "/admin/saisons", label: "Saisons", office: true },
+      { to: "/admin/prevision", label: "Simulations", office: true },
+    ],
   },
   {
-    to: "/admin/prevision",
-    label: "Simulations",
-    icon: "season",
-    section: "Organisation",
-    parent: "/admin/planning",
+    label: "Groupes",
+    icon: "groups",
+    pages: [
+      { to: "/groupes", label: "Groupes" },
+      { to: "/essais", label: "Essais" },
+      { to: "/admin/inscriptions", label: "Liste d’attente et stages", office: true },
+      { to: "/admin/dossiers", label: "Dossiers", office: true },
+    ],
   },
-  { to: "/admin/saisons", label: "Saisons", icon: "season", section: "Organisation" },
+  { label: "Cahier", icon: "edit", pages: [{ to: "/entrainements", label: "Cahier" }] },
   {
-    to: "/admin/fermetures",
-    label: "Fermetures",
-    icon: "schedule",
-    section: "Organisation",
-    permission: "closures",
-  },
-  { to: "/admin/lignes", label: "Lignes d’eau", icon: "lanes", section: "Organisation" },
-  { to: "/groupes", label: "Groupes", icon: "groups", section: "Gestion sportive" },
-  {
-    to: "/essais",
-    label: "Nageurs à l’essai",
-    icon: "check",
-    section: "Gestion sportive",
-    permission: "trials",
+    label: "Messages",
+    icon: "messages",
+    pages: [
+      { to: "/messages", label: "Messages" },
+      { to: "/remplacements", label: "Remplacements" },
+      { to: "/admin/alertes", label: "Annonces", permission: "notices" },
+    ],
   },
   {
-    to: "/entrainements",
-    label: "Cahier d’entraînement",
-    icon: "edit",
-    section: "Gestion sportive",
+    label: "Bilans",
+    icon: "history",
+    pages: [
+      { to: "/historique", label: "Présences" },
+      { to: "/historique/absences", label: "Absences" },
+      { to: "/historique/saison", label: "Saison" },
+    ],
   },
   {
-    to: "/admin/groupes",
-    label: "Créneaux et inscriptions",
-    icon: "settings",
-    section: "Gestion sportive",
-    parent: "/groupes",
-  },
-  {
-    to: "/admin/dossiers",
-    label: "Suivi administratif",
-    icon: "account",
-    section: "Gestion sportive",
-  },
-  {
-    to: "/admin/effectifs",
-    label: "Export des effectifs",
-    icon: "download",
-    section: "Gestion sportive",
-    permission: "roster",
-    delegatedOnly: true,
-  },
-  { to: "/admin/entraineurs", label: "Comptes et droits", icon: "admin", section: "Équipe" },
-  { to: "/historique", label: "Bilans et exports", icon: "history", section: "Statistiques" },
-  {
-    to: "/admin/tresorerie",
     label: "Heures et budget",
     icon: "dashboard",
-    section: "Trésorerie",
-    permission: "payroll",
+    pages: [{ to: "/admin/tresorerie", label: "Heures et budget", permission: "payroll" }],
   },
-  { to: "/messages", label: "Messages", icon: "messages", section: "Communication" },
   {
-    to: "/admin/alertes",
-    label: "Annonces",
-    icon: "log",
-    section: "Communication",
-    permission: "notices",
+    label: "Réglages",
+    icon: "settings",
+    pages: [
+      { to: "/admin/entraineurs", label: "Comptes et droits", icon: "admin", office: true },
+      { to: "/admin/club", label: "Identité du club", icon: "club", office: true },
+      { to: "/admin/sauvegardes", label: "Sauvegardes", icon: "backup", office: true },
+      { to: "/admin/supervision", label: "Supervision", icon: "dashboard", office: true },
+      { to: "/admin/journal", label: "Sécurité et journal", icon: "log", office: true },
+      { to: "/admin/versions", label: "À propos et versions", icon: "history", office: true },
+    ],
   },
-  { to: "/admin/club", label: "Identité du club", icon: "club", section: "Paramètres" },
-  { to: "/admin/sauvegardes", label: "Sauvegardes", icon: "backup", section: "Paramètres" },
-  { to: "/admin/supervision", label: "Supervision", icon: "dashboard", section: "Paramètres" },
-  { to: "/admin/journal", label: "Sécurité et journal", icon: "log", section: "Paramètres" },
-  { to: "/admin/versions", label: "À propos et versions", icon: "history", section: "Paramètres" },
 ];
-export function management(user: User | null) {
+export const SETTINGS = "/reglages";
+
+export function menu(user: User | null): Section[] {
   if (!user) return [];
-  return pages.filter((p) =>
-    user.role === "admin" ? !p.delegatedOnly : !!p.permission && canAccess(user, p.permission),
-  );
+  const admin = user.role === "admin";
+  return SECTIONS.flatMap((s) => {
+    const pages = s.pages.filter(
+      (p) => admin || (!p.office && (!p.permission || canAccess(user, p.permission))),
+    );
+    return pages.length ? [{ ...s, pages, to: pages[0]!.to }] : [];
+  });
 }
-export function sections(items: Item[]) {
-  return [...new Set(items.map((i) => i.section))].map((section) => ({
-    section,
-    items: items.filter((i) => i.section === section),
-  }));
+/** At the bottom of a phone, the same for everybody; the other entries are under « Plus ». */
+export const phoneTabs = (sections: Section[]) =>
+  ["/", "/planning", "/groupes", "/messages"].flatMap((to) => sections.filter((s) => s.to === to));
+
+export function sectionOf(sections: Section[], pathname: string) {
+  return sections.find(
+    (s) =>
+      s.pages.some((p) => p.to === pathname) ||
+      (s.to === "/groupes" && pathname.startsWith("/groupes/")) ||
+      (s.to === "/" && pathname.startsWith("/appel/")) ||
+      (s.icon === "settings" && pathname === SETTINGS),
+  );
 }
 
 export function profileTitle(user: User | null) {

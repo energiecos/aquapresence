@@ -18,6 +18,7 @@ export function SyncIndicator({
   };
   const { pending, conflicts } = useOutboxCounts();
   const waiting = pending ? ` · ${pending} en attente` : "";
+  const calm = phase === "idle" || phase === "syncing";
   const [tone, label] = conflicts
     ? ["bg-danger", `${conflicts} conflit${conflicts > 1 ? "s" : ""} à traiter`]
     : phase === "offline"
@@ -42,7 +43,13 @@ export function SyncIndicator({
         )}
       >
         <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", tone)} />
-        <span aria-live="polite">{label}</span>
+        {/* On a phone, one dot when all is well: a word only when something needs attention. */}
+        <span
+          aria-live="polite"
+          className={cn(!detailed && calm && !pending && !conflicts && "max-sm:sr-only")}
+        >
+          {label}
+        </span>
       </button>
       {detailed && (
         <div className="mt-3 w-full space-y-3">

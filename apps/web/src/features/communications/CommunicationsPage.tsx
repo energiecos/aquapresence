@@ -1,10 +1,9 @@
 import { PrivacyHint } from "../../components/ui/PrivacyHint";
-import { Replacements, useReplacements } from "./Replacements";
+import { useReplacements } from "./Replacements";
 import {
   dayFr,
   MESSAGES_PER_PAGE,
   noticeSchema,
-  canAccess,
   formatDateTimeFr,
   messageView,
   messagesResponse,
@@ -14,25 +13,32 @@ import {
 } from "@aquapresence/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, Navigate, useSearchParams } from "react-router";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
+import { Icon, type IconName } from "../../components/ui/Icon";
 import { Select } from "../../components/ui/Select";
 import { Sheet } from "../../components/ui/Sheet";
 import { api } from "../../lib/api";
-import { Async, CheckRow, ErrorNote } from "../admin/ui";
+import { Async, ErrorNote } from "../admin/ui";
 import { useAuth } from "../auth/AuthContext";
+import { PageHeader } from "../layout/PageHeader";
 
-const views = {
-  idees: "Boîte à idées",
+/** One list, the most recent first: a filter instead of four boxes. */
+const filters = {
+  "": "Tout",
+  traiter: "À traiter",
+  prive: "Privés",
+  idees: "Idées",
   groupes: "Transmissions",
-  prive: "Messages privés",
   signalements: "Signalements",
+  archives: "Archives",
 };
+type Filter = keyof typeof filters;
 const actions = {
   idees: "Proposer une idée",
-  groupes: "Laisser une consigne",
-  prive: "Écrire aux administrateurs",
+  groupes: "Écrire à un groupe",
+  prive: "Écrire au bureau",
   signalements: "Signaler un problème",
 };
 const kinds: Record<ClubMessage["kind"], string> = {
@@ -48,18 +54,13 @@ type Team = MessageResponse["groups"][number];
 type Context = { id: string; groupId: string; groupName: string; date: string; startTime: string };
 const sessionText = (s: Context) => s.groupName + " · " + dayFr(s.date) + " à " + s.startTime;
 
-function useMessages(
-  view: MessageView,
-  groupId = "",
-  openOnly = false,
-  page = 1,
-  archived = false,
-) {
+function useMessages(filter: Filter, groupId = "", page = 1, openOnly = filter === "traiter") {
   const { user } = useAuth();
+  const view = messageView.safeParse(filter).data ?? "tout";
   const params = new URLSearchParams({ view, page: String(page) });
   if (groupId) params.set("groupId", groupId);
-  if (archived) params.set("archived", "1");
-  else if (openOnly) params.set("openOnly", "1");
+  if (filter === "archives") params.set("archived", "1");
+  if (openOnly) params.set("openOnly", "1");
   return useQuery({
     queryKey: ["communications", user?.id, user?.role, params.toString()],
     queryFn: ({ signal }) =>
@@ -241,35 +242,34 @@ function Review({ message, onClose }: { message: ClubMessage; onClose: () => voi
 function Message({ item, admin }: { item: ClubMessage; admin: boolean }) {
   const [edit, setEdit] = useState<ClubMessage>();
   return (
-    <Card className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-bold wrap-anywhere">
-          {kinds[item.kind]}
-          {item.groupName && " · " + item.groupName}
-        </h3>
-        <span
-          className={
-            "rounded-md px-2 py-1 text-sm font-medium " +
-            (item.status === "done" ? "bg-ok/10 text-ok" : "bg-brand/10 text-brand")
-          }
-        >
-          {statusLabels[item.status]}
-        </span>
+    <li className="space-y-2 px-4 py-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="flex items-center gap-2 font-bold wrap-anywhere">
+            {item.unread && (
+              <span
+                className="size-2.5 shrink-0 rounded-full bg-danger"
+                role="img"
+                aria-label="Non lu"
+              />
+            )}
+            {item.author}
+          </h3>
+          <p className="text-sm text-muted wrap-anywhere">
+            {kinds[item.kind]}
+            {item.groupName && " · " + item.groupName}
+            {item.date && ` · séance du ${dayFr(item.date)} à ${item.startTime}`}
+          </p>
+        </div>
+        <p className="shrink-0 text-right text-sm text-muted">
+          {formatDateTimeFr(item.createdAt)}
+          <span
+            className={"block font-semibold " + (item.status === "done" ? "text-ok" : "text-brand")}
+          >
+            {statusLabels[item.status]}
+          </span>
+        </p>
       </div>
-      <p className="text-sm text-muted wrap-anywhere">
-        {item.author} · {formatDateTimeFr(item.createdAt)}
-        {item.date && (
-          <>
-            {" "}
-            · Séance du {dayFr(item.date)} à {item.startTime}
-          </>
-        )}
-      </p>
-      {item.unread && (
-        <span className="inline-flex rounded-full bg-danger px-2 py-1 text-xs font-bold text-white">
-          Non lu
-        </span>
-      )}
       <p className="whitespace-pre-wrap wrap-anywhere">{item.body}</p>
       {item.reply && (
         <div className="rounded-lg bg-bg p-3">
@@ -279,14 +279,18 @@ function Message({ item, admin }: { item: ClubMessage; admin: boolean }) {
           <p className="whitespace-pre-wrap wrap-anywhere">{item.reply}</p>
         </div>
       )}
-      {admin && (
-        <Button variant="secondary" onClick={() => setEdit(item)}>
-          Suivi et réponse
-        </Button>
+      {(admin || item.unread) && (
+        <div className="flex flex-wrap gap-2">
+          {admin && (
+            <Button variant="secondary" className="text-sm" onClick={() => setEdit(item)}>
+              Suivi et réponse
+            </Button>
+          )}
+          {item.unread && <MarkRead items={[item]} />}
+        </div>
       )}
-      {item.unread && <MarkRead items={[item]} />}
       {edit && <Review message={edit} onClose={() => setEdit(undefined)} />}
-    </Card>
+    </li>
   );
 }
 
@@ -307,13 +311,7 @@ export function useUnread() {
   const waiting = requests.data?.requests.filter((r) => r.review || r.offer).length ?? 0;
   const counts = q.data;
   const total = counts ? Object.values(counts).reduce((a, b) => a + b, 0) : 0;
-  const first = (["signalements", "prive", "groupes", "idees"] as const).find((v) => counts?.[v]);
-  return {
-    counts,
-    waiting,
-    total: total + waiting,
-    to: first ? "/messages?vue=" + first : waiting ? "/messages?vue=remplacements" : "/messages",
-  };
+  return { counts, waiting, total };
 }
 function MarkRead({ items }: { items: ClubMessage[] }) {
   const qc = useQueryClient();
@@ -332,7 +330,7 @@ function MarkRead({ items }: { items: ClubMessage[] }) {
   return (
     <>
       <Button
-        variant="secondary"
+        variant="ghost"
         className="text-sm"
         loading={read.isPending}
         onClick={() => read.mutate()}
@@ -343,7 +341,8 @@ function MarkRead({ items }: { items: ClubMessage[] }) {
     </>
   );
 }
-function usePending() {
+/** Administrators: messages nobody has dealt with yet. */
+export function usePending() {
   const { user } = useAuth();
   const q = useQuery({
     queryKey: ["communications", user?.id, "pending"],
@@ -355,50 +354,24 @@ function usePending() {
     refetchInterval: 30000,
     refetchOnWindowFocus: "always",
   });
-  return q.isSuccess ? q.data : undefined;
-}
-
-export function CommunicationSummary() {
-  const counts = usePending();
-  if (!counts || !Object.values(counts).some(Boolean)) return null;
-  return (
-    <Card className="mb-4 space-y-2">
-      <h2 className="text-lg font-bold">Messages à traiter</h2>
-      <div className="flex flex-wrap gap-2">
-        {(["signalements", "prive", "idees", "groupes"] as const).map(
-          (v) =>
-            counts[v] > 0 && (
-              <Link
-                key={v}
-                to={"/messages?vue=" + v + "&ouverts=1"}
-                className={
-                  "inline-flex min-h-12 items-center rounded-xl px-3 font-semibold " +
-                  (v === "signalements" ? "bg-danger/10 text-danger" : "bg-brand/10 text-brand")
-                }
-              >
-                {views[v]} · {counts[v]}
-              </Link>
-            ),
-        )}
-      </div>
-    </Card>
-  );
+  return q.isSuccess ? Object.values(q.data).reduce((a, b) => a + b, 0) : undefined;
 }
 
 export function CommunicationsPage() {
   const { user } = useAuth();
   const [params] = useSearchParams();
-  const view = messageView.safeParse(params.get("vue")).data ?? "idees";
+  const asked = params.get("ouverts") === "1" ? "traiter" : (params.get("vue") ?? "");
+  // Address of the versions before 2.40, still in notifications.
+  if (asked === "remplacements") return <Navigate to="/remplacements" replace />;
+  const filter = asked in filters ? (asked as Filter) : "";
   // A browser history change must never carry an open private draft into another audience.
-  if (params.get("vue") === "remplacements") return <Replacements />;
-  return <Mailbox key={user?.id + "-" + view} view={view} />;
+  return <Mailbox key={user?.id + "-" + filter} filter={filter} />;
 }
 
-function Mailbox({ view }: { view: MessageView }) {
+function Mailbox({ filter }: { filter: Filter }) {
   const { user } = useAuth();
-  const [params, setParams] = useSearchParams();
+  const [, setParams] = useSearchParams();
   const { counts, waiting } = useUnread();
-  const [archived, archive] = useState(false);
   const notices = useQuery({
     queryKey: ["notices", user?.id],
     queryFn: async ({ signal }) =>
@@ -408,150 +381,142 @@ function Mailbox({ view }: { view: MessageView }) {
     gcTime: 0,
     retry: false,
   });
-  const [openOnly, toggle] = useState(params.get("ouverts") === "1");
-  const [compose, setCompose] = useState(false);
+  const [compose, setCompose] = useState<MessageView | "choose">();
   const [sent, setSent] = useState(false);
   const [page, setPage] = useState(1);
   const [group, selectGroup] = useState("");
   const admin = user?.role === "admin";
-  const q = useMessages(view, view === "groupes" ? group : "", openOnly, page, archived);
+  const q = useMessages(filter, filter === "groupes" ? group : "", page);
   const teams = q.isSuccess ? q.data.groups : [];
-  const hints = {
-    idees: admin
-      ? "Retrouve les propositions du club et réponds à leurs auteurs."
-      : "Propose une amélioration pour le club ou l’application et suis la réponse de l’administration.",
-    groupes:
-      "Les consignes actives apparaissent dans les appels de chaque groupe jusqu’à leur traitement.",
-    prive: admin
-      ? "Échanges privés avec l’administration. Les autres entraîneurs n’y ont pas accès."
-      : "Tes échanges avec les administrateurs restent privés.",
-    signalements: admin
-      ? "Retrouve les incidents signalés pendant les séances."
-      : "Pour signaler un problème, ouvre l’appel concerné et choisis « Signaler ».",
-  };
+  const unread = q.isSuccess ? q.data.items.filter((m) => m.unread) : [];
+  const targets: { to: MessageView; icon: IconName; title: string; hint: string }[] = [
+    ...(teams.length
+      ? [
+          {
+            to: "groupes" as const,
+            icon: "groups" as const,
+            title: "À un groupe",
+            hint: "Ses entraîneurs et le bureau. Reste affiché dans l’appel.",
+          },
+        ]
+      : []),
+    {
+      to: "prive",
+      icon: "messages",
+      title: "Au bureau",
+      hint: "Message privé : les administrateurs seulement.",
+    },
+    {
+      to: "idees",
+      icon: "edit",
+      title: "Proposer une idée",
+      hint: "Pour le club ou l’application.",
+    },
+  ];
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap justify-between gap-3">
-        <h1 className="text-2xl font-bold">Messages et idées</h1>
-        <Link to="/messages?vue=remplacements" className="font-semibold text-brand py-2">
-          Remplacements {waiting > 0 && "(" + waiting + ")"} ›
-        </Link>
+    <div className="max-w-3xl space-y-4">
+      <PageHeader>
+        <Button
+          className="max-sm:min-h-11 max-sm:px-3 max-sm:text-sm"
+          onClick={() => {
+            setSent(false);
+            setCompose("choose");
+          }}
+        >
+          <Icon name="edit" /> Écrire
+        </Button>
+      </PageHeader>
+      <div
+        role="group"
+        aria-label="Messages affichés"
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0"
+      >
+        {(Object.keys(filters) as Filter[]).map((f) => {
+          const view = messageView.safeParse(f).data;
+          return (
+            <button
+              key={f}
+              type="button"
+              className="chip"
+              aria-pressed={f === filter}
+              onClick={() => setParams(f ? { vue: f } : {})}
+            >
+              {filters[f]}
+              {view && !!counts?.[view] && (
+                <span title="Non lus" aria-label="non lus">
+                  ({counts[view]})
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
-      <details className="rounded-xl border border-line p-3 bg-surface">
-        <summary className="cursor-pointer font-semibold">
-          Annonces du club ({notices.data?.length ?? 0})
-        </summary>
-        {notices.data?.map((n) => (
-          <div key={n.revision} className="mt-3 border-t border-line pt-3">
-            <strong>{n.title}</strong>
-            <p className="whitespace-pre-wrap break-words">{n.message}</p>
-          </div>
-        ))}
-        {notices.isError ? (
-          <p>Consultation indisponible</p>
-        ) : (
-          notices.data?.length === 0 && <p>Aucune annonce active</p>
-        )}
-        {canAccess(user, "notices") && (
-          <Link className="inline-block py-2 text-brand" to="/admin/alertes">
-            Gérer les annonces ›
-          </Link>
-        )}
-      </details>
-      <nav aria-label="Messagerie" className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        {Object.entries(views).map(([v, label]) => (
-          <Button
-            key={v}
-            variant={view === v ? "primary" : "secondary"}
-            className="px-1 text-sm"
-            aria-current={view === v ? "page" : undefined}
-            onClick={() => setParams({ vue: v })}
-          >
-            {label}
-            {!!counts?.[v as MessageView] && (
-              <span className="ms-1" title="Non lus" aria-label="non lus">
-                ({counts[v as MessageView]})
-              </span>
-            )}
-          </Button>
-        ))}
-      </nav>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-prose text-muted">{hints[view]}</p>
-        {view !== "signalements" && (view !== "groupes" || !!teams.length) && (
-          <Button
-            onClick={() => {
-              setSent(false);
-              setCompose(true);
-            }}
-          >
-            {actions[view]}
-          </Button>
-        )}
-        {view === "signalements" && (
-          <Link className="font-semibold text-brand underline" to="/">
-            Voir les séances
-          </Link>
-        )}
-      </div>
-      {sent && (
-        <p role="status" className="text-ok">
-          Message envoyé.
-        </p>
-      )}
-      {view === "groupes" && (
-        <Select
-          label="Filtrer par groupe"
+      {filter === "groupes" && teams.length > 1 && (
+        <select
+          className="chip max-w-full"
+          aria-label="Filtrer par groupe"
           value={group}
           onChange={(e) => {
             selectGroup(e.target.value);
             setPage(1);
           }}
         >
-          <option value="">Tous mes groupes</option>
+          <option value="">Tous les groupes</option>
           {teams.map((g) => (
             <option key={g.id} value={g.id}>
               {g.name}
             </option>
           ))}
-        </Select>
+        </select>
       )}
-      <div className="flex items-center flex-wrap gap-3">
-        <CheckRow
-          label="Archives · messages traités"
-          checked={archived}
-          onChange={(v) => {
-            archive(v);
-            toggle(false);
-            setPage(1);
-          }}
-        />
-        <CheckRow
-          label="Seulement les messages à traiter"
-          checked={openOnly}
-          onChange={(v) => {
-            toggle(v);
-            archive(false);
-            setPage(1);
-          }}
-        />
-      </div>
+      {sent && (
+        <p role="status" className="font-medium text-ok">
+          Message envoyé.
+        </p>
+      )}
+      {filter === "" && page === 1 && (!!waiting || !!notices.data?.length) && (
+        <ul className="list" aria-label="À savoir">
+          {!!waiting && (
+            <li>
+              <Link to="/remplacements" className="line font-semibold">
+                <Icon name="groups" className="size-5 shrink-0 text-brand" />
+                <span className="flex-1">
+                  {waiting} demande{waiting > 1 ? "s" : ""} de remplacement à consulter
+                </span>
+                <Icon name="arrow" className="size-4 shrink-0 text-muted" />
+              </Link>
+            </li>
+          )}
+          {notices.data?.map((n) => (
+            <li key={n.revision} className="flex gap-3 px-4 py-3">
+              <Icon name="bell" className="mt-0.5 size-5 shrink-0 text-warn" />
+              <div className="min-w-0">
+                <strong className="wrap-anywhere">{n.title}</strong>
+                <span className="block text-sm text-muted">Annonce du club</span>
+                <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{n.message}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {filter === "signalements" && !admin && (
+        <p className="text-muted">
+          Pour signaler un problème, ouvre l’appel concerné, puis le menu « … » en haut de l’écran.
+        </p>
+      )}
       <Async q={q}>
         {(data) => (
           <>
-            {data.items.filter((m) => m.unread).length > 1 && (
-              <MarkRead items={data.items.filter((m) => m.unread)} />
+            {unread.length > 1 && <MarkRead items={unread} />}
+            {data.items.length ? (
+              <ul className="list">
+                {data.items.map((item) => (
+                  <Message key={item.id} item={item} admin={admin} />
+                ))}
+              </ul>
+            ) : (
+              <Card className="text-muted">Aucun message ici.</Card>
             )}
-            {!data.items.length && (
-              <Card>
-                {view === "groupes" && !teams.length
-                  ? "Aucun groupe affecté actuellement."
-                  : "Aucun message dans cette sélection."}
-              </Card>
-            )}
-            {data.items.map((item) => (
-              <Message key={item.id} item={item} admin={admin} />
-            ))}
             {(page > 1 || page * MESSAGES_PER_PAGE < data.total) && (
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Button variant="secondary" disabled={page === 1} onClick={() => setPage(page - 1)}>
@@ -570,15 +535,41 @@ function Mailbox({ view }: { view: MessageView }) {
           </>
         )}
       </Async>
-      {compose && (
+      {compose === "choose" && (
+        <Sheet open title="À qui écrire ?" onClose={() => setCompose(undefined)}>
+          <ul className="list">
+            {targets.map((t) => (
+              <li key={t.to}>
+                <button type="button" className="line" onClick={() => setCompose(t.to)}>
+                  <Icon name={t.icon} className="size-5 shrink-0 text-brand" />
+                  <span>
+                    <strong className="block">{t.title}</strong>
+                    <span className="text-sm text-muted">{t.hint}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+            <li>
+              <Link to="/remplacements" className="line">
+                <Icon name="schedule" className="size-5 shrink-0 text-brand" />
+                <span>
+                  <strong className="block">Demander un remplacement</strong>
+                  <span className="text-sm text-muted">Pour une ou plusieurs de tes séances.</span>
+                </span>
+              </Link>
+            </li>
+          </ul>
+        </Sheet>
+      )}
+      {compose && compose !== "choose" && (
         <Compose
-          view={view}
+          view={compose}
           groupId={group}
           teams={teams}
-          onClose={() => setCompose(false)}
+          onClose={() => setCompose(undefined)}
           onSent={() => {
             setSent(true);
-            setCompose(false);
+            setCompose(undefined);
             setPage(1);
           }}
         />
@@ -587,74 +578,59 @@ function Mailbox({ view }: { view: MessageView }) {
   );
 }
 
-export function SessionMessages({ session }: { session: Context }) {
-  const q = useMessages("groupes", session.groupId, true);
+/** The team's instructions on a roll call, and the messages written from it. */
+export function useSessionMessages(session: Context) {
+  const q = useMessages("groupes", session.groupId, 1, true);
   const [compose, setCompose] = useState<MessageView>();
   const [sent, setSent] = useState("");
-  const team = q.isSuccess && q.data.groups.some((g) => g.id === session.groupId);
-  const messages = q.isSuccess ? q.data.items : [];
-  function show(view: MessageView) {
-    setSent("");
-    setCompose(view);
-  }
-  return (
-    <div className="space-y-2">
-      {!!messages.length && (
-        <details className="rounded-xl border border-brand/30 bg-brand/5 p-3">
-          <summary className="cursor-pointer font-semibold text-brand">
-            Consignes du groupe ({q.data?.total})
-          </summary>
-          <div className="mt-3 space-y-2">
-            {messages.map((item) => (
-              <Message item={item} key={item.id} admin={false} />
-            ))}
+  const items = q.isSuccess ? q.data.items : [];
+  return {
+    count: q.isSuccess ? q.data.total : 0,
+    team: q.isSuccess && q.data.groups.some((g) => g.id === session.groupId),
+    write(view: MessageView) {
+      setSent("");
+      setCompose(view);
+    },
+    sent: sent && (
+      <p className="text-ok" role="status">
+        {sent}
+      </p>
+    ),
+    list: (
+      <>
+        {!!items.length && (
+          <section className="space-y-2">
+            <h3 className="font-bold">Consignes du groupe</h3>
+            <ul className="list">
+              {items.map((item) => (
+                <Message item={item} key={item.id} admin={false} />
+              ))}
+            </ul>
             <Link className="block font-semibold text-brand underline" to="/messages?vue=groupes">
               Toutes les transmissions
             </Link>
-          </div>
-        </details>
-      )}
-      <div className="flex flex-wrap items-center gap-2">
-        {team && (
-          <Button variant="secondary" className="grow px-2 text-sm" onClick={() => show("groupes")}>
-            Transmettre au groupe
-          </Button>
+          </section>
         )}
-        <Button variant="secondary" className="grow px-2 text-sm" onClick={() => show("prive")}>
-          Message privé aux admins
-        </Button>
-        <Button
-          variant="secondary"
-          className="grow px-2 text-sm text-danger"
-          onClick={() => show("signalements")}
-        >
-          Signaler
-        </Button>
-      </div>
-      {q.isError && (
-        <p className="text-sm text-muted">Consignes indisponibles. Vérifie ta connexion.</p>
-      )}
-      {sent && (
-        <p className="text-ok" role="status">
-          {sent}
-        </p>
-      )}
-      {compose && (
-        <Compose
-          view={compose}
-          teams={[]}
-          session={session}
-          onClose={() => setCompose(undefined)}
-          onSent={() => {
-            setSent(
-              compose === "groupes"
-                ? "Consigne envoyée au groupe."
-                : "Message transmis aux administrateurs.",
-            );
-            setCompose(undefined);
-          }}
-        />
-      )}
-    </div>
-  );
+        {q.isError && (
+          <p className="text-sm text-muted">Consignes indisponibles. Vérifie ta connexion.</p>
+        )}
+      </>
+    ),
+    view: compose && (
+      <Compose
+        view={compose}
+        teams={[]}
+        session={session}
+        onClose={() => setCompose(undefined)}
+        onSent={() => {
+          setSent(
+            compose === "groupes"
+              ? "Consigne envoyée au groupe."
+              : "Message transmis aux administrateurs.",
+          );
+          setCompose(undefined);
+        }}
+      />
+    ),
+  };
 }

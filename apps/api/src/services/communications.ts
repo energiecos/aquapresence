@@ -2,6 +2,7 @@ import {
   createMessage,
   messagesQuery,
   messageUpdate,
+  MESSAGE_KINDS,
   MESSAGES_PER_PAGE,
   idSchema,
   uuidv7,
@@ -141,9 +142,9 @@ export function registerCommunications(app: FastifyInstance) {
   app.get("/communications", async (req) => {
     const user = req.user!;
     const q = messagesQuery.parse(req.query);
-    const eligible = user.role !== "admin" || q.view === "groupes" ? teams(db, user) : [];
+    const eligible = teams(db, user);
     const where = and(
-      inArray(messages.kind, kinds[q.view]),
+      inArray(messages.kind, q.view === "tout" ? [...MESSAGE_KINDS] : kinds[q.view]),
       q.groupId ? eq(messages.groupId, q.groupId) : undefined,
       q.archived
         ? eq(messages.status, "done")
@@ -178,7 +179,7 @@ export function registerCommunications(app: FastifyInstance) {
       .limit(MESSAGES_PER_PAGE)
       .offset((q.page - 1) * MESSAGES_PER_PAGE)
       .all();
-    return { groups: q.view === "groupes" ? eligible : [], total, items };
+    return { groups: eligible, total, items };
   });
   app.post(
     "/communications",

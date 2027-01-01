@@ -1,4 +1,4 @@
-import { devices, expect, test, type Browser, type Page } from "@playwright/test";
+import { devices, expect, test, type Browser, type Locator, type Page } from "@playwright/test";
 import { AUTH } from "./login";
 
 export const DEVICES = {
@@ -15,7 +15,23 @@ export const row = (page: Page, n: number) =>
 export const sessionId = (page: Page) => new URL(page.url()).pathname.split("/").pop()!;
 /** Online, a local write leaves on its own (no tap on the sync button). */
 export const synced = (page: Page) =>
-  expect(page.getByText("Synchronisé")).toBeVisible({ timeout: 20_000 });
+  expect(page.getByRole("button", { name: /^Synchronisé\./ })).toBeVisible({ timeout: 20_000 });
+
+/** Takes a free session, then opens its call. */
+export async function take(page: Page, group: string) {
+  await card(page, group).getByRole("button", { name: "Prendre", exact: true }).click();
+  await card(page, group).getByRole("link", { name: "Faire l'appel" }).click();
+  await expect(page).toHaveURL(/\/appel\//);
+}
+/** An entry of a « … » menu: the page's own, or the one of a line. */
+export async function choose(page: Page, opener: string | RegExp | Locator, item: string) {
+  const button =
+    typeof opener === "string" || opener instanceof RegExp
+      ? page.getByRole("button", { name: opener })
+      : opener;
+  await button.click();
+  await page.getByRole("menuitem", { name: item, exact: true }).click();
+}
 
 /** A phone of its own for an account: the project's device (or `device`), own IndexedDB. */
 export async function phone(browser: Browser, who: string, device?: DeviceName) {

@@ -9,12 +9,17 @@ import { and, count, eq, inArray, isNotNull, isNull, lte, or, sql } from "drizzl
 import type { Db, DbLike } from "../db/index.js";
 import { attendance, enrollments, onDay, sessions, swimmers } from "../db/schema.js";
 import { AppError } from "../errors.js";
-import { assertSessionWritable, loadSessionForWrite, requireTeam } from "./access.js";
+import {
+  assertSessionWritable,
+  loadSessionForWrite,
+  requireTeam,
+  requireVisible,
+} from "./access.js";
 import { audit } from "./audit.js";
 import type { AuthUser } from "./auth.js";
 
 export function getAttendance(db: Db, user: AuthUser, sessionId: string) {
-  requireTeam(db, user, loadSessionForWrite(db, sessionId).groupId); // 404 if unknown or deleted
+  requireVisible(db, user, loadSessionForWrite(db, sessionId).groupId); // 404 if unknown or deleted
   return db.select().from(attendance).where(eq(attendance.sessionId, sessionId)).all();
 }
 

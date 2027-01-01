@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { Db } from "../db/index.js";
 import { seasons, reportBudgets, reportJobs, reportSettings } from "../db/schema.js";
 import { AppError } from "../errors.js";
-import { scopedGroups } from "./access.js";
+import { visibleGroups } from "./access.js";
 import { audit } from "./audit.js";
 import { CSV_TYPE, contentDisposition } from "./exports.js";
 import { parisNow } from "./sessionFactory.js";
@@ -73,7 +73,7 @@ export async function generate(
     const base = { id, seasonId, period, attempt };
     let pdf: string;
     try {
-      const r = summarize(db, { seasonId, period }, undefined, today);
+      const r = summarize(db, { seasonId, period }, { office: true }, today);
       pdf = (await summaryPdf(r)).toString("base64");
     } catch (e) {
       if (!automatic && e instanceof AppError) throw e;
@@ -144,7 +144,10 @@ export function registerSeasonReports(app: FastifyInstance) {
   app.get("/reports/options", async (req) => options(db, req.user!.role === "admin"));
   app.get("/reports/summary", limit, async (req, reply) => {
     const key = summaryKey.extend({ format: z.enum(["pdf", "csv"]).optional() }).parse(req.query);
-    const r = summarize(db, key, scopedGroups(db, req.user!));
+    const r = summarize(db, key, {
+      groupIds: visibleGroups(db, req.user!),
+      office: req.user!.role === "admin",
+    });
     if (!key.format) return r;
     const pdf = key.format === "pdf";
     return reply

@@ -14,7 +14,7 @@ import { rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import type { Db } from "../db/index.js";
 import { attendance, enrollments, groups, swimmers, users } from "../db/schema.js";
 import { AppError } from "../errors.js";
-import { loadSessionForWrite, requireTeam } from "./access.js";
+import { loadSessionForWrite, requireVisible } from "./access.js";
 import { activeOn } from "./attendance.js";
 import type { AuthUser } from "./auth.js";
 import { fileSafe } from "./exports.js";
@@ -57,7 +57,7 @@ const COLUMNS: Record<AttendanceStatus, string> = {
 /** Never prints comments (possible health details) nor birth dates. */
 export async function rollCallPdf(db: Db, user: AuthUser, sessionId: string) {
   const s = loadSessionForWrite(db, sessionId);
-  requireTeam(db, user, s.groupId);
+  requireVisible(db, user, s.groupId);
   const group = db.select().from(groups).where(eq(groups.id, s.groupId)).get();
   if (!group) throw new AppError("NOT_FOUND");
   const coach =

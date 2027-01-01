@@ -29,8 +29,7 @@ test("the admin closes the season: archives written, everything read-only on bot
   await page.getByRole("button", { name: "Enregistrer le brouillon" }).click();
   await expect(page.getByText("Brouillon enregistré.", { exact: true })).toBeVisible();
   const coach = await phone(browser, "camille", "pixel-7");
-  await coach.page.goto("/planning");
-  await coach.page.getByRole("button", { name: "Mes avis de rentrée" }).click();
+  await coach.page.goto("/profil/rentree");
   const advice = coach.page.locator('select:has(option[value="stay"])').first();
   await advice.selectOption("stay");
   await coach.page.getByRole("button", { name: /Transmettre les modifications/ }).click();
@@ -61,7 +60,11 @@ test("the admin closes the season: archives written, everything read-only on bot
     const { context, page } = await phone(browser, "camille", device);
     const online = card(page, "E2E Online", device); // camille's own session (coach.spec.ts)
     await expect(online.getByRole("link", { name: "Voir l'appel" })).toBeVisible();
-    await expect(online.getByRole("button", { name: /Rendre|Reprendre|Prendre/ })).toHaveCount(0);
+    await expect(online.getByRole("button", { name: /Reprendre|Prendre/ })).toHaveCount(0);
+    await online.getByRole("button", { name: /^Autres actions/ }).click();
+    await expect(page.getByRole("menuitem", { name: "Fiche du groupe" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: /la séance$/ })).toHaveCount(0);
+    await page.keyboard.press("Escape");
     await online.getByRole("link", { name: "Voir l'appel" }).click();
     await expect(page.getByText("Saison clôturée : lecture seule.")).toBeVisible();
     await expect(page.getByRole("button", { name: /Touche pour changer/ })).toHaveCount(0);

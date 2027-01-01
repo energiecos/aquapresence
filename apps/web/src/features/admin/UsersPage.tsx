@@ -35,17 +35,18 @@ const profiles: Record<StaffProfile, { title: string; grants: Permission[] }> = 
   coach: { title: "Entraîneur", grants: [] },
   president: {
     title: "Président",
-    grants: ["planning", "sessions", "roster", "notices", "closures", "payroll", "trials"],
+    grants: ["club", "planning", "sessions", "roster", "notices", "closures", "payroll", "trials"],
   },
   treasurer: { title: "Trésorier", grants: ["payroll"] },
   secretary: { title: "Secrétaire", grants: ["planning", "roster", "notices"] },
   sports: { title: "Responsable sportif", grants: ["planning", "closures", "roster"] },
 };
 const labels: Record<Permission, string> = {
+  club: "Lecture de tout le club : séances, appels, nageurs et bilans, sans rien y modifier",
   payroll: "Trésorerie du club, tarifs et exports financiers",
-  planning: "Lecture du planning des groupes autorisés",
-  sessions: "Suppression de séances dans ce planning, sans motif",
-  roster: "Export des effectifs autorisés avec année de naissance",
+  planning: "Lecture du planning",
+  sessions: "Suppression de séances de ses groupes, sans motif",
+  roster: "Export des effectifs avec année de naissance",
   closures: "Gestion des fermetures du club",
   notices: "Gestion des annonces du club",
   trials: "Validation des nageurs à l’essai, dans tous les groupes",
@@ -63,9 +64,9 @@ function ScopePicker({
   return (
     <div className="border-t border-line pt-2">
       <p className="text-sm text-muted">
-        Le planning délégué, la suppression de séances et l’export des effectifs restent limités aux
-        groupes où ce compte est titulaire ou remplaçant. Les autres délégations portent sur tout le
-        club.
+        Le planning et l’export des effectifs se limitent aux groupes où ce compte est titulaire ou
+        remplaçant, sauf avec « Lecture de tout le club ». La suppression de séances reste toujours
+        limitée à ces groupes. Les autres délégations portent sur tout le club.
       </p>
       <CheckRow
         label="Restreindre ces délégations à certains groupes"
@@ -317,8 +318,9 @@ function AccountSheet({
             ))}
             {grants.some(clubWide) && (
               <p className={selected === null ? "text-sm text-muted" : "text-sm text-warn"}>
-                La trésorerie, les fermetures et les annonces couvrent tout le club. Pour limiter
-                les groupes, retire ces droits.
+                La lecture de tout le club, la trésorerie, les essais, les fermetures et les
+                annonces ne se limitent pas à des groupes. Pour restreindre ce compte, retire ces
+                droits.
               </p>
             )}
             {(selected !== null || grants.includes("roster") || grants.includes("planning")) && (
@@ -606,7 +608,7 @@ export function UsersPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold lg:text-3xl">Comptes</h2>
+        <h2 className="text-lg font-bold">Comptes</h2>
         <Button onClick={() => setEditor(null)}>
           <Icon name="plus" />
           Nouveau compte

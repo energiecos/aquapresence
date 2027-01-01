@@ -47,7 +47,16 @@ const user = (username, role = "coach", grants) => {
   if (grants) db.insert(s.userDelegations).values({ userId: id, grants }).run();
   return id;
 };
-const PERMS = ["payroll", "planning", "sessions", "roster", "closures", "notices"];
+const PERMS = [
+  "payroll",
+  "planning",
+  "sessions",
+  "roster",
+  "closures",
+  "notices",
+  "trials",
+  "club",
+];
 const admin = user("admin", "admin"),
   a = user("coacha"),
   b = user("coachb"),
@@ -61,6 +70,12 @@ const del = Object.fromEntries(
     user("d" + p, "coach", { staffProfile: "coach", permissions: [p], grantGroups: null }),
   ]),
 );
+// Reads everything, and holds the rights that write: they must stop at their team.
+del.president = user("dpresident", "coach", {
+  staffProfile: "president",
+  permissions: ["planning", "sessions", "roster", "club"],
+  grantGroups: null,
+});
 const season = uuidv7();
 db.insert(s.seasons)
   .values({
@@ -150,6 +165,21 @@ const mk = (name, coachIds, tag) => {
 };
 const A = mk("GroupeA", [a, burst, ...spareCoaches, ...Object.values(del)], ""),
   B = mk("GroupeB", [b], "CANARY");
+for (const [kind, groupId] of [
+  ["private", null],
+  ["group", B.groupId],
+])
+  db.insert(s.communications)
+    .values({
+      id: uuidv7(),
+      authorId: b,
+      kind,
+      groupId,
+      body: "MSGSECRET",
+      createdAt: now,
+      updatedAt: now,
+    })
+    .run();
 db.insert(s.coachRates)
   .values({
     id: uuidv7(),
@@ -235,7 +265,7 @@ const ck = {
   a: await login("coacha"),
   b: await login("coachb"),
 };
-for (const p of PERMS) ck["d" + p] = await login("d" + p);
+for (const p of Object.keys(del)) ck["d" + p] = await login("d" + p);
 const burstCookie = await login("burst");
 const pooled = async (cookie, ids, name) => {
   const all = [cookie];
@@ -251,7 +281,12 @@ const bad = (...x) => {
   found++;
   out.push("!! " + x.join(" "));
 };
-log("routes", routes.length, "sessions", Object.values(ck).filter(Boolean).length + "/9");
+log(
+  "routes",
+  routes.length,
+  "sessions",
+  Object.values(ck).filter(Boolean).length + "/" + Object.keys(ck).length,
+);
 const PUBLIC = new Set([
   "GET /api/health",
   "POST /api/auth/login",
@@ -295,23 +330,34 @@ for (const [m, u] of api)
       bad("ANON", m, u, r.status, r.text.slice(0, 80));
   }
 // 2. canary: no other team's data for a coach or a delegate, on any read
-const leaks = (t) => /CANARY|7654321|76543/.test(t);
+const leaks = (t) => /CANARY|7654321|76543|MSGSECRET/.test(t);
+const readsClub = (who) => who === "dclub" || who === "dpresident";
 for (const who of Object.keys(ck).filter((k) => k !== "admin" && k !== "b")) {
   await each(
     api.filter(([m]) => m === "GET"),
     async ([m, u]) => {
       for (const v of variants(u, B)) {
         const r = await call(m, v, { cookie: ck[who] });
+        // Every coach may offer a trial in another group: its name, and nothing more, is in the list.
+        if (u === "/api/trials") r.text = r.text.replaceAll('"name":"GroupeBCANARY"', "");
         if (r.status >= 500) bad("500 GET", who, v, r.text.slice(0, 100));
         if (u.startsWith("/api/admin") && r.status === 200 && who === "a") bad("COACH ADMIN", v);
-        // The payroll delegate works on the rates and names of every coach.
-        if (leaks(r.text) && !(who === "dpayroll" && u === "/api/admin/payroll"))
+        // The payroll delegate works on the rates and names of every coach. The « club » right opens
+        // the other teams, never their messages, the rates nor a full birth date.
+        if (
+          readsClub(who)
+            ? /76543|MSGSECRET|2012-03-04/.test(r.text)
+            : leaks(r.text) && !(who === "dpayroll" && u === "/api/admin/payroll")
+        )
           bad(
             "LEAK",
             who,
             u,
             r.status,
-            (r.text.match(/.{40}(CANARY|76543).{10}/) ?? [""])[0].replace(/\s+/g, " "),
+            (r.text.match(/.{40}(CANARY|76543|MSGSECRET|2012-03-04).{10}/) ?? [""])[0].replace(
+              /\s+/g,
+              " ",
+            ),
           );
         if (who === "a" && /2012-03-04/.test(r.text)) bad("BIRTHDATE", u);
       }
@@ -321,8 +367,10 @@ for (const who of Object.keys(ck).filter((k) => k !== "admin" && k !== "b")) {
 log(
   "admin sees canary:",
   leaks((await call("GET", "/api/admin/groups", { cookie: ck.admin })).text),
+  "club right sees canary:",
+  leaks((await call("GET", "/api/sync/bootstrap", { cookie: ck.dclub })).text),
 );
-// 3. writes by a plain coach on admin routes, and on team B
+// 3. writes on admin routes, and on team B: a plain coach, then those who read the whole club
 const before = () =>
   JSON.stringify(
     [
@@ -338,14 +386,19 @@ const before = () =>
       "notices",
       "trainings",
       "user_delegations",
+      "trials",
+      "watch_contacts",
+      "communications",
     ].map((t) => db.$client.prepare("SELECT * FROM " + t + " ORDER BY 1,2").all()),
   );
 const snap = before();
-for (const [m, u] of api.filter(([m]) => m !== "GET")) {
+for (const [who, [m, u]] of ["a", "dclub", "dpresident"].flatMap((who) =>
+  api.filter(([m]) => m !== "GET").map((route) => [who, route]),
+)) {
   if (u.startsWith("/api/auth")) continue;
   for (const v of variants(u, B)) {
     const r = await call(m, v, {
-      cookie: ck.a,
+      cookie: ck[who],
       body: {
         id: uuidv7(),
         groupId: B.groupId,
@@ -366,13 +419,14 @@ for (const [m, u] of api.filter(([m]) => m !== "GET")) {
         entries: [{ swimmerId: B.swimmer, status: "present", updatedAt: now }],
       },
     });
-    if (u.startsWith("/api/admin") && r.status !== 403) bad("COACH ADMIN WRITE", m, u, r.status);
+    if (u.startsWith("/api/admin") && r.status !== 403 && who !== "dpresident")
+      bad("COACH ADMIN WRITE", who, m, u, r.status);
     if (r.status >= 500) bad("500 WRITE", m, v, r.text.slice(0, 100));
-    if (leaks(r.text)) bad("LEAK WRITE", m, u, r.text.slice(0, 120));
+    if (leaks(r.text) && !readsClub(who)) bad("LEAK WRITE", m, u, r.text.slice(0, 120));
   }
 }
-if (before() !== snap) bad("COACH A CHANGED DATA OF TEAM B");
-else log("coach A wrote nothing on team B");
+if (before() !== snap) bad("A COACH OR A READER OF THE CLUB CHANGED DATA OF TEAM B");
+else log("coach A and the readers of the whole club wrote nothing on team B");
 // delegates: which admin routes answer something else than 403?
 for (const p of PERMS) {
   const open = [];

@@ -11,19 +11,21 @@ import { Card } from "../../components/ui/Card";
 import { Select } from "../../components/ui/Select";
 import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
+import { useActiveGroups } from "../../db/repository";
 import { api, apiFile } from "../../lib/api";
 import { saveBlob } from "../../lib/download";
 import { Async, ErrorNote, CheckRow } from "../admin/ui";
 import { useAuth } from "../auth/AuthContext";
+import { PageHeader } from "../layout/PageHeader";
 
 const when = (d: string) => new Date(d).toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
-export function SeasonReports({ teamKey }: { teamKey: string }) {
+export function SeasonReportsPage() {
   const { user } = useAuth();
-  const [open, show] = useState(false);
+  const teamKey = [user?.id, user?.role, ...useActiveGroups().map((g) => g.id)].join("|");
   const [id, choose] = useState("");
   const q = useQuery({
     queryKey: ["reportOptions", user?.id, user?.role],
-    enabled: !!user && open,
+    enabled: !!user,
     queryFn: ({ signal }) =>
       api("/api/reports/options", { signal, schema: reportOptions, syncOwner: user?.id }),
     retry: false,
@@ -31,35 +33,31 @@ export function SeasonReports({ teamKey }: { teamKey: string }) {
     gcTime: 0,
   });
   return (
-    <div className="mb-4 space-y-3">
-      <Button variant="secondary" aria-expanded={open} onClick={() => show(!open)}>
-        Bilans de saison et PDF
-      </Button>
-      {open && (
-        <Async q={q}>
-          {(b) => {
-            const season = b.seasons.find((s) => s.id === id) ?? b.seasons[0];
-            return season ? (
-              <Card className="space-y-4">
-                <Select
-                  label="Saison du bilan"
-                  value={season.id}
-                  onChange={(e) => choose(e.target.value)}
-                >
-                  {b.seasons.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.label}
-                    </option>
-                  ))}
-                </Select>
-                <Details teamKey={teamKey} key={season.id} b={b} season={season} />
-              </Card>
-            ) : (
-              <p>Aucune saison commencée.</p>
-            );
-          }}
-        </Async>
-      )}
+    <div className="max-w-3xl">
+      <PageHeader />
+      <Async q={q}>
+        {(b) => {
+          const season = b.seasons.find((s) => s.id === id) ?? b.seasons[0];
+          return season ? (
+            <Card className="space-y-4">
+              <Select
+                label="Saison du bilan"
+                value={season.id}
+                onChange={(e) => choose(e.target.value)}
+              >
+                {b.seasons.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </Select>
+              <Details teamKey={teamKey} key={season.id} b={b} season={season} />
+            </Card>
+          ) : (
+            <p>Aucune saison commencée.</p>
+          );
+        }}
+      </Async>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 ## Depuis l’administration en version 2.20.1
 
-Dans **Administration → Sauvegardes**, les opérations nécessitent une connexion. Demander aux coachs de synchroniser les appels et de fermer les appareils pendant une restauration. Les saisies restées sur un téléphone ne font pas partie de la copie.
+Dans **Réglages → Sauvegardes**, les opérations nécessitent une connexion. Demander aux coachs de synchroniser les appels et de fermer les appareils pendant une restauration. Les saisies restées sur un téléphone ne font pas partie de la copie.
 
 ### Télécharger sur PC
 
@@ -150,6 +150,6 @@ Les copies produites par la 2.17.0 excluent les sessions et les liens d’agenda
 
 ## Retard et contrôle de restauration
 
-Une heure après une échéance automatique non honorée, examiner **Paramètres → Supervision** et les destinations actives. Une copie manuelle réussie est utile pour la reprise mais ne supprime pas le retard de la tâche automatique. Contrôler le montage, les permissions et l’espace, puis vérifier le prochain passage.
+Une heure après une échéance automatique non honorée, examiner **Réglages → Supervision** et les destinations actives. Une copie manuelle réussie est utile pour la reprise mais ne supprime pas le retard de la tâche automatique. Contrôler le montage, les permissions et l’espace, puis vérifier le prochain passage.
 
 La version 2.20.1 vérifie davantage de données métier dans les aperçus PC et serveur. Un planning illisible par le calculateur, un relevé associé au mauvais mois ou des paramètres d’assiduité incohérents font refuser la copie. Si la rubrique est indiquée, la noter sans transmettre les données du fichier. Garder la copie originale et tester une autre sauvegarde dans une instance distincte. Un aperçu réussi ne prouve ni l’origine de la copie ni l’exactitude des montants historiques.

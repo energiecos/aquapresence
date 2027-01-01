@@ -25,7 +25,7 @@ import {
   users,
 } from "../db/schema.js";
 import { AppError } from "../errors.js";
-import { scopedGroups } from "./access.js";
+import { visibleGroups } from "./access.js";
 import { audit } from "./audit.js";
 import type { AuthUser } from "./auth.js";
 import { checkCapacity } from "./capacity.js";
@@ -109,10 +109,11 @@ export function awaiting(db: DbLike, user: AuthUser) {
 }
 
 function list(db: Db, user: AuthUser) {
-  const visible = scopedGroups(db, user);
+  const visible = visibleGroups(db, user);
   const office = canAccess(user, "trials");
   const rows = open(db).filter(
-    ({ trial, card }) => office || visible?.includes(card.groupId) || trial.proposedBy === user.id,
+    ({ trial, card }) =>
+      office || !visible || visible.includes(card.groupId) || trial.proposedBy === user.id,
   );
   const active = db
     .select({ id: groups.id, name: groups.name })
@@ -172,7 +173,7 @@ function list(db: Db, user: AuthUser) {
                     !c.trial &&
                     c.groupId !== card.groupId &&
                     groupName.has(c.groupId) &&
-                    (office || visible?.includes(c.groupId)) &&
+                    (office || !visible || visible.includes(c.groupId)) &&
                     key(c.first, c.last) === key(card.firstName, card.lastName),
                 )
                 .map((c) => ({ id: c.id, group: groupName.get(c.groupId)! })),

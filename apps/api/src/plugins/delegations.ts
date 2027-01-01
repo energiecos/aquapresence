@@ -4,6 +4,7 @@ import { requireAdmin, requireAuth } from "./auth.js";
 
 // Explicit method + matched route only. New routes are admin-only by default.
 const routes: ReadonlyMap<string, readonly Permission[]> = new Map<string, readonly Permission[]>([
+  ["GET /api/admin/overview", ["club"]],
   ["GET /api/admin/planning", ["planning"]],
   ["GET /api/admin/planning.pdf", ["planning"]],
   ["POST /api/admin/sessions/remove", ["sessions"]],

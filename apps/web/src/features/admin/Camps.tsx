@@ -21,16 +21,12 @@ import { api } from "../../lib/api";
 import { Async, CheckRow, ErrorNote } from "./ui";
 import { useAdminQuery, useAdminWrite } from "./query";
 
-export function Camps({ back }: { back: () => void }) {
+export function Camps() {
   const q = useAdminQuery(["camps"], "/camps", campBoard);
   const [creating, start] = useState(false),
     [message, notify] = useState("");
   return (
     <div className="space-y-4">
-      <Button variant="secondary" onClick={back}>
-        Retour aux groupes
-      </Button>
-      <h2 className="text-xl font-bold">Stages</h2>
       {message && <p role="status">{message}</p>}
       <Async q={q}>
         {(data) => (
@@ -64,10 +60,7 @@ export function Camps({ back }: { back: () => void }) {
                 <p>
                   {c.count} inscrit(s){c.maximum !== null ? " / " + c.maximum : ""}
                 </p>
-                <Link
-                  className="font-semibold text-brand"
-                  to={"/admin/groupes?equipe=" + c.groupId}
-                >
+                <Link className="font-semibold text-brand" to={"/groupes/" + c.groupId}>
                   Gérer le groupe du stage
                 </Link>
               </Card>

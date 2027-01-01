@@ -1,6 +1,5 @@
 import { dayFr, toParisDate, type Trial, type TrialCommand } from "@aquapresence/shared";
 import { useState } from "react";
-import { Link } from "react-router";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
@@ -8,6 +7,7 @@ import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { Select } from "../../components/ui/Select";
 import { Sheet } from "../../components/ui/Sheet";
 import { Async, ErrorNote } from "../admin/ui";
+import { PageHeader } from "../layout/PageHeader";
 import { useDecision, useTrials } from "./useTrials";
 
 const nameOf = (t: Trial) => `${t.lastName.toLocaleUpperCase("fr")} ${t.firstName}`;
@@ -35,11 +35,8 @@ export function TrialsPage() {
   return (
     <section className="space-y-5">
       <div>
-        <Link to="/groupes" className="inline-flex min-h-12 items-center font-semibold text-brand">
-          ← Groupes
-        </Link>
-        <h1 className="text-2xl font-bold">Nageurs à l’essai</h1>
-        <p className="mt-1 text-muted">
+        <PageHeader title="Nageurs à l’essai" />
+        <p className="text-muted">
           Un nageur à l’essai figure déjà dans l’appel du groupe. Il y est inscrit quand le référent
           du groupe et le président ont validé.
         </p>

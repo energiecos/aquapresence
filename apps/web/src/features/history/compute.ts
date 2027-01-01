@@ -233,3 +233,18 @@ export function summarize(weeks: Week[]) {
   const sum = (k: "sessions" | "marks" | "attended") => weeks.reduce((n, w) => n + w[k], 0);
   return { sessions: sum("sessions"), rate: rateOf(sum("attended"), sum("marks")) };
 }
+
+/** The rate of each group, from its swimmers: the same figures as the table below them. */
+export function byGroup(swimmers: SwimmerStat[]) {
+  const groups = new Map<string, { id: string; name: string; here: number; marks: number }>();
+  for (const s of swimmers) {
+    const g = groups.get(s.groupId) ?? { id: s.groupId, name: s.groupName, here: 0, marks: 0 };
+    g.here += s.present + s.retard;
+    g.marks += s.present + s.retard + s.absent + s.excuse;
+    groups.set(s.groupId, g);
+  }
+  return [...groups.values()]
+    .filter((g) => g.marks)
+    .map(({ here, marks, ...g }) => ({ ...g, rate: here / marks }))
+    .sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
+}

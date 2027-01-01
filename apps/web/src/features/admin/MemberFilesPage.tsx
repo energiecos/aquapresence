@@ -10,14 +10,14 @@ import {
 } from "@aquapresence/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useSearchParams } from "react-router";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
-import { Select } from "../../components/ui/Select";
+import { SearchBox } from "../../components/ui/SearchBox";
 import { api } from "../../lib/api";
+import { cn } from "../../lib/cn";
 import { useAdminQuery } from "./query";
-import { Async, CheckRow, ErrorNote } from "./ui";
+import { Async, ErrorNote } from "./ui";
 
 const LABELS: Record<FileField, string> = {
   licence: "Licence",
@@ -41,7 +41,6 @@ export function MemberFilesPage() {
   );
   return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-bold">Suivi administratif</h1>
       <Async q={q}>
         {(data) =>
           data.season ? (
@@ -69,10 +68,7 @@ function Files({
   const qc = useQueryClient();
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
-  const [params] = useSearchParams();
-  const [show, setShow] = useState<"" | "any" | FileField>(
-    params.get("afficher") === "incomplets" ? "any" : "",
-  );
+  const [show, setShow] = useState<"all" | "missing" | FileField>("missing");
   // A line just ticked stays in place until the filter changes: the next tap must not miss.
   const [touched, touch] = useState<ReadonlySet<string>>(new Set());
   // The box answers at once, even while the server is still saving.
@@ -120,29 +116,34 @@ function Files({
     const missing = missingFields(m);
     return (
       plain(m.name).includes(plain(query.trim())) &&
-      (!show || touched.has(m.id) || (show === "any" ? !!missing.length : missing.includes(show)))
+      (show === "all" ||
+        touched.has(m.id) ||
+        (show === "missing" ? !!missing.length : missing.includes(show)))
     );
   });
   const groups = [...new Set(data.members.flatMap((m) => m.groups))].sort((a, b) =>
     a.localeCompare(b, "fr", { numeric: true }),
   );
   const missing = (f: FileField) => inGroup.filter((m) => missingFields(m).includes(f)).length;
+  const filter = (next: typeof show) => {
+    setShow(next);
+    touch(new Set());
+  };
+  const incomplete = inGroup.filter((m) => missingFields(m).length).length;
   return (
     <>
-      <p className="text-muted">
-        Coche ce que le club a reçu. Aucun montant ni document n’est enregistré. Seuls les
-        administrateurs voient cette page. Ce suivi s’efface après le {dayFr(season.keptUntil)}.
-      </p>
-      <div className="grid gap-3 md:grid-cols-3">
-        <Select label="Saison" value={season.id} onChange={(e) => setSeason(e.target.value)}>
-          {data.seasons.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
-          ))}
-        </Select>
-        <Select
-          label="Groupe"
+      <div className="flex flex-wrap items-center gap-2">
+        <div role="group" aria-label="Dossiers affichés" className="segments">
+          <button type="button" aria-pressed={show !== "all"} onClick={() => filter("missing")}>
+            Incomplets {incomplete}
+          </button>
+          <button type="button" aria-pressed={show === "all"} onClick={() => filter("all")}>
+            Tous {inGroup.length}
+          </button>
+        </div>
+        <select
+          className="chip max-w-full"
+          aria-label="Groupe"
           value={group}
           onChange={(e) => {
             setGroup(e.target.value);
@@ -153,52 +154,29 @@ function Files({
           {groups.map((g) => (
             <option key={g}>{g}</option>
           ))}
-        </Select>
-        <Select
-          label="Afficher"
-          value={show}
-          onChange={(e) => {
-            setShow(e.target.value as typeof show);
-            touch(new Set());
-          }}
+        </select>
+        <select
+          className="chip"
+          aria-label="Saison"
+          value={season.id}
+          onChange={(e) => setSeason(e.target.value)}
         >
-          <option value="">Tous les nageurs</option>
-          <option value="any">Dossiers incomplets</option>
-          {FILE_FIELDS.map((f) => (
-            <option key={f} value={f}>
-              {LABELS[f]} : manquante
+          {data.seasons.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.label}
             </option>
           ))}
-        </Select>
+        </select>
+        <SearchBox
+          label="Rechercher un nageur"
+          placeholder="Nom ou prénom"
+          className="min-w-52 flex-1"
+          value={query}
+          onChange={setQuery}
+        />
       </div>
-      <input
-        type="search"
-        aria-label="Rechercher un nageur"
-        placeholder="Nom ou prénom"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        className="min-h-12 w-full rounded-xl border border-line bg-surface px-4"
-      />
-      <p role="status" className="font-medium">
-        {inGroup.length} nageur(s) · Manquantes :{" "}
-        {FILE_FIELDS.map((f) => `${LABELS[f].toLowerCase()} ${missing(f)}`).join(", ")}
-      </p>
       {closed && <p className="text-muted">Saison clôturée, consultation seule.</p>}
       <ErrorNote error={save.error} />
-      {!closed && list.length > 1 && (
-        <div className="flex flex-wrap items-center gap-2">
-          {FILE_FIELDS.map((field) => {
-            const ids = list.filter((m) => missingFields(m).includes(field)).map((m) => m.id);
-            return (
-              ids.length > 1 && (
-                <Button key={field} variant="secondary" onClick={() => ask({ field, ids })}>
-                  Cocher {LABELS[field].toLowerCase()} ({ids.length})
-                </Button>
-              )
-            );
-          })}
-        </div>
-      )}
       {batch && !save.isError && (
         <p role="status" className="flex flex-wrap items-center gap-3 font-medium text-ok">
           {LABELS[batch.field]} : {batch.ids.length} nageurs cochés.
@@ -229,26 +207,70 @@ function Files({
           ask(undefined);
         }}
       />
-      {!list.length ? (
-        <Card>{data.members.length ? "Aucun résultat." : "Aucun nageur dans cette saison."}</Card>
-      ) : (
-        <ul className="grid gap-3">
-          {list.map((m) => (
-            <li key={m.id}>
-              <Card>
-                <Line
-                  m={m}
-                  closed={closed}
-                  set={(field, received) => set([m.id], field, received)}
-                />
-              </Card>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="list">
+        <div className={cn(columns, "bg-bg/60 py-2 text-sm")}>
+          <span className="font-semibold text-muted max-md:hidden">Nageur</span>
+          <div className="grid grid-cols-3 gap-2 md:contents">
+            {FILE_FIELDS.map((field) => {
+              const ids = list.filter((m) => missingFields(m).includes(field)).map((m) => m.id);
+              const count = missing(field);
+              return (
+                <div key={field} className="min-w-0">
+                  <strong className="block" title={LABELS[field]}>
+                    {LABELS[field].split(" ")[0]}
+                  </strong>
+                  <button
+                    type="button"
+                    className="min-h-8 text-left text-warn aria-pressed:font-bold aria-pressed:underline"
+                    aria-pressed={show === field}
+                    aria-label={`${LABELS[field]} : ${count} manquante(s), voir seulement ces nageurs`}
+                    onClick={() => filter(show === field ? "missing" : field)}
+                  >
+                    {count} manquante{count > 1 ? "s" : ""}
+                  </button>
+                  {!closed && ids.length > 1 && (
+                    <button
+                      type="button"
+                      className="block min-h-8 text-left font-semibold text-brand"
+                      aria-label={`Tout cocher : ${LABELS[field]} (${ids.length})`}
+                      onClick={() => ask({ field, ids })}
+                    >
+                      Tout cocher
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        {list.map((m) => (
+          <Line
+            key={m.id}
+            m={m}
+            closed={closed}
+            set={(field, received) => set([m.id], field, received)}
+          />
+        ))}
+        {!list.length && (
+          <p className="px-4 py-3 text-muted">
+            {!data.members.length
+              ? "Aucun nageur dans cette saison."
+              : query || group || incomplete
+                ? "Aucun résultat."
+                : "Tous les dossiers sont complets."}
+          </p>
+        )}
+      </div>
+      <p className="text-sm text-muted">
+        Coche ce que le club a reçu. Aucun montant ni document n’est enregistré. Seuls les
+        administrateurs voient cette page. Ce suivi s’efface après le {dayFr(season.keptUntil)}.
+      </p>
     </>
   );
 }
+
+const columns =
+  "grid gap-2 px-4 py-3 md:grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,11rem))] md:items-center";
 
 function Line({
   m,
@@ -259,23 +281,43 @@ function Line({
   closed: boolean;
   set(field: FileField, received: boolean): void;
 }) {
+  const left = missingFields(m).length;
   return (
-    <fieldset disabled={closed} className="md:flex md:items-center md:justify-between md:gap-6">
-      <legend className="font-bold wrap-anywhere md:float-left md:w-1/3">
-        {m.name}
-        <span className="block text-sm font-normal text-muted">{m.groups.join(" · ")}</span>
-      </legend>
-      <div className="grid md:grow md:grid-cols-3 md:gap-4">
+    <div role="group" aria-label={m.name} className={columns}>
+      <div className="min-w-0">
+        <strong className="wrap-anywhere">{m.name}</strong>
+        <span className="block text-sm text-muted">
+          {m.groups.join(" · ")}
+          {left > 0 && <span className="text-warn md:hidden"> · {left} manquant(s)</span>}
+        </span>
+      </div>
+      <div className="grid grid-cols-3 gap-2 md:contents">
         {FILE_FIELDS.map((f) =>
           f === "consent" && m.adult ? (
-            <p key={f} className="flex min-h-12 items-center text-muted">
-              Majeur, sans autorisation
+            <p key={f} className="flex min-h-11 items-center text-sm text-muted">
+              Majeur
             </p>
           ) : (
-            <CheckRow key={f} label={LABELS[f]} checked={m[f]} onChange={(v) => set(f, v)} />
+            <label
+              key={f}
+              className={cn(
+                "flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-2 text-sm font-medium",
+                m[f] ? "border-ok/40 bg-ok/10 text-ok" : "border-line",
+              )}
+            >
+              <input
+                type="checkbox"
+                className="size-5 shrink-0"
+                aria-label={LABELS[f]}
+                checked={m[f]}
+                disabled={closed}
+                onChange={(e) => set(f, e.target.checked)}
+              />
+              <span aria-hidden="true">{m[f] ? "Reçue" : "Manque"}</span>
+            </label>
           ),
         )}
       </div>
-    </fieldset>
+    </div>
   );
 }

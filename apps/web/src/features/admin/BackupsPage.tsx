@@ -228,7 +228,7 @@ export function BackupsPage() {
   const [started, setStarted] = useState(false);
   return (
     <div className="space-y-5">
-      <h2 className="text-2xl font-bold">Sauvegardes et restauration</h2>
+      <h2 className="sr-only">Sauvegardes et restauration</h2>
       <Card className="space-y-4">
         <h3 className="text-xl font-bold">Copie sur mon ordinateur</h3>
         <p>

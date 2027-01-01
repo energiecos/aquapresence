@@ -1,21 +1,22 @@
 import { SearchPage } from "./features/layout/SearchPage";
 import { SupervisionPage } from "./features/admin/SupervisionPage";
-import { DelegatedRosterPage } from "./features/admin/DelegatedRosterPage";
-import { CoachPlanning } from "./features/today/CoachPlanning";
+import { AbsencesPage } from "./features/history/AbsencesPage";
+import { SeasonReportsPage } from "./features/history/SeasonReports";
+import { EnrollmentPage } from "./features/admin/EnrollmentPage";
+import { MorePage, SettingsPage } from "./features/layout/MorePage";
+import { Replacements } from "./features/communications/Replacements";
 import { PlannerPage } from "./features/admin/PlannerPage";
 import { CommunicationsPage } from "./features/communications/CommunicationsPage";
 import { BackupsPage } from "./features/admin/BackupsPage";
 import { VersionsPage } from "./features/admin/VersionsPage";
-import { Navigate, Route, Routes } from "react-router";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import { AuthProvider } from "./features/auth/AuthContext";
 import { ChangePasswordPage } from "./features/auth/ChangePasswordPage";
 import { RequireAuth } from "./features/auth/guards";
 import { LoginPage } from "./features/auth/LoginPage";
 import { HelpPage } from "./features/help/HelpPage";
 import { InstallPage } from "./features/install/InstallPage";
-import { ExportsPage } from "./features/exports/ExportsPage";
 import { HistoryPage } from "./features/history/HistoryPage";
-import { GroupDetailPage } from "./features/groups/GroupDetailPage";
 import { GroupsPage } from "./features/groups/GroupsPage";
 import { Layout } from "./features/layout/Layout";
 import { CalendarPage } from "./features/admin/CalendarPage";
@@ -23,11 +24,9 @@ import { PayrollPage } from "./features/admin/PayrollPage";
 import { ClubPage } from "./features/admin/ClubPage";
 import { AdminLayout } from "./features/admin/AdminLayout";
 import { AuditPage } from "./features/admin/AuditPage";
-import { DashboardPage } from "./features/admin/DashboardPage";
-import { GroupsAdminPage } from "./features/admin/GroupsAdminPage";
 import { LanesPage } from "./features/admin/LanesPage";
 import { MemberFilesPage } from "./features/admin/MemberFilesPage";
-import { PlanningPage } from "./features/admin/PlanningPage";
+import { PlanningPage } from "./features/planning/PlanningPage";
 import { SeasonsPage } from "./features/admin/SeasonsPage";
 import { UsersPage } from "./features/admin/UsersPage";
 import { RollCallPage } from "./features/roll-call/RollCallPage";
@@ -35,6 +34,11 @@ import { TrainingsPage } from "./features/trainings/TrainingsPage";
 import { TrialsPage } from "./features/trials/TrialsPage";
 import { TodayPage } from "./features/today/TodayPage";
 import { ProfilePage } from "./features/layout/ProfilePage";
+
+/** Addresses of the versions before 2.40, still in notifications and bookmarks. */
+function Moved({ to }: { to: string }) {
+  return <Navigate to={to + useLocation().search} replace />;
+}
 
 export function App() {
   return (
@@ -48,27 +52,31 @@ export function App() {
           <Route element={<Layout />}>
             <Route index element={<TodayPage />} />
             <Route path="appel/:sessionId" element={<RollCallPage />} />
-            <Route path="groupes" element={<GroupsPage />} />
-            <Route path="groupes/:groupId" element={<GroupDetailPage />} />
+            <Route path="groupes/:groupId?" element={<GroupsPage />} />
             <Route path="entrainements" element={<TrainingsPage />} />
             <Route path="essais" element={<TrialsPage />} />
             <Route path="historique" element={<HistoryPage />} />
+            <Route path="historique/absences" element={<AbsencesPage />} />
+            <Route path="historique/saison" element={<SeasonReportsPage />} />
             <Route path="messages" element={<CommunicationsPage />} />
-            <Route path="exports" element={<ExportsPage />} />
+            <Route path="remplacements" element={<Replacements />} />
             <Route path="recherche" element={<SearchPage />} />
-            <Route path="profil" element={<ProfilePage />} />
+            <Route path="profil/:panel?" element={<ProfilePage />} />
             <Route path="aide" element={<HelpPage />} />
             <Route path="installation" element={<InstallPage />} />
-            <Route path="planning" element={<CoachPlanning />} />
+            <Route path="planning" element={<PlanningPage />} />
+            <Route path="plus" element={<MorePage />} />
+            <Route path="reglages" element={<SettingsPage />} />
+            <Route path="exports" element={<Moved to="/historique" />} />
+            <Route path="admin/planning" element={<Moved to="/planning" />} />
+            <Route path="admin/groupes" element={<Moved to="/groupes" />} />
+            <Route path="admin/effectifs" element={<Moved to="/groupes" />} />
             <Route path="admin" element={<AdminLayout />}>
-              <Route index element={<DashboardPage />} />
               <Route path="prevision" element={<PlannerPage />} />
-              <Route path="planning" element={<PlanningPage />} />
               <Route path="lignes" element={<LanesPage />} />
               <Route path="dossiers" element={<MemberFilesPage />} />
-              <Route path="effectifs" element={<DelegatedRosterPage />} />
               <Route path="entraineurs" element={<UsersPage />} />
-              <Route path="groupes" element={<GroupsAdminPage />} />
+              <Route path="inscriptions" element={<EnrollmentPage />} />
               <Route path="saisons" element={<SeasonsPage />} />
               <Route path="fermetures" element={<CalendarPage key="closures" />} />
               <Route path="alertes" element={<CalendarPage key="alerts" alerts />} />

@@ -19,7 +19,7 @@ import {
   trials,
 } from "../db/schema.js";
 import { AppError } from "../errors.js";
-import { scopedGroups } from "./access.js";
+import { visibleGroups } from "./access.js";
 import type { AuthUser } from "./auth.js";
 import { audit } from "./audit.js";
 import { assertNotOnTrial, insertSwimmer } from "./swimmers.js";
@@ -69,7 +69,7 @@ function read(db: DbLike, id: string) {
 }
 
 export function personalHistory(db: Db, user: AuthUser, id: string): PersonalHistory {
-  const visible = scopedGroups(db, user);
+  const visible = visibleGroups(db, user);
   const { member, current } = read(db, id);
   if (visible && !visible.includes(member.groupId)) throw new AppError("NOT_FOUND");
   const profiles = db

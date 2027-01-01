@@ -85,10 +85,15 @@ function enqueue<T extends MutationType>(
   });
 }
 
+/** Whoever reads the whole club (« club » right) still writes for their own teams only. */
+export const canWriteTeam = (user: AssignmentUser, group?: Pick<Group, "coachIds">) =>
+  user.role === "admin" || !group?.coachIds || group.coachIds.includes(user.id);
+
 /** Rule input for a local session (the season status comes from the local seasons table). */
 export function assignmentInput(
   user: AssignmentUser,
   s: Pick<Session, "coachId" | "coachLocked" | "status" | "date" | "endTime">,
+  group: Pick<Group, "coachIds"> | undefined,
   seasonStatus: SeasonStatus = "active", // season unknown locally: let the server decide
 ): AssignmentInput {
   const at = now();
@@ -102,6 +107,7 @@ export function assignmentInput(
       coachLocked: s.coachLocked,
       status: s.status,
       seasonStatus,
+      outsideTeam: !canWriteTeam(user, group),
     },
   };
 }
@@ -110,7 +116,8 @@ async function load(user: AssignmentUser, sessionId: string) {
   const session = await db.sessions.get(sessionId);
   if (!session || session.deletedAt) throw new LocalError("NOT_FOUND");
   const season = await db.seasons.get(session.seasonId);
-  return { session, input: assignmentInput(user, session, season?.status) };
+  const group = await db.groups.get(session.groupId);
+  return { session, input: assignmentInput(user, session, group, season?.status) };
 }
 
 function check(action: AssignmentAction, input: AssignmentInput) {
@@ -122,7 +129,7 @@ async function checkOwner(user: AssignmentUser) {
   if ((await getMeta("userId")) !== user.id)
     throw new LocalError("UNAUTHENTICATED", "Compte modifié. Recharge la page.");
 }
-const WRITE = [db.meta, db.sessions, db.seasons, db.attendance, db.outbox];
+const WRITE = [db.meta, db.sessions, db.seasons, db.groups, db.attendance, db.outbox];
 
 // --- sessions ---
 async function assignment(
@@ -238,6 +245,7 @@ export async function ensureSessionsFromSlots(user: AssignmentUser, date: string
       const group = groups.find((g) => g.id === slot.groupId);
       if (
         !group ||
+        !canWriteTeam(user, group) ||
         isClosed(periods, { ...slot, date }, venues) ||
         !slot.active ||
         slot.weekday !== isoWeekday(date) ||
@@ -345,23 +353,35 @@ async function writeEntries(
   }
 }
 
+/** The marks of some swimmers as they were: undefined = not called yet. */
+export type MarksBefore = { swimmerId: string; mark?: Attendance }[];
+
+/** Gives back the marks it replaces, for undoMarks. */
 export async function upsertAttendance(
   user: AssignmentUser,
   sessionId: string,
   entries: AttendanceEntry[],
-) {
-  if (!entries.length) return;
-  await db.transaction("rw", WRITE, async () => {
+): Promise<MarksBefore> {
+  if (!entries.length) return [];
+  return db.transaction("rw", WRITE, async () => {
     await checkOwner(user);
     const { input } = await load(user, sessionId);
     check("writeAttendance", input);
-    const at = now();
-    await writeEntries(user, sessionId, entries, at);
+    const marks = await db.attendance.bulkGet(
+      entries.map((e): [string, string] => [sessionId, e.swimmerId]),
+    );
+    await writeEntries(user, sessionId, entries, now());
+    return entries.map(({ swimmerId }, i) => ({ swimmerId, mark: marks[i] }));
   });
 }
 
-/** The marks of some swimmers as they were: undefined = not called yet. */
-export type MarksBefore = { swimmerId: string; mark?: Attendance }[];
+/** Present ↔ absent, from the stored mark: a second quick tap comes before the screen shows the first. */
+export const toggleMark = (user: AssignmentUser, sessionId: string, swimmerId: string) =>
+  db.transaction("rw", WRITE, async () => {
+    const mark = await db.attendance.get([sessionId, swimmerId]);
+    const status = mark?.status === "present" ? "absent" : "present";
+    return upsertAttendance(user, sessionId, [{ swimmerId, status }]);
+  });
 
 /** Puts the marks back as they were before an entry, in one go. */
 export async function undoMarks(user: AssignmentUser, sessionId: string, before: MarksBefore) {
@@ -391,7 +411,7 @@ export async function setAllPresent(user: AssignmentUser, sessionId: string) {
   const session = await db.sessions.get(sessionId);
   if (!session) throw new LocalError("NOT_FOUND");
   const swimmers = await db.swimmers.where("groupId").equals(session.groupId).toArray();
-  await upsertAttendance(
+  return upsertAttendance(
     user,
     sessionId,
     swimmers
@@ -554,7 +574,7 @@ async function laneWords() {
 
 export type TodaySession = Session & {
   lanes: string;
-  inTeam?: boolean;
+  inTeam: boolean; // may be changed, not only read
   groupName: string;
   groupColor: string;
   coachName: string | null;
@@ -599,12 +619,12 @@ async function sessionViews(user: AssignmentUser, rows: Session[]): Promise<Toda
           .filter((w) => !w.archived && expectedOn(w, s.date, s.seasonId))
           .count(),
       ]);
-      const assignment = assignmentInput(user, s, seasonStatus);
+      const assignment = assignmentInput(user, s, group, seasonStatus);
       assignment.session.markedCount = marks.length;
       return {
         ...s,
         lanes: lanes(s),
-        inTeam: group?.coachIds?.includes(user.id) ?? false,
+        inTeam: canWriteTeam(user, group),
         groupName: group?.name ?? "",
         groupColor: group?.color ?? "#0a5bb5",
         coachName: coaches.find((c) => c.id === s.coachId)?.displayName ?? null,
@@ -643,6 +663,7 @@ export type CallView = {
   lanes: string;
   groupName: string;
   groupColor: string;
+  group?: Group;
   coachName: string | null;
   seasonStatus: SeasonStatus;
   swimmers: Swimmer[]; // not archived, by last name
@@ -651,13 +672,13 @@ export type CallView = {
 };
 
 /** From the last 30 days held here: shorter than the office's follow-up, but it works offline. */
-async function repeatedAbsences(session: Session) {
+async function repeatedAbsences(groupId: string, before: string) {
   const rule = await getMeta("absences");
   const found = new Map<string, number>();
   if (!rule) return found;
   const when = (s: Session) => s.date + s.startTime;
-  const past = (await db.sessions.where("groupId").equals(session.groupId).toArray())
-    .filter((s) => !s.deletedAt && s.status === "done" && when(s) < when(session))
+  const past = (await db.sessions.where("groupId").equals(groupId).toArray())
+    .filter((s) => !s.deletedAt && s.status === "done" && when(s) < before)
     .sort((a, b) => when(a).localeCompare(when(b)));
   const order = new Map(past.map((s, i) => [s.id, i]));
   const history = new Map<string, Attendance[]>();
@@ -696,6 +717,7 @@ export async function callView(sessionId: string): Promise<CallView | null> {
     lanes: (await laneWords())(session),
     groupName: group?.name ?? "",
     groupColor: group?.color ?? "#0a5bb5",
+    group,
     coachName: coach?.displayName ?? null,
     seasonStatus: season?.status ?? "active",
     swimmers: swimmers
@@ -708,7 +730,7 @@ export async function callView(sessionId: string): Promise<CallView | null> {
           a.firstName.localeCompare(b.firstName, "fr"),
       ),
     marks: new Map(marks.map((m) => [m.swimmerId, m])),
-    absences: await repeatedAbsences(session),
+    absences: await repeatedAbsences(session.groupId, session.date + session.startTime),
   };
 }
 
@@ -751,7 +773,8 @@ export async function listConflicts(user: AssignmentUser, only?: string): Promis
       let canResend = false;
       if (session && group.every((r) => r.serverState)) {
         const season = await db.seasons.get(session.seasonId);
-        const input = assignmentInput(user, session, season?.status);
+        const team = await db.groups.get(session.groupId);
+        const input = assignmentInput(user, session, team, season?.status);
         canResend = session.coachId === user.id || checkAction("takeover", input).ok;
       }
       return {
@@ -828,6 +851,7 @@ export type GroupDetail = {
   swimmers: Swimmer[]; // archived included (the screen filters), by last name
   slots: (Slot & { coachName: string | null; lanes: string })[]; // active, by weekday then start
   upcoming: TodaySession[]; // today → today + 7 days
+  absences: Map<string, number>; // absences in a row, from the club's threshold up
 };
 
 export async function groupDetail(
@@ -865,6 +889,7 @@ export async function groupDetail(
       user,
       sessions.filter((s) => s.groupId === groupId),
     ),
+    absences: await repeatedAbsences(groupId, addDays(today, 1)),
   };
 }
 
@@ -872,10 +897,12 @@ export async function groupDetail(
 export function useGroupDetail(groupId: string): GroupDetail | null | undefined {
   const { user } = useAuth();
   const today = toParisDate(now());
-  return useLiveQuery(
-    () => (user ? groupDetail(user, groupId, today) : null),
+  const found = useLiveQuery(
+    async () => ({ groupId, detail: user ? await groupDetail(user, groupId, today) : null }),
     [user?.id, user?.role, groupId, today],
   );
+  // The hook keeps the previous group until the new one is read.
+  return found?.groupId === groupId ? found.detail : undefined;
 }
 
 // --- history screen ---

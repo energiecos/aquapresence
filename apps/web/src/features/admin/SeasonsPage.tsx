@@ -336,7 +336,7 @@ export function SeasonsPage() {
     <div className="space-y-6">
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">Saisons</h2>
+          <h2 className="text-lg font-bold">Saisons</h2>
           <Button onClick={() => setCreating(true)}>Nouvelle</Button>
         </div>
         <ErrorNote error={activate.error} />

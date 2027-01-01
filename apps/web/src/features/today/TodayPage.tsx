@@ -8,20 +8,21 @@ import {
   weekRange,
 } from "@aquapresence/shared";
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useState, type HTMLAttributes, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
-import { CoachChip } from "../../components/ui/CoachChip";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
-import { useContextMenu } from "../../components/ui/ContextMenu";
+import { useContextMenu, type MenuItem } from "../../components/ui/ContextMenu";
 import { Icon } from "../../components/ui/Icon";
 import { getMeta } from "../../db/dexie";
 import {
+  canWriteTeam,
   claimSession,
   ensureSessionsFromSlots,
   releaseSession,
   takeOverSession,
+  useActiveGroups,
   useTodaySessions,
   type TodaySession,
 } from "../../db/repository";
@@ -29,105 +30,123 @@ import { useSyncState } from "../../db/sync";
 import { AssignSheet } from "../admin/AssignSheet";
 import { RemoveSessionsSheet, useRestoreSessions } from "../admin/RemoveSessionsSheet";
 import { useAuth } from "../auth/AuthContext";
+import { useUnread } from "../communications/CommunicationsPage";
+import { PageHeader } from "../layout/PageHeader";
+import { useTrials } from "../trials/useTrials";
+import { BudgetPanel } from "./BudgetPanel";
 import { NewSessionSheet } from "./NewSessionSheet";
-import { Summary, Week, dayName } from "./Week";
+import { OfficePanel } from "./OfficePanel";
+import { ToDo } from "./ToDo";
+import { Week, dayName } from "./Week";
 
-type Ask = (s: TodaySession) => void;
+const link =
+  "action inline-flex min-h-12 items-center justify-center rounded-[.65rem] px-4 py-2 font-semibold";
+const messageOf = (e: unknown) => (e instanceof Error ? e.message : "Action impossible.");
+/** « vendredi 1 janvier » : the year says nothing here. */
+const shortDay = (d: string) =>
+  dayName(d)
+    .replace(/ \d{4}$/, "")
+    .replace(/ 1 /, " 1er ");
 
-/** Buttons come from availableActions() (assignment.ts): nothing is decided here. */
-function SessionCard({
-  s,
-  onClaim,
-  onTakeOver,
-  onRelease,
-  menu,
-}: {
-  s: TodaySession;
-  menu(s: TodaySession): Pick<HTMLAttributes<HTMLElement>, "onContextMenu">;
-  onClaim: Ask;
-  onTakeOver: Ask;
-  onRelease: Ask;
-}) {
-  const can = (a: TodaySession["availableActions"][number]) => s.availableActions.includes(a);
-  const open = `/appel/${s.id}`;
-  const link =
-    "action inline-flex min-h-12 items-center justify-center rounded-[.65rem] px-4 py-2 font-semibold";
+type RowProps = { s: TodaySession; onMenu(e: MouseEvent<HTMLElement>): void };
+
+const More = ({ s, onMenu }: RowProps) => (
+  <button
+    type="button"
+    className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-soft"
+    aria-haspopup="menu"
+    aria-label={`Autres actions pour ${s.groupName}`}
+    onClick={onMenu}
+  >
+    <Icon name="more" />
+  </button>
+);
+
+/** The session to run now, in large. */
+function NowCard({ s, title, onMenu }: RowProps & { title: string }) {
   return (
-    <Card role="group" aria-label={s.groupName} className="space-y-4" {...menu(s)}>
-      <div className="flex items-start gap-3 sm:gap-5">
-        <time className="shrink-0 text-lg font-bold">
-          {s.startTime}
-          <span className="block text-sm font-medium text-muted">{s.endTime}</span>
-        </time>
-        <span
-          className="mt-1 h-11 w-1 shrink-0 rounded-full"
-          style={{ backgroundColor: s.groupColor }}
-        />
-        <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-bold">{s.groupName}</h3>
-          <div className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
-            <CoachChip name={s.coachName} locked={s.coachLocked} />
-            {s.location && (
-              <span>
-                <span className="hidden sm:inline">· </span>
-                {s.location}
-              </span>
-            )}
-            {s.lanes && <span className="font-semibold text-brand">{s.lanes}</span>}
-          </div>
-        </div>
-        <div className="shrink-0 text-right">
-          <p
-            className="inline-flex items-center gap-1 font-semibold"
-            aria-label={`${s.markedCount} appelés sur ${s.swimmerCount}`}
-          >
-            <span>
-              {s.markedCount}/{s.swimmerCount}
-            </span>
-            {s.status === "done" && (
-              <span className="text-ok">
-                <Icon name="check" />
-              </span>
-            )}
+    <Card
+      role="group"
+      aria-label={s.groupName}
+      className="space-y-4 border-brand!"
+      onContextMenu={onMenu}
+    >
+      <div className="flex gap-3">
+        <span className="w-1 shrink-0 rounded-full" style={{ backgroundColor: s.groupColor }} />
+        <div className="min-w-0">
+          <p className="text-sm text-muted">
+            {title} · {s.startTime} à {s.endTime}
           </p>
-          <span className="block text-xs text-muted">{callLabel(s, s.markedCount)}</span>
+          <h2 className="text-2xl font-bold wrap-anywhere">{s.groupName}</h2>
+          <p className="text-sm text-muted">
+            {[
+              s.location,
+              s.lanes,
+              s.markedCount
+                ? `${s.markedCount} pointés sur ${s.swimmerCount}`
+                : `${s.swimmerCount} nageur${s.swimmerCount > 1 ? "s" : ""}`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-        {can("claim") && !s.coachId ? (
-          <Button className="grow sm:grow-0" onClick={() => onClaim(s)}>
-            Prendre et faire l'appel
-          </Button>
-        ) : can("writeAttendance") ? (
-          <Link to={open} className={link + " grow bg-brand text-on-brand sm:grow-0"}>
-            Faire l'appel
-          </Link>
-        ) : (
-          <Link to={open} className={link + " grow border border-line sm:grow-0"}>
-            Voir l'appel
-          </Link>
-        )}
-        {can("takeover") && (
-          <Button variant="secondary" onClick={() => onTakeOver(s)}>
-            Reprendre
-          </Button>
-        )}
-        {can("release") && (
-          <Button variant="ghost" onClick={() => onRelease(s)}>
-            Rendre
-          </Button>
-        )}
+      <div className="flex gap-2">
+        <Link to={`/appel/${s.id}`} className={link + " flex-1 bg-brand text-on-brand"}>
+          Faire l'appel
+        </Link>
         <Button
-          variant="ghost"
-          className="px-3"
+          variant="secondary"
+          className="px-3.5"
           aria-haspopup="menu"
           aria-label={`Autres actions pour ${s.groupName}`}
-          onClick={(e) => menu(s).onContextMenu?.(e as MouseEvent<HTMLButtonElement>)}
+          onClick={onMenu}
         >
           <Icon name="more" />
         </Button>
       </div>
     </Card>
+  );
+}
+
+/** One line: the time, the group, its coach, the one useful button. */
+function SessionRow({ s, onMenu, children }: RowProps & { children: ReactNode }) {
+  const state = callLabel(s, s.markedCount);
+  return (
+    <li>
+      <div
+        role="group"
+        aria-label={s.groupName}
+        className="line flex-wrap justify-end"
+        onContextMenu={onMenu}
+      >
+        <time className="w-11 shrink-0 font-bold">{s.startTime}</time>
+        <span className="h-9 w-1 shrink-0 rounded-full" style={{ backgroundColor: s.groupColor }} />
+        {/* On a very small phone, the buttons go below the name instead of cutting it. */}
+        <span className="min-w-32 flex-1">
+          <Link to={`/appel/${s.id}`} className="block font-semibold wrap-anywhere">
+            {s.groupName}
+          </Link>
+          <span className="block text-sm text-muted">
+            <span className={s.coachName ? undefined : "font-semibold text-warn"}>
+              {s.coachName ?? "Sans responsable"}
+            </span>
+            {s.coachLocked && " 🔒"}
+            {state !== "Planifiée" && (
+              <>
+                {" · "}
+                <span className={s.status === "done" ? "text-ok" : "font-semibold text-warn"}>
+                  {state} {s.markedCount}/{s.swimmerCount}
+                </span>
+              </>
+            )}
+            {s.lanes && ` · ${s.lanes}`}
+          </span>
+        </span>
+        {children}
+        <More s={s} onMenu={onMenu} />
+      </div>
+    </li>
   );
 }
 
@@ -154,16 +173,18 @@ export function TodayPage() {
       : current;
   const shut = !!periods && closedAllDay(periods, date, venues ?? []);
   const today = useTodaySessions(date);
+  const teams = useActiveGroups().filter((g) => user && canWriteTeam(user, g));
+  const trials = useTrials().data?.trials.filter((t) => t.can.approve).length ?? 0;
+  const { waiting } = useUnread();
   const { phase } = useSyncState();
 
   const [replacing, setReplacing] = useState<TodaySession | null>(null);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const contextMenu = useContextMenu();
+  const menu = useContextMenu();
   const restore = useRestoreSessions();
   const [assigning, setAssigning] = useState<string>();
   const [removing, setRemoving] = useState<string>();
-  const all = today ? [...today.mine, ...today.available, ...today.others] : [];
 
   // Online, the bootstrap brings today's sessions; offline they are created from the local slots.
   useEffect(() => {
@@ -173,6 +194,14 @@ export function TodayPage() {
   }, [user, phase, date, current]);
 
   if (!user) return null;
+  const isAdmin = user.role === "admin";
+  const office = canAccess(user, "club"); // the office: the whole club, and what waits
+  const treasurer = !office && canAccess(user, "payroll");
+  const all = today
+    ? [...today.mine, ...today.available, ...today.others].sort((a, b) =>
+        a.startTime.localeCompare(b.startTime),
+      )
+    : [];
   const run = async (job: () => Promise<unknown>) => {
     setError(null);
     try {
@@ -181,153 +210,202 @@ export function TodayPage() {
       setError(messageOf(e));
     }
   };
-  const claim: Ask = (s) =>
-    void run(async () => {
-      await claimSession(user, s.id);
-      await navigate(`/appel/${s.id}`);
-    });
+  // Buttons come from availableActions() (assignment.ts): nothing is decided here.
+  const can = (s: TodaySession, a: TodaySession["availableActions"][number]) =>
+    s.availableActions.includes(a);
+  const claim = (s: TodaySession) => void run(() => claimSession(user, s.id));
+  const items = (s: TodaySession): (MenuItem | false)[] => [
+    {
+      label: can(s, "writeAttendance") ? "Faire l’appel" : "Voir l’appel",
+      icon: "check",
+      onSelect: () => void navigate(`/appel/${s.id}`),
+    },
+    can(s, "claim") &&
+      !s.coachId && { label: "Prendre la séance", icon: "plus", onSelect: () => claim(s) },
+    can(s, "takeover") && {
+      label: "Reprendre la séance",
+      icon: "account",
+      onSelect: () => setReplacing(s),
+    },
+    can(s, "release") && {
+      label: "Rendre la séance",
+      icon: "undo",
+      onSelect: () => void run(() => releaseSession(user, s.id)),
+    },
+    {
+      label: "Fiche du groupe",
+      icon: "groups",
+      onSelect: () => void navigate(`/groupes/${s.groupId}`),
+    },
+    isAdmin && {
+      label: "Responsable et verrouillage",
+      icon: "lock",
+      onSelect: () => setAssigning(s.id),
+    },
+    canAccess(user, "sessions") &&
+      s.inTeam &&
+      s.seasonStatus !== "closed" &&
+      appliesToTeam(user, s.groupId) && {
+        label: "Supprimer la séance",
+        icon: "trash",
+        danger: true,
+        onSelect: () => setRemoving(s.id),
+      },
+  ];
+  const onMenu = (s: TodaySession) => (e: MouseEvent<HTMLElement>) =>
+    menu.open(e, `${s.groupName} · ${s.startTime}`, items(s));
 
-  const menu = (s: TodaySession) =>
-    contextMenu.on(`${s.groupName} · ${s.startTime}`, [
-      {
-        label: s.availableActions.includes("writeAttendance") ? "Faire l’appel" : "Voir l’appel",
-        icon: "check",
-        onSelect: () => void navigate(`/appel/${s.id}`),
-      },
-      {
-        label: "Fiche du groupe",
-        icon: "groups",
-        onSelect: () => void navigate(`/groupes/${s.groupId}`),
-      },
-      user.role === "admin" && {
-        label: "Responsable et verrouillage",
-        icon: "account",
-        onSelect: () => setAssigning(s.id),
-      },
-      canAccess(user, "sessions") &&
-        s.seasonStatus !== "closed" &&
-        appliesToTeam(user, s.groupId) && {
-          label: "Supprimer la séance",
-          icon: "trash",
-          danger: true,
-          onSelect: () => setRemoving(s.id),
-        },
-    ]);
-
-  const ready = (s: TodaySession) =>
-    s.status === "planned" &&
-    s.availableActions.includes("writeAttendance") &&
-    clock >= Date.parse(parisToUtcIso(s.date, s.startTime)) - 1800000 &&
-    clock < Date.parse(parisToUtcIso(s.date, s.endTime));
-  const replacements = [...(today?.available ?? []), ...(today?.others ?? [])].filter(
-    (s) => s.inTeam && s.status === "planned",
+  const starts = (s: TodaySession) => Date.parse(parisToUtcIso(s.date, s.startTime));
+  const callable = (today?.mine ?? []).filter(
+    (s) =>
+      s.status === "planned" &&
+      can(s, "writeAttendance") &&
+      clock < Date.parse(parisToUtcIso(s.date, s.endTime)),
   );
-  const sections =
-    user.role === "coach"
-      ? ([
-          ["Appels en cours ou dans les 30 min", today?.mine.filter(ready)],
-          ["Mes séances", today?.mine.filter((s) => !ready(s))],
-          [
-            "Mon équipe · remplacements",
-            [...(today?.available ?? []), ...(today?.others ?? [])]
-              .filter((s) => s.status === "planned")
-              .sort((a, b) => a.startTime.localeCompare(b.startTime)),
-          ],
-          [
-            "Appels terminés de mon équipe",
-            [...(today?.available ?? []), ...(today?.others ?? [])].filter(
-              (s) => s.status === "done",
-            ),
-          ],
-        ] as const)
-      : ([
-          ["Appels en cours ou dans les 30 min", today?.mine.filter(ready)],
-          ["Mes séances", today?.mine.filter((s) => !ready(s))],
-          ["Mon équipe · remplacements", replacements],
-          ["À prendre", today?.available.filter((s) => !replacements.includes(s))],
-          ["Autres séances", today?.others.filter((s) => !replacements.includes(s))],
-        ] as const);
-  const empty = today && !today.mine.length && !today.available.length && !today.others.length;
+  const ready = callable.filter((s) => clock >= starts(s) - 1800000);
+  // Nothing within half an hour: the next one of the day.
+  const big = ready.length ? ready : office || date !== current ? [] : callable.slice(0, 1);
+  const rest = (list?: TodaySession[]) => (list ?? []).filter((s) => !big.includes(s));
+  const sections = office
+    ? ([["Séances du jour", rest(all)]] as const)
+    : ([
+        ["Mes séances", rest(today?.mine)],
+        ["Séances à prendre", rest(today?.available)],
+        ["Autres séances de mes groupes", rest(today?.others)],
+      ] as const);
+  const button = (s: TodaySession) => {
+    if (isAdmin && !s.coachId && s.status === "planned")
+      return (
+        <Button variant="secondary" onClick={() => setAssigning(s.id)}>
+          Affecter
+        </Button>
+      );
+    if (can(s, "claim") && !s.coachId)
+      return (
+        <Button variant="secondary" onClick={() => claim(s)}>
+          Prendre
+        </Button>
+      );
+    if (!office && can(s, "takeover"))
+      return (
+        <Button variant="secondary" onClick={() => setReplacing(s)}>
+          Reprendre
+        </Button>
+      );
+    return (
+      <Link to={`/appel/${s.id}`} className={link + " border border-line bg-surface"}>
+        {office
+          ? "Ouvrir"
+          : can(s, "writeAttendance") && s.status !== "done"
+            ? "Faire l'appel"
+            : "Voir l'appel"}
+      </Link>
+    );
+  };
+  const day = shortDay(date);
+  const Day = day.charAt(0).toUpperCase() + day.slice(1);
+  const sessions = (
+    <div className="min-w-0 space-y-5">
+      {error && (
+        <p role="alert" className="font-medium text-danger">
+          {error}
+        </p>
+      )}
+      {restore.note}
+      {big.map((s) => (
+        <NowCard
+          key={s.id}
+          s={s}
+          title={!ready.length ? "Prochaine séance" : clock >= starts(s) ? "Maintenant" : "Bientôt"}
+          onMenu={onMenu(s)}
+        />
+      ))}
+      {!office && !treasurer && (
+        <ToDo
+          tasks={[
+            { count: trials, label: "Nageurs à l’essai à valider", to: "/essais" },
+            { count: waiting, label: "Remplacements à examiner", to: "/remplacements" },
+          ]}
+        />
+      )}
+      {today && !all.length && phase === "syncing" && <p role="status">Chargement des séances…</p>}
+      {today && !all.length && phase !== "syncing" && (
+        <Card className="space-y-2">
+          <h2 className="text-lg font-bold">Aucune séance pour cette journée</h2>
+          <p className="text-muted">Choisis un autre jour de la semaine, ou ouvre le planning.</p>
+          {isAdmin && (
+            <Link className="inline-flex py-2 font-semibold text-brand" to="/groupes">
+              Gérer les groupes et les créneaux
+            </Link>
+          )}
+        </Card>
+      )}
+      {sections.map(
+        ([title, list]) =>
+          !!list.length && (
+            <section key={title} aria-label={title} className="space-y-3">
+              <h2 className="text-lg font-bold">
+                {title} · {list.length}
+              </h2>
+              <ul className="list">
+                {list.map((s) => (
+                  <SessionRow key={s.id} s={s} onMenu={onMenu(s)}>
+                    {button(s)}
+                  </SessionRow>
+                ))}
+              </ul>
+            </section>
+          ),
+      )}
+    </div>
+  );
 
   return (
     <>
-      <div className="mb-6 flex items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold first-letter:uppercase">
-            {date === current ? "Aujourd'hui" : dayName(date).split(" ")[0]}
-          </h1>
-          <p className="mt-1 text-sm text-muted sm:text-base">
-            {dayName(date).slice(dayName(date).indexOf(" ") + 1)}
-          </p>
-        </div>
-        {!shut && (
-          <Button onClick={() => setCreating(true)} aria-label="Séance ponctuelle">
+      <PageHeader
+        title={date === current && !office ? "Aujourd’hui" : Day}
+        subtitle={date === current && !office ? Day : undefined}
+      >
+        {!shut && teams.length > 0 && (
+          <Button
+            className="max-sm:size-11 max-sm:min-h-0 max-sm:rounded-full max-sm:p-0"
+            aria-label="Séance ponctuelle"
+            onClick={() => setCreating(true)}
+          >
             <Icon name="plus" />
-            <span className="hidden sm:inline">Séance ponctuelle</span>
-            <span className="sm:hidden">Séance</span>
+            <span className="max-sm:sr-only">Séance</span>
           </Button>
         )}
-      </div>
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0">
-          <Week
-            date={date}
-            current={current}
-            onChange={(d) => setSelected(d === current ? "" : d)}
-          />
-          {periods
-            ?.filter((p) => p.startDate <= date && p.endDate >= date)
-            .map((p) => (
-              <Card key={p.id} className="mb-4 border-warn">
-                <strong>Fermeture · {p.location || "Tous les sites"}</strong>
-                <p>
-                  {p.startTime} – {p.endTime} · {p.reason}
-                </p>
-              </Card>
-            ))}
-          {error && (
-            <p role="alert" className="mb-4 font-medium text-danger">
-              {error}
-            </p>
-          )}
-          {restore.note && <div className="mb-4">{restore.note}</div>}
-          {empty && phase === "syncing" && <p role="status">Chargement des séances…</p>}
-          {empty && phase !== "syncing" && (
-            <Card className="space-y-3">
-              <h2 className="text-lg font-bold">Aucune séance pour cette journée</h2>
-              <p className="text-muted">Sélectionne un autre jour pour consulter le planning.</p>
-              {user.role === "admin" && (
-                <Link className="inline-flex py-2 font-semibold text-brand" to="/admin/groupes">
-                  Gérer les groupes et les créneaux
-                </Link>
-              )}
-            </Card>
-          )}
-          {sections.map(
-            ([title, list]) =>
-              !!list?.length && (
-                <section key={title} aria-label={title} className="mb-6 space-y-3">
-                  <h2 className="text-lg font-bold">
-                    {title}{" "}
-                    <span className="ml-1 rounded-md bg-brand/10 px-2 py-0.5 text-sm text-brand">
-                      {list.length}
-                    </span>
-                  </h2>
-                  {list.map((s) => (
-                    <SessionCard
-                      key={s.id}
-                      s={s}
-                      menu={menu}
-                      onClaim={claim}
-                      onTakeOver={setReplacing}
-                      onRelease={(x) => void run(() => releaseSession(user, x.id))}
-                    />
-                  ))}
-                </section>
-              ),
-          )}
-        </div>
-        {today && <Summary admin={user.role === "admin"} sessions={all} />}
+      </PageHeader>
+      <div className="space-y-5">
+        {treasurer && <BudgetPanel />}
+        {(!treasurer || teams.length > 0) && (
+          <>
+            <Week
+              date={date}
+              current={current}
+              onChange={(d) => setSelected(d === current ? "" : d)}
+            />
+            {periods
+              ?.filter((p) => p.startDate <= date && p.endDate >= date)
+              .map((p) => (
+                <Card key={p.id} className="border-warn">
+                  <strong>Fermeture · {p.location || "Tous les sites"}</strong>
+                  <p>
+                    {p.startTime} – {p.endTime} · {p.reason}
+                  </p>
+                </Card>
+              ))}
+            {office ? (
+              <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
+                {sessions}
+                <OfficePanel />
+              </div>
+            ) : (
+              <div className="max-w-3xl">{sessions}</div>
+            )}
+          </>
+        )}
       </div>
       <ConfirmDialog
         open={!!replacing}
@@ -341,11 +419,10 @@ export function TodayPage() {
         }}
         onCancel={() => setReplacing(null)}
       />
-      {contextMenu.view}
+      {menu.view}
       <AssignSheet
         target={all.find((s) => s.id === assigning) ?? null}
         onClose={() => setAssigning(undefined)}
-        onRemove={setRemoving}
       />
       <RemoveSessionsSheet
         sessions={all.filter((s) => s.id === removing).map((s) => ({ ...s, marks: s.markedCount }))}
@@ -366,5 +443,3 @@ export function TodayPage() {
     </>
   );
 }
-
-const messageOf = (e: unknown) => (e instanceof Error ? e.message : "Action impossible.");

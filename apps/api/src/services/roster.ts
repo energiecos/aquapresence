@@ -12,7 +12,7 @@ import { z } from "zod";
 import type { Db } from "../db/index.js";
 import { enrollments, groups, swimmers, trials } from "../db/schema.js";
 import { AppError } from "../errors.js";
-import { scopedGroups } from "./access.js";
+import { visibleGroups } from "./access.js";
 import { audit } from "./audit.js";
 import { renderCsv, type Table } from "./exports.js";
 
@@ -31,7 +31,7 @@ export function registerRoster(app: FastifyInstance, db: Db) {
         .object({ groupId: idSchema.optional(), asOf: dateSchema.optional() })
         .parse(req.body);
       const actor = req.user!;
-      const visible = scopedGroups(db, actor, groupId ? [groupId] : undefined);
+      const visible = visibleGroups(db, actor, groupId ? [groupId] : undefined);
       const allowed =
         actor.role === "admin" ? visible : visible?.filter((id) => appliesToTeam(actor, id));
       if (groupId && allowed && !allowed.includes(groupId)) throw new AppError("FORBIDDEN");

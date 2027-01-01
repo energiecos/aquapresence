@@ -79,7 +79,10 @@ function financials(db: Db, s: Season, from: string, to: string, rows: [string, 
   );
 }
 
-function collect(db: Db, s: Season, from: string, to: string, groupIds?: string[]) {
+/** `office`: with the costs. Never deduced from `groupIds`: the « club » right has no limit either. */
+type Scope = { groupIds?: string[]; office: boolean };
+
+function collect(db: Db, s: Season, from: string, to: string, { groupIds, office }: Scope) {
   const f = { from, to, seasonId: s.id, groupIds };
   const totals = stats(db, f, "month").reduce(
     (r, b) => ({
@@ -117,14 +120,14 @@ function collect(db: Db, s: Season, from: string, to: string, groupIds?: string[
         : "—",
     ],
   ];
-  if (!groupIds) financials(db, s, from, to, values);
+  if (office) financials(db, s, from, to, values);
   return { title: s.label, from, to, values };
 }
 
 export function summarize(
   db: Db,
   input: unknown,
-  groupIds: string[] | undefined,
+  scope: Scope,
   today = parisNow().date,
 ): SeasonSummary {
   const key = summaryKey.parse(input);
@@ -147,13 +150,17 @@ export function summarize(
     const length = Math.min(days(a, old.endDate), days(from, to));
     if (length <= 0) throw invalid();
     periods.push(
-      collect(db, s, from, addDays(from, length - 1), groupIds),
-      collect(db, old, a, addDays(a, length - 1), groupIds),
+      collect(db, s, from, addDays(from, length - 1), scope),
+      collect(db, old, a, addDays(a, length - 1), scope),
     );
-  } else periods.push(collect(db, s, from, to, groupIds));
+  } else periods.push(collect(db, s, from, to, scope));
   return {
     at: new Date().toISOString(),
-    scope: groupIds ? "Mes groupes actuels" : "Club · administration",
+    scope: scope.office
+      ? "Club · administration"
+      : scope.groupIds
+        ? "Mes groupes actuels"
+        : "Tout le club",
     periods,
   };
 }

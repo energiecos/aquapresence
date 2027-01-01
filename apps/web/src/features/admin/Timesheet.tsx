@@ -27,45 +27,38 @@ const actions = {
 };
 export function Timesheet({ coaches }: { coaches?: { id: string; displayName: string }[] }) {
   const { user } = useAuth();
-  const [open, show] = useState(false),
-    [month, setMonth] = useState(toParisDate(new Date().toISOString()).slice(0, 7)),
+  const [month, setMonth] = useState(toParisDate(new Date().toISOString()).slice(0, 7)),
     [id, select] = useState("");
   const coachId = coaches ? id : user?.id;
   if (!user) return null;
   return (
     <Card className="space-y-3">
-      <Button variant="secondary" onClick={() => show(!open)}>
-        {open ? "Fermer le relevé" : coaches ? "Relevés mensuels" : "Mon relevé mensuel"}
-      </Button>
-      {open && (
-        <>
-          <p className="text-sm text-muted">
-            Relevé par mois civil. Les séances terminées sont proposées avec leurs horaires
-            planifiés. Les heures corrigées et exceptionnelles concernent uniquement ce relevé.
-            Enregistre avant de changer de mois ou de compte.
-          </p>
-          <div className="grid gap-3 md:grid-cols-2">
-            {coaches && (
-              <Select label="Compte du relevé" value={id} onChange={(e) => select(e.target.value)}>
-                <option value="">Choisir</option>
-                {coaches.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.displayName}
-                  </option>
-                ))}
-              </Select>
-            )}
-            <Input
-              label="Mois du relevé"
-              type="month"
-              value={month}
-              onChange={(e) => setMonth(e.target.value)}
-            />
-          </div>
-          {coachId && month && (
-            <Load key={coachId + month + user.id} owner={user.id} coachId={coachId} month={month} />
-          )}
-        </>
+      {coaches && <h2 className="font-bold">Relevés mensuels</h2>}
+      <p className="text-sm text-muted">
+        Relevé par mois civil. Les séances terminées sont proposées avec leurs horaires planifiés.
+        Les heures corrigées et exceptionnelles concernent uniquement ce relevé. Enregistre avant de
+        changer de mois ou de compte.
+      </p>
+      <div className="grid gap-3 md:grid-cols-2">
+        {coaches && (
+          <Select label="Compte du relevé" value={id} onChange={(e) => select(e.target.value)}>
+            <option value="">Choisir</option>
+            {coaches.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.displayName}
+              </option>
+            ))}
+          </Select>
+        )}
+        <Input
+          label="Mois du relevé"
+          type="month"
+          value={month}
+          onChange={(e) => setMonth(e.target.value)}
+        />
+      </div>
+      {coachId && month && (
+        <Load key={coachId + month + user.id} owner={user.id} coachId={coachId} month={month} />
       )}
     </Card>
   );

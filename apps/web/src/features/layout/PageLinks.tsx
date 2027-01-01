@@ -1,48 +1,33 @@
+import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router";
+import { cn } from "../../lib/cn";
 import { useAuth } from "../auth/AuthContext";
-export function PageLinks() {
+import { Count, type Counts } from "./Count";
+import { menu, sectionOf } from "./navigation";
+
+/** The neighbours of a page, as tabs. The settings are a list on a phone: see MorePage. */
+export function PageLinks({ counts }: { counts: Counts }) {
   const { pathname } = useLocation();
-  const { user } = useAuth();
-  const pairs = [
-    [
-      ["/historique", "Bilans de présence"],
-      ["/exports", "Exports"],
-    ],
-    [
-      ["/planning", "Planning"],
-      ["/entrainements", "Cahier d’entraînement"],
-    ],
-    ...(user?.role === "admin"
-      ? [
-          [
-            ["/groupes", "Nageurs"],
-            ["/admin/groupes", "Groupes et créneaux"],
-          ],
-          [
-            ["/admin/planning", "Semaine"],
-            ["/admin/prevision", "Simulations"],
-          ],
-        ]
-      : []),
-  ];
-  const links = pairs.find((pair) => pair.some(([path]) => path === pathname));
-  if (!links) return null;
+  const section = sectionOf(menu(useAuth().user), pathname);
+  const nav = useRef<HTMLElement>(null);
+  // The open tab, even when it is beyond the edge of a phone.
+  useEffect(() => {
+    nav.current?.querySelector(".active")?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [pathname]);
+  if (!section || section.pages.length < 2) return null;
+  const exact = section.pages.some((p) => p.to === pathname);
+  // A group is a panel of its list on a large screen, a page of its own on a phone.
+  if (!exact && !pathname.startsWith("/groupes/")) return null;
   return (
     <nav
-      aria-label="Vues de la rubrique"
-      className="mb-5 inline-flex max-w-full rounded-xl border border-line bg-surface p-1"
+      ref={nav}
+      aria-label={"Pages de la rubrique " + section.label}
+      className={cn("page-tabs", (section.icon === "settings" || !exact) && "max-lg:hidden!")}
     >
-      {links.map(([path, label]) => (
-        <NavLink
-          end
-          key={path}
-          to={path!}
-          className={({ isActive }) =>
-            "grid min-h-11 place-items-center rounded-lg px-3 text-center text-sm font-semibold " +
-            (isActive ? "bg-brand text-on-brand" : "text-muted hover:bg-bg")
-          }
-        >
-          {label}
+      {section.pages.map((p) => (
+        <NavLink end={p.to !== "/groupes"} key={p.to} to={p.to}>
+          {p.label}
+          <Count of={counts[p.to]} />
         </NavLink>
       ))}
     </nav>

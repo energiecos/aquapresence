@@ -50,6 +50,7 @@ const ACTIONS: Record<string, string> = {
   "attendance.upsert": "Appel enregistré",
   "attendance.replace": "Appel remplacé",
   "attendance.clear": "Pointage annulé",
+  "attendance.export": "Présences exportées",
   "session.delete": "Séance supprimée",
   "session.restore": "Séance rétablie",
   "user.create": "Compte créé",
@@ -112,7 +113,7 @@ export function AuditPage() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold">Journal</h2>
+      <h2 className="text-lg font-bold">Journal</h2>
       <Select
         label="Action"
         value={action}

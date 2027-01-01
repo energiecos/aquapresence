@@ -5,17 +5,19 @@ import {
   canAssign,
   checkAction,
   formatDateFr,
+  toParisDate,
   type AttendanceStatus,
   type CreateSwimmerInput,
   type Swimmer,
 } from "@aquapresence/shared";
-import { useState, type FormEvent } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { CoachChip } from "../../components/ui/CoachChip";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
+import { useContextMenu } from "../../components/ui/ContextMenu";
+import { Icon } from "../../components/ui/Icon";
 import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
 import { Sheet } from "../../components/ui/Sheet";
@@ -25,6 +27,7 @@ import {
   createSwimmer,
   setAllPresent,
   takeOverSession,
+  toggleMark,
   undoMarks,
   updateSession,
   upsertAttendance,
@@ -38,9 +41,9 @@ import { AssignSheet, type AssignTarget } from "../admin/AssignSheet";
 import { CheckRow } from "../admin/ui";
 import { useAuth } from "../auth/AuthContext";
 import { usePdf } from "../exports/usePdf";
-import { SessionMessages } from "../communications/CommunicationsPage";
+import { useSessionMessages } from "../communications/CommunicationsPage";
 import { ConflictPanel } from "../sync/ConflictPanel";
-import { SyncIndicator } from "../sync/SyncIndicator";
+import { barButton, PageHeader } from "../layout/PageHeader";
 import { SessionTrainingSheet } from "../trainings/SessionTrainingSheet";
 import { TrainingFiles } from "../trainings/TrainingFiles";
 import { TrialSheet } from "../trials/TrialSheet";
@@ -50,8 +53,6 @@ import { SwimmerRow } from "./SwimmerRow";
 
 const isHere = (s?: AttendanceStatus) => s === "present" || s === "retard";
 const messageOf = (e: unknown) => (e instanceof Error ? e.message : "Action impossible.");
-
-const toggled = "grow text-sm aria-pressed:border-brand aria-pressed:bg-soft";
 
 type Ask = null | "all" | "finish" | "takeover";
 
@@ -141,7 +142,7 @@ function RollCall({ view }: { view: CallView }) {
     useTodaySessions(session.date)?.mine.filter(
       (s) => s.startTime < session.endTime && s.endTime > session.startTime,
     ) ?? [];
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState<string | null>(null); // null = closed
   // Who was left when the filter was pressed: a row stays after its tap, or « absent » (two taps)
   // would land on the next swimmer.
   const [left, setLeft] = useState<Set<string> | null>(null);
@@ -153,23 +154,27 @@ function RollCall({ view }: { view: CallView }) {
   const [trying, setTrying] = useState<Swimmer | null>(null);
   const [planning, setPlanning] = useState(false);
   const [target, setTarget] = useState<AssignTarget | null>(null);
+  const [reading, setReading] = useState(false);
+  const menu = useContextMenu();
+  const messages = useSessionMessages({ ...session, groupName: view.groupName });
   const [ask, setAsk] = useState<Ask>(null);
   const [error, setError] = useState<string | null>(null);
   if (!user) return null;
 
   // The rules live in assignment.ts: this screen only reads their verdict.
-  const input = assignmentInput(user, session, view.seasonStatus);
+  const input = assignmentInput(user, session, view.group, view.seasonStatus);
   input.session.markedCount = marks.size;
   const write = checkAction("writeAttendance", input);
   const actions = availableActions(input);
   const readOnly = !write.ok;
   const unmarked = swimmers.filter((s) => !marks.has(s.id));
+  const marked = swimmers.length - unmarked.length;
   const here = swimmers.filter((s) => isHere(marks.get(s.id)?.status)).length;
   const shown = swimmers.filter(
     (s) =>
       (!left || left.has(s.id)) &&
       plain(`${s.lastName} ${s.firstName} ${s.firstName} ${s.lastName}`).includes(
-        plain(query.trim()),
+        plain((query ?? "").trim()),
       ),
   );
 
@@ -182,25 +187,15 @@ function RollCall({ view }: { view: CallView }) {
     }
   };
   /** Saves, then remembers how these swimmers were marked before. */
-  const save = (ids: string[], job: () => Promise<unknown>) => {
-    const before = ids.map((swimmerId) => ({ swimmerId, mark: marks.get(swimmerId) }));
-    return run(async () => {
-      await job();
+  const save = (job: () => Promise<MarksBefore>) =>
+    run(async () => {
+      const before = await job();
       setHistory((h) => [before, ...h]);
     });
-  };
   const mark = (
     entries: { swimmerId: string; status: AttendanceStatus; comment?: string | null }[],
-  ) =>
-    save(
-      entries.map((e) => e.swimmerId),
-      () => upsertAttendance(user, session.id, entries),
-    );
-  const everyone = () =>
-    void save(
-      swimmers.map((s) => s.id),
-      () => setAllPresent(user, session.id),
-    );
+  ) => save(() => upsertAttendance(user, session.id, entries));
+  const everyone = () => void save(() => setAllPresent(user, session.id));
   const undo = () =>
     void run(async () => {
       const [last, ...rest] = history;
@@ -210,9 +205,7 @@ function RollCall({ view }: { view: CallView }) {
     });
   const toggle = (s: Swimmer) => {
     if ("vibrate" in navigator) navigator.vibrate(10);
-    void mark([
-      { swimmerId: s.id, status: marks.get(s.id)?.status === "present" ? "absent" : "present" },
-    ]);
+    void save(() => toggleMark(user, session.id, s.id));
   };
   const allPresent = () =>
     marks.size && [...marks.values()].some((m) => m.status !== "present")
@@ -238,7 +231,10 @@ function RollCall({ view }: { view: CallView }) {
   };
 
   const rows = (list: Swimmer[]) => (
-    <ul className="grid gap-2 md:grid-cols-2 2xl:grid-cols-3">
+    <ul
+      className="list md:grid md:grid-flow-col md:grid-cols-2 md:grid-rows-[repeat(var(--rows),auto)]"
+      style={{ "--rows": Math.ceil(list.length / 2) } as CSSProperties}
+    >
       {list.map((s) => (
         <SwimmerRow
           key={s.id}
@@ -266,7 +262,9 @@ function RollCall({ view }: { view: CallView }) {
                 ? "Saison clôturée : lecture seule."
                 : write.code === "SESSION_CANCELLED"
                   ? "Séance annulée ou lieu fermé : l’appel est bloqué."
-                  : "Lecture seule."}
+                  : write.code === "FORBIDDEN"
+                    ? "Hors de ton équipe : lecture seule."
+                    : "Lecture seule."}
       </p>
       {actions.includes("claim") && (
         <Button onClick={() => void run(() => claimSession(user, session.id))}>
@@ -281,72 +279,111 @@ function RollCall({ view }: { view: CallView }) {
     </Card>
   );
 
-  // Below the list in the pool display: there, the names come first.
-  const messages = <SessionMessages session={{ ...session, groupName: view.groupName }} />;
-  const office = canAssign(input).ok && (
-    <>
-      <Button
-        variant="secondary"
-        className="w-full"
-        onClick={() =>
-          setTarget({ ...session, groupName: view.groupName, coachName: view.coachName })
-        }
-      >
-        Gérer le responsable et le verrouillage
-      </Button>
-      <AssignSheet target={target} onClose={() => setTarget(null)} />
-    </>
-  );
+  // One line under the filter: what to know before starting. Everything else opens with it.
+  const notes = [
+    messages.count > 0 && `${messages.count} consigne${messages.count > 1 ? "s" : ""}`,
+    session.notes,
+    session.training
+      ? "Entraînement : " + session.training.split("\n")[0]
+      : !!documents.length && "Entraînement joint",
+  ].filter((x) => !!x);
+  const place = [view.coachName ?? "Sans responsable", session.location]
+    .filter(Boolean)
+    .join(" · ");
+  const assignable = canAssign(input).ok;
+  const actionsMenu = [
+    !readOnly && {
+      label:
+        session.training || documents.length
+          ? "Modifier l’entraînement"
+          : "Préparer l’entraînement",
+      icon: "edit" as const,
+      onSelect: () => setPlanning(true),
+    },
+    messages.team && {
+      label: "Transmettre au groupe",
+      icon: "messages" as const,
+      onSelect: () => messages.write("groupes"),
+    },
+    {
+      label: "Message privé au bureau",
+      icon: "account" as const,
+      onSelect: () => messages.write("prive"),
+    },
+    {
+      label: "Signaler un problème",
+      icon: "season" as const,
+      onSelect: () => messages.write("signalements"),
+    },
+    {
+      label: "Feuille d’appel à imprimer",
+      icon: "print" as const,
+      onSelect: () => pdf.get(`/api/sessions/${session.id}/sheet.pdf`),
+    },
+    !readOnly && {
+      label: "Ajouter un nageur à l’essai",
+      icon: "plus" as const,
+      onSelect: () => setAdding(true),
+    },
+    assignable && {
+      label: "Responsable et verrouillage",
+      icon: "lock" as const,
+      onSelect: () =>
+        setTarget({ ...session, groupName: view.groupName, coachName: view.coachName }),
+    },
+  ];
 
   return (
     <>
-      <header className="sticky top-0 z-10 -mx-4 -mt-[env(safe-area-inset-top)] mb-3 space-y-2 border-b border-line/60 bg-bg px-4 pt-safe pb-2">
-        <div className="flex items-center gap-2">
-          <Link
-            to="/"
-            aria-label="Retour à Aujourd'hui"
-            className="inline-flex min-h-12 min-w-12 items-center justify-center text-2xl"
+      <PageHeader
+        title={view.groupName}
+        color={view.groupColor}
+        search={false}
+        back={{ to: "/", label: "Retour à Aujourd'hui" }}
+        subtitle={[
+          session.date !== toParisDate(new Date().toISOString()) &&
+            formatDateFr(`${session.date}T12:00:00Z`),
+          `${session.startTime} à ${session.endTime}`,
+          view.lanes,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+        below={
+          <div
+            role="progressbar"
+            aria-label="Nageurs pointés"
+            aria-valuemin={0}
+            aria-valuemax={swimmers.length}
+            aria-valuenow={marked}
+            className="h-1 bg-line/50"
           >
-            ←
-          </Link>
-          <div className="min-w-0 flex-1">
-            <h1
-              className="truncate border-l-4 pl-2 text-xl font-bold"
-              style={{ borderColor: view.groupColor }}
-            >
-              {view.groupName}
-            </h1>
-            <p className="text-sm text-muted">
-              {formatDateFr(`${session.date}T12:00:00Z`)} · {session.startTime}–{session.endTime}
-            </p>
+            <div
+              className="h-full bg-ok"
+              style={{ width: `${swimmers.length ? (marked / swimmers.length) * 100 : 0}%` }}
+            />
           </div>
-          <p className="text-xl font-bold" aria-label={`${here} présents sur ${swimmers.length}`}>
-            {here}/{swimmers.length}
-          </p>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <CoachChip name={view.coachName} locked={session.coachLocked} />
-          <SyncIndicator className="ml-auto" />
-          {!readOnly && (
-            <Button
-              variant="secondary"
-              className="min-h-11 shrink-0 px-3 text-sm"
-              aria-label="Annuler la dernière saisie"
-              disabled={!history.length}
-              onClick={undo}
-            >
-              Annuler
-            </Button>
-          )}
-        </div>
-        {(session.location || view.lanes || session.notes) && (
-          <p className="text-sm">
-            {view.lanes && <strong>{view.lanes}</strong>}
-            {view.lanes && (session.location || session.notes) && " · "}
-            {[session.location, session.notes].filter(Boolean).join(" · ")}
-          </p>
-        )}
-      </header>
+        }
+      >
+        <button
+          type="button"
+          className={barButton + " aria-pressed:bg-soft aria-pressed:text-brand"}
+          aria-label="Affichage bassin"
+          title="Affichage bassin : grands caractères, fort contraste"
+          aria-pressed={pool.on}
+          onClick={pool.toggle}
+        >
+          <Icon name="sun" />
+        </button>
+        <button
+          type="button"
+          className={barButton}
+          aria-label="Autres actions de l’appel"
+          aria-haspopup="menu"
+          onClick={(e) => menu.open(e, view.groupName, actionsMenu)}
+        >
+          <Icon name="more" />
+        </button>
+      </PageHeader>
 
       <div className="space-y-4">
         {simultaneous.some((s) => s.id === session.id) && simultaneous.length > 1 && (
@@ -366,107 +403,154 @@ function RollCall({ view }: { view: CallView }) {
             ))}
           </nav>
         )}
-        {!pool.on && office}
         <ConflictPanel sessionId={session.id} />
         {banner}
-        {!pool.on && messages}
-        {(session.training || !!documents.length) && (
-          <details className="rounded-2xl border border-line/65 bg-surface px-4 py-3">
-            <summary className="min-h-8 cursor-pointer font-semibold">Entraînement</summary>
-            {session.training && (
-              <p className="mt-2 whitespace-pre-wrap wrap-anywhere">{session.training}</p>
-            )}
-            <TrainingFiles files={documents} />
-          </details>
-        )}
+        {messages.sent}
         {error && (
           <p role="alert" className="font-medium text-danger">
             {error}
           </p>
         )}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex items-center gap-2">
+          <div role="group" aria-label="Nageurs affichés" className="segments">
+            <button type="button" aria-pressed={!left} onClick={() => setLeft(null)}>
+              Tous {swimmers.length}
+            </button>
+            <button
+              type="button"
+              aria-pressed={!!left}
+              disabled={!left && !unmarked.length}
+              onClick={() => setLeft(new Set(unmarked.map((s) => s.id)))}
+            >
+              À pointer {unmarked.length}
+            </button>
+          </div>
+          <p
+            className="ml-auto text-right text-sm font-semibold text-muted"
+            aria-label={`${here} présents sur ${swimmers.length}`}
+          >
+            {here} présent{here > 1 ? "s" : ""}
+          </p>
+          <button
+            type="button"
+            aria-label="Rechercher un nageur"
+            aria-expanded={query !== null}
+            className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-surface aria-expanded:text-brand"
+            onClick={() => setQuery(query === null ? "" : null)}
+          >
+            <Icon name={query === null ? "search" : "close"} />
+          </button>
+        </div>
+        {query !== null && (
           <input
             type="search"
-            aria-label="Rechercher un nageur"
-            placeholder="Rechercher un nageur"
+            autoFocus
+            aria-label="Nom du nageur"
+            placeholder="Nom ou prénom"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="min-h-12 min-w-32 flex-1 rounded-xl border border-line bg-surface px-4 text-base text-fg"
+            className="min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-base text-fg"
           />
-          {!readOnly && <Button onClick={allPresent}>Tous présents</Button>}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            className={toggled}
-            aria-pressed={!!left}
-            disabled={!left && !unmarked.length}
-            onClick={() => setLeft(left ? null : new Set(unmarked.map((s) => s.id)))}
-          >
-            Reste à pointer ({unmarked.length})
-          </Button>
-          <Button
-            variant="secondary"
-            className={toggled}
-            aria-pressed={pool.on}
-            onClick={pool.toggle}
-          >
-            Affichage bassin
-          </Button>
-        </div>
+        )}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          className="flex min-h-11 w-full items-center gap-2 text-left text-sm font-semibold text-brand"
+          onClick={() => setReading(true)}
+        >
+          <Icon name={notes.length ? "edit" : "account"} className="size-4 shrink-0" />
+          <span className="truncate">{notes.length ? notes.join(" · ") : place}</span>
+          <Icon name="arrow" className="ml-auto size-4 shrink-0" />
+        </button>
         {rows(shown.filter((s) => !s.trial))}
         {!shown.length && <p className="text-muted">Aucun nageur.</p>}
         {shown.some((s) => s.trial) && (
           <section aria-label="À l’essai" className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold">À l’essai</h2>
-              <Link
-                to="/essais"
-                className="inline-flex min-h-11 items-center font-semibold text-brand"
-              >
-                Validations ›
-              </Link>
+              <h2 className="text-lg font-bold">
+                À l’essai · {shown.filter((s) => s.trial).length}
+              </h2>
+              <div className="flex items-center gap-2">
+                <Link
+                  to="/essais"
+                  className="inline-flex min-h-11 items-center font-semibold text-brand"
+                >
+                  Validations ›
+                </Link>
+                {!readOnly && (
+                  <Button variant="ghost" className="px-2" onClick={() => setAdding(true)}>
+                    <Icon name="plus" className="size-4" /> Ajouter
+                  </Button>
+                )}
+              </div>
             </div>
             {rows(shown.filter((s) => s.trial))}
           </section>
         )}
-        {!readOnly && (
-          <Button variant="secondary" className="w-full" onClick={() => setAdding(true)}>
-            Ajouter un nageur à l’essai
-          </Button>
-        )}
-        {!readOnly &&
-          (session.status === "done" ? (
-            <Badge tone="ok">Appel terminé</Badge>
-          ) : (
-            <Button
-              className="w-full"
-              disabled={!swimmers.length && !marks.size}
-              onClick={() => (unmarked.length ? setAsk("finish") : void finish())}
-            >
-              Terminer l'appel
-            </Button>
-          ))}
-        {!readOnly && (
-          <Button variant="secondary" className="w-full" onClick={() => setPlanning(true)}>
-            {session.training || documents.length
-              ? "Modifier l’entraînement"
-              : "Préparer l’entraînement"}
-          </Button>
-        )}
-        <Button
-          variant="secondary"
-          className="w-full"
-          loading={pdf.busy}
-          onClick={() => pdf.get(`/api/sessions/${session.id}/sheet.pdf`)}
-        >
-          Feuille d’appel à imprimer
-        </Button>
+        {pdf.busy && <p role="status">Préparation de la feuille d’appel…</p>}
         {pdf.view}
-        {pool.on && messages}
-        {pool.on && office}
       </div>
+      {!readOnly && (
+        <>
+          <div className="h-16 max-lg:hidden" />
+          <div role="toolbar" aria-label="Appel" className="action-bar pb-safe px-safe">
+            <div className="app-width flex items-center gap-2 py-2.5">
+              <Button
+                variant="secondary"
+                className="shrink-0 px-3.5"
+                aria-label="Annuler la dernière saisie"
+                title="Annuler la dernière saisie"
+                disabled={!history.length}
+                onClick={undo}
+              >
+                <Icon name="undo" />
+              </Button>
+              <Button
+                variant="secondary"
+                className="shrink-0 px-3 max-sm:text-sm"
+                onClick={allPresent}
+              >
+                Tous présents
+              </Button>
+              {session.status === "done" ? (
+                <p className="flex-1 text-center font-semibold text-ok">Appel terminé</p>
+              ) : (
+                <Button
+                  className="min-w-0 flex-1 px-2 max-sm:text-sm"
+                  aria-label={`Terminer l’appel, ${marked} pointés sur ${swimmers.length}`}
+                  disabled={!swimmers.length && !marks.size}
+                  onClick={() => (unmarked.length ? setAsk("finish") : void finish())}
+                >
+                  Terminer · {marked} sur {swimmers.length}
+                </Button>
+              )}
+            </div>
+          </div>
+        </>
+      )}
 
+      {menu.view}
+      {messages.view}
+      <AssignSheet target={target} onClose={() => setTarget(null)} />
+      <Sheet open={reading} title={view.groupName} onClose={() => setReading(false)}>
+        <div className="space-y-4">
+          <p className="flex flex-wrap items-center gap-x-2">
+            <CoachChip name={view.coachName} locked={session.coachLocked} />
+            {[session.location, view.lanes].filter(Boolean).join(" · ")}
+          </p>
+          {session.notes && <p className="whitespace-pre-wrap wrap-anywhere">{session.notes}</p>}
+          {(session.training || !!documents.length) && (
+            <section className="space-y-2">
+              <h3 className="font-bold">Entraînement</h3>
+              {session.training && (
+                <p className="whitespace-pre-wrap wrap-anywhere">{session.training}</p>
+              )}
+              <TrainingFiles files={documents} />
+            </section>
+          )}
+          {messages.list}
+        </div>
+      </Sheet>
       {details && (
         <StatusSheet
           swimmer={details}
@@ -551,6 +635,7 @@ export function RollCallPage() {
   if (view === null) {
     return (
       <Card className="space-y-3">
+        <PageHeader title="Appel" back={{ to: "/", label: "Retour à Aujourd'hui" }} />
         <p>Cette séance n'est pas sur cet appareil.</p>
         <Link to="/" className="font-semibold text-brand underline">
           Retour à Aujourd'hui

@@ -6,8 +6,14 @@ import { api } from "../../lib/api";
 type Schema<T> = { parse(data: unknown): T };
 
 /** `networkMode: "always"`: offline, the query fails with a message instead of waiting forever. */
-export const useAdminQuery = <T>(key: readonly unknown[], path: string, schema: Schema<T>) =>
+export const useAdminQuery = <T>(
+  key: readonly unknown[],
+  path: string,
+  schema: Schema<T>,
+  enabled = true,
+) =>
   useQuery({
+    enabled,
     queryKey: ["admin", ...key],
     queryFn: ({ signal }) => api<T>(`/api/admin${path}`, { schema, signal }),
     networkMode: "always",

@@ -59,18 +59,18 @@ export function SwimmerRow({ swimmer, mark, absences, readOnly, onToggle, onDeta
       {mark ? (
         <Badge tone={TONE[mark.status]}>{STATUS_LABEL[mark.status]}</Badge>
       ) : (
-        <Badge>—</Badge>
+        <Badge>À pointer</Badge>
       )}
     </>
   );
   const box =
-    "flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border bg-surface px-3";
+    "flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 py-1 pr-1 pl-4 focus-visible:-outline-offset-4";
   return (
-    <li className="flex min-w-0 gap-2">
+    <li className={cn("flex min-w-0", mark?.status === "present" && "bg-ok/7")}>
       {readOnly ? (
         <>
           <div
-            className={cn(box, "border-line/60")}
+            className={cn(box, "pr-4")}
             aria-label={`${name} : ${state}${alert && `. ${alert}`}`}
           >
             {body}
@@ -80,7 +80,7 @@ export function SwimmerRow({ swimmer, mark, absences, readOnly, onToggle, onDeta
               type="button"
               aria-label={`Contact d’urgence de ${name}`}
               onClick={onDetails}
-              className="grid min-h-14 min-w-12 place-items-center rounded-xl border border-line bg-surface text-danger"
+              className="grid min-h-14 min-w-13 place-items-center text-danger"
             >
               <Icon name="phone" />
             </button>
@@ -91,11 +91,7 @@ export function SwimmerRow({ swimmer, mark, absences, readOnly, onToggle, onDeta
           <button
             type="button"
             aria-label={`${name} : ${state}. Touche pour changer.${alert && ` ${alert}.`}`}
-            className={cn(
-              box,
-              "select-none [-webkit-touch-callout:none] active:opacity-80",
-              mark?.status === "present" ? "border-ok" : "border-line",
-            )}
+            className={cn(box, "select-none [-webkit-touch-callout:none] active:opacity-80")}
             {...press}
           >
             {body}
@@ -104,9 +100,9 @@ export function SwimmerRow({ swimmer, mark, absences, readOnly, onToggle, onDeta
             type="button"
             aria-label={`Excusé, retard, commentaire ou contact d’urgence pour ${name}`}
             onClick={onDetails}
-            className="min-h-14 min-w-12 rounded-xl border border-line bg-surface text-xl font-bold"
+            className="grid min-h-14 min-w-13 place-items-center text-muted focus-visible:-outline-offset-4"
           >
-            …
+            <Icon name="more" />
           </button>
         </>
       )}

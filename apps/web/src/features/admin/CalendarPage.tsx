@@ -46,7 +46,7 @@ export function CalendarPage({ alerts = false }: { alerts?: boolean }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">{alerts ? "Alertes de connexion" : "Fermetures"}</h2>
+        <h2 className="text-lg font-bold">{alerts ? "Alertes de connexion" : "Fermetures"}</h2>
         <Button onClick={() => edit("new")}>
           {alerts ? "Nouvelle alerte" : "Nouvelle fermeture"}
         </Button>

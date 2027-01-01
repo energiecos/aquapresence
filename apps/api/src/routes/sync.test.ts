@@ -398,7 +398,9 @@ describe("GET /sync/bootstrap", () => {
     const entered = w.addSession(7, { updatedAt: OLD });
     const known = w.addSession(1, { updatedAt: OLD });
     const threeDaysAgo = new Date(Date.parse(`${addDays(w.today, -3)}T12:00:00Z`)).toISOString();
-    const ids = bootstrap(w.db, w.coach as never, threeDaysAgo).sessions.map((x) => x.id);
+    // An account changed since then would get everything again.
+    const me = { ...w.coach, updatedAt: w.coach.createdAt.replace(/^\d{4}/, "2000") };
+    const ids = bootstrap(w.db, me as never, threeDaysAgo).sessions.map((x) => x.id);
     expect(ids).toContain(entered);
     expect(ids).not.toContain(known);
   });

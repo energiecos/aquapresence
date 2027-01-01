@@ -1,23 +1,15 @@
 import { dayFr } from "@aquapresence/shared";
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { EnrollmentReport } from "@aquapresence/shared";
-import { Button } from "../../components/ui/Button";
 import { Sheet } from "../../components/ui/Sheet";
 import { api } from "../../lib/api";
 import { Async } from "./ui";
 
-export function EnrollmentPreview() {
-  const [open, setOpen] = useState(false);
+export function EnrollmentPreview({ onClose }: { onClose(): void }) {
   return (
-    <>
-      <Button variant="secondary" onClick={() => setOpen(true)}>
-        Vérifier les inscriptions
-      </Button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Diagnostic des inscriptions">
-        {open && <Report />}
-      </Sheet>
-    </>
+    <Sheet open onClose={onClose} title="Diagnostic des inscriptions">
+      <Report />
+    </Sheet>
   );
 }
 function Report() {

@@ -120,7 +120,6 @@ export function LockPanel({ owner }: { owner: string }) {
   }
   return (
     <Card className="space-y-3">
-      <h2 className="font-bold">Verrouillage de l’application</h2>
       <p className="text-sm">
         Sur un appareil personnel, confirme ton identité au retour dans l’application ou après 5
         minutes sans toucher l’écran, avec l’empreinte, le visage ou le code du système. Ta saisie

@@ -30,7 +30,7 @@ export function VersionsPage() {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-2xl font-bold">Journal des versions</h2>
+      <h2 className="sr-only">Journal des versions</h2>
       {versions.map(({ version, items }, index) => (
         <Card key={version} className="space-y-3">
           <div className="flex flex-wrap items-center gap-3">

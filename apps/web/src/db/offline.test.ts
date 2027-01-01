@@ -27,6 +27,7 @@ import {
   resolveConflict,
   setAllPresent,
   todaySessions,
+  toggleMark,
   undoMarks,
   updateSwimmer,
   upsertAttendance,
@@ -260,6 +261,17 @@ describe("repository: local write → optimistic effect + outbox", () => {
       ["attendance.clear", "conflict"],
     ]);
     expect(await db.attendance.count()).toBe(1);
+  });
+
+  it("marks absent on a second quick tap, before the screen shows the first", async () => {
+    await loaded();
+    await claimSession(me, w.session.id);
+    const id = w.swimmers[0]!.id;
+    const tap = () => toggleMark(me, w.session.id, id);
+    const [, second] = await Promise.all([tap(), tap()]);
+    expect(await db.attendance.toArray()).toMatchObject([{ swimmerId: id, status: "absent" }]);
+    await undoMarks(me, w.session.id, second);
+    expect(await db.attendance.toArray()).toMatchObject([{ swimmerId: id, status: "present" }]);
   });
 
   it("shows repeated absences on the call with the club's rule, only from earlier finished calls", async () => {

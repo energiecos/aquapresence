@@ -1,10 +1,13 @@
 import { createHmac } from "node:crypto";
 import { addDays, toParisDate, parisToUtcIso, uuidv7 } from "../packages/shared/src/index";
-import { test, expect } from "@playwright/test";
-import { card } from "./helpers";
+import { test, expect, type Page } from "@playwright/test";
+import { card, choose, synced } from "./helpers";
 import { AUTH } from "./login";
 
 test.use({ storageState: AUTH("admin"), colorScheme: "light" });
+
+const groupList = (page: Page) => page.getByRole("list", { name: "Groupes", exact: true });
+const tools = "Autres actions sur les groupes";
 test("club identity, installed icons, mobile login and reset", async ({ page, browser }) => {
   await page.goto("/admin/club");
   await page.getByLabel("Nom de l’application").fill("Club des Dauphins");
@@ -38,33 +41,35 @@ test("club identity, installed icons, mobile login and reset", async ({ page, br
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page).toHaveTitle("AquaPresence");
 });
-test("desktop navigation, saved theme, compact phone menu and weekly planning", async ({
-  page,
-}) => {
+test("one menu on a computer and on a phone, neighbours as tabs, saved theme", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("navigation", { name: "Administration" })).toBeVisible();
-  await page.getByRole("button", { name: "Activer le mode sombre" }).click();
+  const rail = page.getByRole("navigation", { name: "Navigation principale" });
+  await page.getByRole("link", { name: "Profil" }).click();
+  await page.getByRole("button", { name: "Sombre", exact: true }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page
-    .getByRole("navigation", { name: "Administration" })
-    .getByRole("link", { name: "Planning", exact: true })
-    .click();
+  await rail.getByRole("link", { name: "Planning", exact: true }).click();
   await expect(page.getByRole("table")).toBeVisible();
-  // The settings stay folded until they are needed, and open around the page they contain.
+  // The settings are one entry; its pages are tabs.
   const backups = page.getByRole("link", { name: "Sauvegardes", exact: true });
-  await expect(backups).toBeHidden();
-  await page.locator("summary", { hasText: "Paramètres" }).click();
+  await expect(backups).toHaveCount(0);
+  await rail.getByRole("link", { name: "Réglages" }).click();
   await backups.click();
-  await page.reload();
-  await expect(backups).toBeVisible();
-  await page.goto("/admin/planning");
-  await expect(backups).toBeHidden();
+  await expect(page).toHaveURL(/\/admin\/sauvegardes$/);
+  // The addresses of the previous menu still lead somewhere.
+  await page.goto("/admin/planning?semaine=2026-01-05");
+  await expect(page).toHaveURL(/\/planning\?semaine=2026-01-05$/);
   await page.setViewportSize({ width: 360, height: 750 });
   await expect(page.getByRole("table")).toBeHidden();
-  await page.getByRole("combobox", { name: "Administration" }).selectOption("/admin/entraineurs");
+  await expect(rail).toBeHidden();
+  const tabs = page.getByRole("navigation", { name: "Onglets" });
+  await expect(tabs.getByRole("link")).toHaveCount(5);
+  await tabs.getByRole("link", { name: "Plus" }).click();
+  await page.getByRole("link", { name: "Réglages" }).click();
+  await page.getByRole("link", { name: "Comptes et droits" }).click();
   await expect(page.getByRole("button", { name: "Nouveau compte" })).toBeVisible();
-  await page.getByRole("link", { name: "Profil" }).click();
+  await tabs.getByRole("link", { name: "Plus" }).click();
+  await page.getByRole("link", { name: /Mon profil/ }).click();
   await page.getByRole("button", { name: "Système", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
@@ -84,15 +89,16 @@ test("create an individual coaching account and show the password once", async (
 });
 
 test("delete an empty group after confirmation", async ({ page }) => {
-  await page.goto("/admin/groupes");
-  await page.getByRole("button", { name: "Nouveau", exact: true }).click();
+  await page.goto("/groupes");
+  await choose(page, "Ajouter", "Un groupe");
   await page.getByLabel("Nom", { exact: true }).fill("Groupe erreur");
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
-  const row = page.getByRole("listitem").filter({ hasText: "Groupe erreur" });
-  await row.getByRole("button", { name: "Supprimer", exact: true }).click();
+  const row = groupList(page).getByRole("link", { name: /^Groupe erreur/ });
+  await row.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Supprimer le groupe" }).click();
   await page.getByRole("button", { name: "Mettre à la corbeille" }).click();
   await expect(row).toHaveCount(0);
-  await page.getByRole("button", { name: "Corbeille", exact: true }).click();
+  await choose(page, tools, "Corbeille");
   const panel = page.getByRole("dialog");
   await panel.getByLabel("Filtrer la corbeille").fill("Groupe erreur");
   await expect(panel.getByRole("button", { name: "Purger" })).toBeDisabled();
@@ -104,7 +110,7 @@ test("delete an empty group after confirmation", async ({ page }) => {
 });
 test("CSV preview, fallback group, date, one duplicate, and synced roster", async ({ page }) => {
   await page.goto("/groupes");
-  await page.getByRole("link", { name: "Importer un CSV" }).click();
+  await choose(page, "Ajouter", "Importer un fichier CSV");
   await page.getByLabel("Fichier CSV").setInputFiles({
     name: "membres.csv",
     mimeType: "text/csv",
@@ -122,34 +128,44 @@ test("CSV preview, fallback group, date, one duplicate, and synced roster", asyn
     .getByRole("navigation", { name: "Navigation principale" })
     .getByRole("link", { name: "Groupes", exact: true })
     .click();
-  await page.getByRole("link", { name: /Débutants A/ }).click();
-  await page.getByLabel("Rechercher un nageur").fill("gaelle");
-  await expect(page.getByText("RIVIÈRE Gaëlle")).toBeVisible();
-  await expect(page.getByText("07/02/2015")).toBeVisible();
-  await page.getByRole("button", { name: "Supprimer", exact: true }).click();
+  // Found in another group than the open one: theirs opens, on them alone.
+  const swimmer = page.getByRole("button", { name: /^Rivière Gaëlle/ });
+  await page.getByLabel("Rechercher un groupe ou un nageur").fill("gaelle");
+  await page.getByRole("link", { name: /^Rivière Gaëlle/ }).click();
+  await expect(page.getByLabel("Rechercher un nageur")).toHaveValue("Gaëlle Rivière");
+  await expect(swimmer).toContainText("07/02/2015");
+  await choose(page, swimmer, "Supprimer");
   await page.getByRole("button", { name: "Annuler" }).click();
-  await expect(page.getByText("RIVIÈRE Gaëlle")).toBeVisible();
-  await page.getByRole("button", { name: "Supprimer", exact: true }).click();
+  await choose(page, swimmer, "Supprimer");
   await page.getByRole("button", { name: "Mettre à la corbeille" }).click();
   await expect(page.getByText("Aucun nageur.")).toBeVisible();
   await page.reload();
-  await page.getByLabel("Afficher les archivés").check();
-  await expect(page.getByText("PETITJEAN Aïda")).toBeVisible();
-  await expect(page.getByText("RIVIÈRE Gaëlle")).toHaveCount(0);
-  await page.goto("/admin/groupes");
-  const group = page.getByRole("listitem").filter({ hasText: "Seniors loisirs" });
-  await group.getByRole("button", { name: "Supprimer", exact: true }).click();
+  await expect(page.getByRole("button", { name: /^Petitjean Aïda/ })).toBeVisible();
+  await expect(swimmer).toHaveCount(0);
+  const group = groupList(page).getByRole("link", { name: /^Seniors loisirs/ });
+  await group.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Supprimer le groupe" }).click();
   const force = page.getByRole("button", { name: "Mettre à la corbeille" });
   await expect(force).toBeDisabled();
   await page.getByLabel("Recopie « Seniors loisirs » pour confirmer").fill("Seniors loisirs");
   await force.click();
   await expect(group).toHaveCount(0);
-  await page.goto("/groupes");
-  await expect(page.getByRole("link", { name: /Débutants A/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Seniors loisirs/ })).toHaveCount(0);
+  await page.reload();
+  await expect(groupList(page).getByRole("link", { name: /^Débutants A/ })).toBeVisible();
+  await expect(group).toHaveCount(0);
 });
 
 test("built PWA starts without network after first sync", async ({ page, context }) => {
+  // Nothing of the application itself may trip the Content-Security-Policy.
+  const refused: string[] = [];
+  page.on("console", (m) => {
+    if (m.text().includes("CSP refused")) refused.push(m.text());
+  });
+  await page.addInitScript(() =>
+    document.addEventListener("securitypolicyviolation", (e) =>
+      console.log("CSP refused", e.violatedDirective, e.blockedURI),
+    ),
+  );
   await page.goto("/");
   await expect(page.getByRole("group", { name: "E2E Appel iphone-14" })).toBeVisible();
   await page.evaluate(async () => {
@@ -159,6 +175,7 @@ test("built PWA starts without network after first sync", async ({ page, context
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByText("Hors ligne")).toBeVisible();
   await expect(page.getByRole("group", { name: "E2E Appel iphone-14" })).toBeVisible();
+  expect(refused).toEqual([]);
 });
 
 test("club tools: roster, payroll, exceptional closure and login announcement", async ({
@@ -168,13 +185,13 @@ test("club tools: roster, payroll, exceptional closure and login announcement", 
   const day = addDays(toParisDate(new Date().toISOString()), 7); // next week: other tests count this one
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const dialog = page.getByRole("dialog");
-  await page.goto("/admin/groupes");
-  await button("Exporter les nageurs").click();
+  await page.goto("/groupes");
+  await choose(page, tools, "Exporter les nageurs");
   await button("Préparer le CSV").click();
   await expect(dialog.getByRole("button", { name: /Télécharger/ }).first()).toBeVisible();
   await page.goto("/admin/tresorerie");
   await expect(page.getByRole("heading", { name: "Heures et taux par entraîneur" })).toBeVisible();
-  await page.goto(`/admin/planning?semaine=${day}`);
+  await page.goto(`/planning?semaine=${day}`);
   const { sessions } = await (
     await page.request.get(`/api/admin/planning?from=${day}&to=${day}`, { headers })
   ).json();
@@ -203,7 +220,7 @@ test("club tools: roster, payroll, exceptional closure and login announcement", 
   await expect(page.getByRole("heading", { name: "Bassin test en entretien" })).toBeVisible();
   // No new session there meanwhile, nor one that hides its place.
   await page.goto("/");
-  await expect(page.getByText("Synchronisé")).toBeVisible();
+  await synced(page);
   await button("Séance ponctuelle").click();
   await dialog.getByLabel("Date").fill(day);
   await dialog.getByLabel("Début").fill("21:00");
@@ -215,14 +232,14 @@ test("club tools: roster, payroll, exceptional closure and login announcement", 
   await expect(dialog.getByText("L’établissement est fermé sur ce créneau.")).toBeVisible();
   await dialog.getByLabel(/^Lieu/).fill("Autre site");
   await expect(create).toBeEnabled();
-  await page.goto(`/admin/planning?semaine=${day}`);
+  await page.goto(`/planning?semaine=${day}`);
   await expect(page.getByText("1 séance masquée : lieu fermé.")).toBeVisible();
   await expect(session).toHaveCount(0);
   await page.getByRole("link", { name: "Voir les fermetures" }).click();
   await button("Supprimer").click();
   await dialog.getByRole("button", { name: "Supprimer" }).click();
   await expect(page.getByText("Aucune fermeture enregistrée.")).toBeVisible();
-  await page.goto(`/admin/planning?semaine=${day}`);
+  await page.goto(`/planning?semaine=${day}`);
   await expect(session).toBeVisible();
   await session.click({ button: "right" });
   await page.getByRole("menuitem", { name: "Supprimer la séance" }).click();
@@ -252,11 +269,9 @@ test("coach sees both calls 30 minutes beforehand and switches group", async ({ 
     const today = toParisDate(new Date().toISOString());
     await page.clock.setFixedTime(new Date(parisToUtcIso(today, "05:30")));
     await page.goto("http://127.0.0.1:3196/");
-    const ready = page.getByRole("region", { name: "Appels en cours ou dans les 30 min" });
-    await ready
-      .getByRole("group", { name: "E2E Reprise iphone-14" })
-      .getByRole("link", { name: /Faire l.appel/ })
-      .click();
+    const ready = page.getByRole("group", { name: "E2E Reprise iphone-14" });
+    await expect(ready.getByText(/^Maintenant/)).toBeVisible();
+    await ready.getByRole("link", { name: /Faire l.appel/ }).click();
     const nav = page.getByRole("navigation", { name: "Appels simultanés" });
     await nav.getByRole("link", { name: /E2E Verrou pixel-7/ }).click();
     await expect(page.getByRole("heading", { name: "E2E Verrou pixel-7" })).toBeVisible();
@@ -282,7 +297,8 @@ test("coach submits an idea, group instructions and a private report, admin repl
       await expect(dialog).toHaveCount(0);
     };
     await coach.goto("http://127.0.0.1:3196/messages");
-    await coach.getByRole("button", { name: "Proposer une idée" }).click();
+    await coach.getByRole("button", { name: "Écrire", exact: true }).click();
+    await dialog.getByRole("button", { name: /Proposer une idée/ }).click();
     await dialog.getByLabel("Sujet").selectOption("app");
     await submit("Mon idée", "Ajouter un chronomètre");
     await expect(coach.getByText("Ajouter un chronomètre")).toBeVisible();
@@ -291,39 +307,42 @@ test("coach submits an idea, group instructions and a private report, admin repl
       .getByRole("group", { name: "E2E Verrou pixel-7" })
       .getByRole("link", { name: /Faire l.appel/ })
       .click();
-    await coach.getByRole("button", { name: "Transmettre au groupe" }).click();
+    await choose(coach, "Autres actions de l’appel", "Transmettre au groupe");
     await submit("Message", "Préparer les planches");
-    await coach.getByText("Consignes du groupe", { exact: false }).click();
-    await expect(coach.getByText("Préparer les planches")).toBeVisible();
-    await coach.getByRole("button", { name: "Signaler", exact: true }).click();
+    await coach.getByRole("button", { name: /^1 consigne/ }).click();
+    await expect(dialog.getByText("Préparer les planches")).toBeVisible();
+    await coach.keyboard.press("Escape");
+    await choose(coach, "Autres actions de l’appel", "Signaler un problème");
     await submit("Que s’est-il passé ?", "Porte du vestiaire bloquée");
-    await page.goto("/admin");
+    await page.goto("/");
     await expect(
       page.getByRole("navigation", { name: "Navigation principale" }).getByRole("status"),
     ).toBeVisible();
-    await page.getByRole("link", { name: /Signalements · 1/ }).click();
-    await expect(page.getByText("Porte du vestiaire bloquée")).toBeVisible();
-    await page.getByRole("button", { name: "Suivi et réponse" }).click();
+    await page.getByRole("link", { name: /Messages à traiter/ }).click();
+    const report = page.getByRole("listitem").filter({ hasText: "Porte du vestiaire bloquée" });
+    await expect(report).toContainText("Signalement");
+    await report.getByRole("button", { name: "Suivi et réponse" }).click();
     const review = page.getByRole("dialog");
     await review.getByLabel("Statut").selectOption("done");
     await review.getByLabel("Réponse (facultative)").fill("Intervention réalisée");
     await review.getByRole("button", { name: "Enregistrer" }).click();
-    await expect(page.getByText("Porte du vestiaire bloquée")).toHaveCount(0);
+    await expect(report).toHaveCount(0);
     await coach.goto("http://127.0.0.1:3196/messages?vue=signalements");
     await expect(coach.getByText("Intervention réalisée")).toBeVisible();
-    await expect(coach.getByText("Non lu", { exact: true })).toBeVisible();
+    const unread = coach.getByLabel("Non lu", { exact: true });
+    await expect(unread).toBeVisible();
     await coach.getByRole("button", { name: "Marquer comme lu", exact: true }).click();
-    await expect(coach.getByText("Non lu", { exact: true })).toHaveCount(0);
+    await expect(unread).toHaveCount(0);
     await coach.reload();
     await expect(coach.getByText("Intervention réalisée")).toBeVisible();
-    await expect(coach.getByText("Non lu", { exact: true })).toHaveCount(0);
+    await expect(unread).toHaveCount(0);
   } finally {
     await coach.close();
   }
 });
 
 test("the side menu opens the administrator guide", async ({ page }) => {
-  await page.goto("/admin");
+  await page.goto("/");
   await page.getByRole("link", { name: "Aide", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Guide de l’administrateur" })).toBeVisible();
   await page.getByText("Simuler et publier un planning").click();
@@ -334,18 +353,20 @@ test("group clearly identifies the lead and substitute, with an accessible relea
   page,
 }) => {
   await page.goto("/admin/versions");
-  await expect(page.getByText("AquaPresence 2.39.0")).toBeVisible();
+  await expect(page.getByText("AquaPresence 2.40.0")).toBeVisible();
   await expect(page.getByText("AquaPresence 1.0.0")).toBeVisible();
-  await page.goto("/admin/groupes");
-  await page.getByRole("button", { name: "Nouveau", exact: true }).click();
+  await page.goto("/groupes");
+  await choose(page, "Ajouter", "Un groupe");
   const d = page.getByRole("dialog");
   await d.getByLabel("Nom", { exact: true }).fill("Section loisirs test");
   await d.getByLabel("Titulaire du groupe").selectOption({ label: "Camille Roche" });
   await d.getByLabel("Julien Marais").check();
   await d.getByRole("button", { name: "Enregistrer" }).click();
-  const group = page.getByRole("listitem").filter({ hasText: "Section loisirs test" });
-  await expect(group.getByText("Titulaire · Camille Roche")).toBeVisible();
-  await expect(group.getByText("Remplaçants · Julien Marais")).toBeVisible();
+  await groupList(page)
+    .getByRole("link", { name: /^Section loisirs test/ })
+    .click();
+  const group = page.getByRole("region", { name: "Section loisirs test" });
+  await expect(group.getByText("Titulaire Camille Roche · Remplaçant Julien Marais")).toBeVisible();
 });
 test("admin downloads, verifies a PC backup and checks schedule settings on mobile", async ({
   page,
@@ -387,7 +408,7 @@ test("admin downloads, verifies a PC backup and checks schedule settings on mobi
 test("admin enables MFA and logs in using a backup code", async ({ page }) => {
   await page.context().clearCookies();
   async function login() {
-    await page.goto("/profil");
+    await page.goto("/profil/double-authentification");
     await page.getByLabel("Identifiant", { exact: true }).fill("second-admin");
     await page.getByLabel("Mot de passe", { exact: true }).fill("demo-aquapresence");
     await page.getByRole("button", { name: "Se connecter" }).click();
@@ -468,10 +489,10 @@ test("coach reads a seasonal report and individual breakdown within their team",
   const coach = await browser.newPage({ storageState: AUTH("julien") });
   try {
     await coach.goto(new URL("/historique", page.url()).href);
-    await coach.getByLabel("Période", { exact: true }).selectOption("season");
-    const select = coach.getByLabel("Suivi de la régularité");
-    await expect(coach.getByText("Bilan de présence", { exact: true })).toBeVisible();
-    await expect(coach.getByText("Chiffres du serveur", { exact: false })).toBeVisible();
+    await expect(coach.getByLabel("Période", { exact: true })).toHaveValue("season");
+    const select = coach.getByLabel("Régularité", { exact: true });
+    await expect(coach.getByRole("heading", { name: "Taux de présence" })).toBeVisible();
+    await expect(coach.getByText(/couvre les 30 derniers jours/)).toBeVisible();
     const option = select.locator("option").filter({ hasText: "Débutants A" }).first();
     await expect(option).toBeAttached();
     await select.selectOption((await option.getAttribute("value"))!);
@@ -562,8 +583,8 @@ test("backup settings ask for a recent identity check and keep the entry", async
   await expect(page.getByText("Planification enregistrée.")).toBeVisible();
 
   // Same rule in the bin, for an account with a second factor.
-  await page.goto("/admin/groupes");
-  await page.getByRole("button", { name: "Corbeille", exact: true }).click();
+  await page.goto("/groupes");
+  await choose(page, tools, "Corbeille");
   const bin = page.getByRole("dialog");
   await page.route("**/api/admin/trash/delay", (route) =>
     route.fulfill({
@@ -607,9 +628,10 @@ test("supervision, global search and filtered export on desktop", async ({ page 
   await page.goto("/historique");
   await page.getByLabel("Groupe", { exact: true }).selectOption({ label: "Débutants A" });
   await page.getByLabel("Période", { exact: true }).selectOption("quarter");
-  await page.getByRole("link", { name: /Exporter les présences de cette sélection/ }).click();
-  await expect(page.getByRole("checkbox", { name: "Débutants A" })).toBeChecked();
-  await expect(page.getByLabel("Période", { exact: true })).toHaveValue("custom");
+  await page.getByRole("button", { name: "Exporter" }).click();
+  const sheet = page.getByRole("dialog", { name: "Exporter les présences" });
+  await expect(sheet.getByText("Débutants A", { exact: true }).first()).toBeVisible();
+  await expect(sheet.getByText(/^Tous les entraîneurs · du 01\//)).toBeVisible();
 });
 test("coach reaches replacements and personal planning on phone", async ({ page, browser }) => {
   await page.goto("/");
@@ -619,18 +641,17 @@ test("coach reaches replacements and personal planning on phone", async ({ page,
   });
   try {
     await phone.goto(new URL("/", page.url()).href);
-    await phone
-      .getByRole("navigation", { name: "Navigation principale" })
-      .getByRole("link", { name: "Planning", exact: true })
-      .click();
-    await phone.getByRole("button", { name: "Mon relevé mensuel" }).click();
+    await phone.getByRole("link", { name: "Plus" }).click();
+    await phone.getByRole("link", { name: /Mon profil/ }).click();
+    await phone.getByRole("link", { name: "Mon relevé d’heures" }).click();
     const ownSheet = phone.getByRole("button", { name: "Télécharger le relevé PDF" });
     await expect(ownSheet).toBeVisible();
     const pdf = phone.waitForEvent("download");
     await ownSheet.click();
     expect((await pdf).suggestedFilename()).toMatch(/releve-.*\.pdf/);
-    await phone.getByRole("button", { name: "Fermer le relevé" }).click();
-    await phone.getByRole("link", { name: /Indisponibilités et remplacements/ }).click();
+    const tabs = phone.getByRole("navigation", { name: "Onglets" });
+    await tabs.getByRole("link", { name: "Messages" }).click();
+    await phone.getByRole("link", { name: "Remplacements" }).click();
     await phone.getByText("Mes disponibilités pour le planning annuel").click();
     await phone.getByLabel("Limiter le calcul à mes disponibilités").check();
     await expect(phone.getByText(/Sans plage, tu ne seras proposé/)).toBeVisible();
@@ -658,8 +679,8 @@ test("coach reaches replacements and personal planning on phone", async ({ page,
 
 test("admin opens the read-only enrollment diagnostic on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/admin/groupes");
-  await page.getByRole("button", { name: "Vérifier les inscriptions" }).click();
+  await page.goto("/groupes");
+  await choose(page, tools, "Vérifier les inscriptions");
   const panel = page.getByRole("dialog");
   await expect(panel.getByText("Personnes provisoires")).toBeVisible();
   await expect(panel.getByText(/Homonymes à examiner/)).toBeVisible();
@@ -672,7 +693,7 @@ test("admin dates a profile, opens its attendance history and registers another 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/groupes");
   await page.getByRole("link", { name: /E2E Online iphone-14/ }).click();
-  await page.getByRole("button", { name: "Dossier individuel" }).first().click();
+  await choose(page, /^E2E01/, "Dossier individuel");
   const panel = page.getByRole("dialog");
   await expect(panel.getByText("Régularité par mois")).toBeVisible();
   await panel.getByText("Gérer les inscriptions").click();
@@ -708,7 +729,7 @@ test("admin puts a swimmer on another group's list for one weekday only", async 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/groupes");
   await page.getByRole("link", { name: /E2E Online iphone-14/ }).click();
-  await page.getByRole("button", { name: "Autre groupe" }).last().click();
+  await choose(page, /^E2E06/, "Ajouter à un autre groupe");
   const panel = page.getByRole("dialog");
   const target = panel.getByLabel("Groupe de destination");
   const choice = target.locator("option").filter({ hasText: "Débutants A" }).first();
@@ -728,12 +749,12 @@ test("admin puts a swimmer on another group's list for one weekday only", async 
 });
 
 test("admin manages capacity, waiting order and a free-place alert", async ({ page }) => {
-  await page.goto("/admin/groupes");
-  await page.getByRole("button", { name: "Nouveau", exact: true }).click();
+  await page.goto("/groupes");
+  await choose(page, "Ajouter", "Un groupe");
   await page.getByLabel("Nom", { exact: true }).fill("Place test");
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
-  await expect(page.getByRole("listitem").filter({ hasText: "Place test" })).toBeVisible();
-  await page.getByRole("button", { name: "Places et essais" }).click();
+  await expect(groupList(page).getByRole("link", { name: /^Place test/ })).toBeVisible();
+  await page.getByRole("link", { name: "Liste d’attente et stages" }).click();
   await page.getByRole("button", { name: /Place test.*Gérer les places/ }).click();
   const panel = page.getByRole("dialog");
   await panel.getByText("Régler la capacité").click();
@@ -746,15 +767,15 @@ test("admin manages capacity, waiting order and a free-place alert", async ({ pa
   await panel.getByLabel("Prénom", { exact: true }).fill("Test");
   await panel.getByRole("button", { name: "Ajouter à la file" }).click();
   await expect(panel.getByText("1 · Test Essai")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Retour aux groupes" }).click();
-  await expect(page.getByText(/Places disponibles avec une file/)).toBeVisible();
-  await page.goto("/profil");
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /Places libres avec une file/ })).toBeVisible();
+  await page.goto("/profil/alertes");
   const name = "Place disponible en liste d’attente";
   await page.getByRole("checkbox", { name }).check();
   await page.getByRole("link", { name }).first().click();
-  await expect(page.getByRole("heading", { name: "Places, attente et essais" })).toBeVisible();
-  await page.goto("/profil");
+  await expect(page).toHaveURL(/\/admin\/inscriptions$/);
+  await expect(page.getByRole("button", { name: /Place test.*Gérer les places/ })).toBeVisible();
+  await page.goto("/profil/alertes");
   await page.getByRole("checkbox", { name }).uncheck();
 });
 
@@ -796,7 +817,7 @@ test("admin opens supervision limits and requires explicit club confirmation", a
 });
 
 test("admin prepares multiple camp days with separate instructors", async ({ page }) => {
-  await page.goto("/admin/groupes");
+  await page.goto("/admin/inscriptions");
   await page.getByRole("button", { name: "Stages", exact: true }).click();
   await page.getByRole("button", { name: "Préparer un stage" }).click();
   await page.getByLabel("Nom du stage").fill("Vacances de test");
@@ -811,7 +832,7 @@ test("admin prepares multiple camp days with separate instructors", async ({ pag
 
 test("admin opens attendance watch thresholds in history", async ({ page }) => {
   await page.goto("/historique");
-  await page.getByRole("button", { name: "Suivi des absences" }).click();
+  await page.getByRole("link", { name: "Absences", exact: true }).click();
   await page.getByText("Seuils d’assiduité du club").click();
   await expect(page.getByLabel("Absences consécutives")).toHaveValue("3");
   await page.getByLabel("Absences excusées", { exact: true }).selectOption("break");
@@ -821,7 +842,7 @@ test("admin opens attendance watch thresholds in history", async ({ page }) => {
 
 test("admin budgets a season and downloads its activity PDF", async ({ page }) => {
   await page.goto("/historique");
-  await page.getByRole("button", { name: "Bilans de saison et PDF" }).click();
+  await page.getByRole("link", { name: "Saison", exact: true }).click();
   await page.getByLabel("Budget de la saison (€)").fill("15000");
   await page.getByRole("button", { name: "Enregistrer le budget" }).click();
   await expect(page.getByText("Suivi des bilans actualisé.")).toBeVisible();
@@ -832,8 +853,7 @@ test("admin budgets a season and downloads its activity PDF", async ({ page }) =
 });
 
 test("calendar requires explicit opt-in and permits immediate revocation", async ({ page }) => {
-  await page.goto("/profil");
-  await page.getByRole("button", { name: "Mon agenda personnel" }).click();
+  await page.goto("/profil/agenda");
   const create = page.getByRole("button", { name: "Créer le lien privé" });
   await expect(create).toBeDisabled();
   await page.getByLabel(/Toute personne ou service/).check();
@@ -856,7 +876,7 @@ test("optional alerts survive denied permission and can be turned off on this de
       value: { permission: "denied", requestPermission: async () => "denied" },
     });
   });
-  await page.goto("/profil");
+  await page.goto("/profil/alertes");
   const messages = page.getByRole("checkbox", { name: "Messages non lus" });
   await expect(messages).not.toBeChecked();
   await messages.check();
@@ -887,12 +907,14 @@ test("verrou local lié à l’appareil, reprise hors ligne et retrait", async (
       defaultBackupEligibility: false,
     },
   });
-  await page.goto(origin + "/profil");
+  await page.goto(origin + "/profil/verrou");
+  const title = page.getByRole("heading", { name: "Verrouillage", exact: true });
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   await button("Activer sur cet appareil").click();
   await expect(button("Verrouiller maintenant")).toBeVisible();
+  await expect(title).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Profil", exact: true })).toHaveCount(0);
+  await expect(title).toHaveCount(0);
   await button("Déverrouiller").click();
   // An open window neither blocks the lock screen nor loses its state.
   await button("Se déconnecter").click();
@@ -900,7 +922,7 @@ test("verrou local lié à l’appareil, reprise hors ligne et retrait", async (
   await expect(dialog).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event("aq:lock")));
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("heading", { name: "Profil", exact: true })).toBeHidden();
+  await expect(title).toBeHidden();
   await button("Déverrouiller").click();
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Annuler" }).click();
@@ -923,7 +945,7 @@ test("appareil perdu et déconnexion d’un compte, après confirmation", async 
     sent.push({ url: new URL(req.url()).pathname, body: req.postDataJSON() });
     return route.fulfill({ json: { ok: true, count: 1 } });
   });
-  await page.goto("/profil");
+  await page.goto("/profil/appareils");
   await page.getByRole("button", { name: "J’ai perdu un appareil" }).click();
   const lost = page.getByRole("dialog", { name: "Effacer tes autres appareils ?" });
   await lost.getByRole("button", { name: "Annuler" }).click();
@@ -988,7 +1010,7 @@ test("abonnement volontaire, préférences et retrait avec service de notificati
       value: { permission: "granted", requestPermission: async () => "granted" },
     });
   }, endpoint);
-  await page.goto("/profil");
+  await page.goto("/profil/alertes");
   await page.getByText("Messages non lus", { exact: true }).first().click();
   await page.getByRole("button", { name: "Autoriser les notifications système" }).click();
   await page.getByRole("button", { name: "Recevoir même application fermée" }).click();
@@ -1003,7 +1025,7 @@ test("abonnement volontaire, préférences et retrait avec service de notificati
 test("right-click removes one or several sessions without a reason and puts them back", async ({
   page,
 }) => {
-  await page.goto("/admin/planning");
+  await page.goto("/planning");
   const session = page
     .getByRole("row", { name: /E2E Retrait desktop/ })
     .getByRole("button")
@@ -1054,7 +1076,7 @@ test("right-click removes one or several sessions without a reason and puts them
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Cette semaine" }).click();
 
-  // A left click still opens the coach's assignment, which offers the same removal.
+  // A left click opens the session beside the week, with the same removal.
   await session.click();
   await page.getByRole("button", { name: "Supprimer la séance" }).click();
   await sheet.getByRole("button", { name: "Annuler" }).click();
@@ -1069,12 +1091,13 @@ test("accounts and groups offer their actions by right-click", async ({ page }) 
   await confirm.getByRole("button", { name: "Annuler" }).click();
 
   await page.goto("/groupes");
-  await page.getByRole("link", { name: /E2E Retrait desktop/ }).click({ button: "right" });
+  const group = groupList(page).getByRole("link", { name: /^E2E Retrait desktop/ });
+  await group.click({ button: "right" });
   await page.mouse.click(5, 5); // outside
   await expect(page.getByRole("menu")).toHaveCount(0);
-  await page.getByRole("link", { name: /E2E Retrait desktop/ }).click({ button: "right" });
+  await group.click({ button: "right" });
   await page.getByRole("menuitem", { name: "Ouvrir le groupe" }).click();
-  await page.getByRole("heading", { name: /E2E01/ }).click({ button: "right" });
+  await page.getByRole("button", { name: /^E2E01/ }).click({ button: "right" });
   await page.getByRole("menuitem", { name: "Archiver" }).click();
   await expect(page.getByRole("dialog", { name: "Archiver ce nageur ?" })).toBeVisible();
 });
@@ -1082,7 +1105,7 @@ test("accounts and groups offer their actions by right-click", async ({ page }) 
 test("the office edits a session, assigns several and reminds a forgotten call", async ({
   page,
 }) => {
-  await page.goto("/admin/planning");
+  await page.goto("/planning");
   const cells = page.getByRole("row", { name: /E2E Bassin desktop/ }).getByRole("button");
   const today = cells.filter({ hasText: "00:00" });
   await today.click({ button: "right" });
@@ -1109,14 +1132,16 @@ test("the office edits a session, assigns several and reminds a forgotten call",
   await expect(page.getByText(/séances? mises? à jour\./)).toBeVisible();
   await expect(today).toContainText("Julien");
   await today.click();
+  const beside = page.getByRole("region", { name: "Séance choisie" });
+  await expect(beside.getByText("Prévoir les palmes")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Modifier l’horaire, le lieu ou la note" }),
+    beside.getByRole("button", { name: "Modifier l’horaire, le lieu ou la note" }),
   ).toBeVisible();
-  await page.keyboard.press("Escape");
 
-  await page.goto("/admin");
+  await page.goto("/");
+  await page.getByRole("button", { name: /Appels oubliés/ }).click();
   await page.getByRole("button", { name: /^Relancer l’équipe E2E Bassin desktop/ }).click();
-  const message = page.getByRole("dialog", { name: "Laisser une consigne" });
+  const message = page.getByRole("dialog", { name: "Écrire à un groupe" });
   await expect(message.getByLabel("Message")).toHaveValue(/reste à terminer/);
   await message.getByRole("button", { name: "Envoyer" }).click();
   await expect(page.getByText("Relance envoyée à l’équipe du groupe.")).toBeVisible();
@@ -1125,13 +1150,15 @@ test("the office edits a session, assigns several and reminds a forgotten call",
     .filter({ hasText: "E2E Bassin desktop" })
     .getByRole("link", { name: "Ouvrir l’appel" })
     .click();
-  await expect(page.getByText("Consignes du groupe (1)")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^1 consigne/ })).toBeVisible();
 });
 
 test("a slot is created on several days at once", async ({ page }) => {
-  await page.goto("/admin/groupes");
-  const group = page.getByRole("listitem").filter({ hasText: "E2E Bassin desktop" });
-  await group.getByRole("button", { name: /Créneaux/ }).click();
+  await page.goto("/groupes");
+  await groupList(page)
+    .getByRole("link", { name: /^E2E Bassin desktop/ })
+    .click();
+  await page.getByRole("tab", { name: /^Créneaux/ }).click();
   await page.getByRole("button", { name: "Ajouter un créneau" }).click();
   const sheet = page.getByRole("dialog", { name: "Nouveau créneau" });
   const save = sheet.getByRole("button", { name: "Enregistrer" });
@@ -1170,9 +1197,9 @@ test("a public holiday is proposed, closes nothing until saved, and the week pri
   await sheet.getByRole("button", { name: "Supprimer" }).click();
   await expect(idea).toBeVisible();
 
-  await page.goto("/admin/planning");
+  await page.goto("/planning");
   const week = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Semaine en PDF" }).click();
+  await page.getByRole("button", { name: "PDF", exact: true }).click();
   expect((await week).suggestedFilename()).toMatch(/^planning-\d{4}-\d\d-\d\d\.pdf$/);
   const sheetPdf = page.waitForEvent("download");
   await page.getByRole("button", { name: /10:00/ }).first().click({ button: "right" });
@@ -1189,12 +1216,13 @@ test("lanes: switched on, set by group and by day, changed for one session, swit
     page.getByRole("group", { name: `Lignes habituelles · ${name}`, exact: true });
   await page.goto("/");
   await expect(card(page, "E2E Lignes")).toBeVisible();
-  await expect(page.getByText(/^Lignes? \d/)).toHaveCount(0);
+  await expect(page.getByText(/Lignes? \d/)).toHaveCount(0);
 
   await page
-    .getByRole("navigation", { name: "Administration" })
-    .getByRole("link", { name: "Lignes d’eau" })
+    .getByRole("navigation", { name: "Navigation principale" })
+    .getByRole("link", { name: "Planning", exact: true })
     .click();
+  await page.getByRole("link", { name: "Lignes d’eau", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Bassins" })).toHaveCount(0);
   await page.getByRole("checkbox", { name: "Utiliser les lignes d’eau" }).check();
   await expect(page.getByLabel("Nom du bassin")).toHaveValue("Piscine municipale");
@@ -1248,7 +1276,7 @@ test("lanes: switched on, set by group and by day, changed for one session, swit
   await page.goto("/");
   await expect(card(page, "E2E Lignes").getByText("Lignes 1 à 3")).toBeVisible();
 
-  await page.goto("/admin/planning");
+  await page.goto("/planning");
   const session = page
     .getByRole("row", { name: /^E2E Lignes desktop/ })
     .getByRole("button", { name: /00:00/ });
@@ -1266,7 +1294,7 @@ test("lanes: switched on, set by group and by day, changed for one session, swit
   await expect(page.locator("header").getByText("Lignes 1 et 2")).toBeVisible();
 
   // One session gives a lane back before its end.
-  await page.goto("/admin/planning");
+  await page.goto("/planning");
   await session.click({ button: "right" });
   await page.getByRole("menuitem", { name: "Lignes d’eau de cette séance" }).click();
   await page.getByRole("button", { name: /^Changer de lignes en cours de séance/ }).click();
@@ -1298,5 +1326,5 @@ test("lanes: switched on, set by group and by day, changed for one session, swit
   await expect(page.getByText("Option désactivée. Tes réglages sont gardés.")).toBeVisible();
   await page.goto("/");
   await expect(card(page, "E2E Lignes")).toBeVisible();
-  await expect(page.getByText(/^Lignes? \d/)).toHaveCount(0);
+  await expect(page.getByText(/Lignes? \d/)).toHaveCount(0);
 });

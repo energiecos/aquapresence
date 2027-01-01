@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { APP, card, phone, row, sessionId } from "./helpers";
+import { APP, card, phone, row, sessionId, synced, take } from "./helpers";
 
 test("roll call of 25 swimmers offline in under 30 s, then sync", async ({ browser }) => {
   const { context, page } = await phone(browser, "camille");
@@ -7,8 +7,7 @@ test("roll call of 25 swimmers offline in under 30 s, then sync", async ({ brows
   await context.setOffline(true);
 
   const t0 = Date.now();
-  await card(page, "E2E Appel").getByRole("button", { name: "Prendre et faire l'appel" }).click();
-  await expect(page).toHaveURL(/\/appel\//);
+  await take(page, "E2E Appel");
   const id = sessionId(page);
   await page.getByRole("button", { name: "Tous présents" }).click();
   for (const n of [1, 2, 3]) await row(page, n).click(); // present → absent
@@ -20,14 +19,14 @@ test("roll call of 25 swimmers offline in under 30 s, then sync", async ({ brows
   await page.getByRole("radio", { name: "Excusé" }).click();
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByLabel("21 présents sur 25")).toBeVisible();
-  await page.getByRole("button", { name: "Terminer l'appel" }).click();
+  await page.getByRole("button", { name: /^Terminer l’appel/ }).click();
   expect(Date.now() - t0).toBeLessThan(30_000);
 
   await expect(card(page, "E2E Appel").getByText("25/25")).toBeVisible();
-  await expect(page.getByText(/en attente/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /en attente/ })).toBeVisible();
 
   await context.setOffline(false);
-  await expect(page.getByText("Synchronisé")).toBeVisible({ timeout: 20_000 });
+  await synced(page);
   const res = await page.request.get(`/api/sessions/${id}/attendance`, APP);
   const { attendance } = (await res.json()) as { attendance: { status: string }[] };
   const count = (s: string) => attendance.filter((a) => a.status === s).length;
@@ -47,16 +46,14 @@ test("two coaches take the same session offline: the second sees the conflict an
   await b.context.setOffline(true);
 
   for (const { page } of [a, b]) {
-    await card(page, "E2E Conflit")
-      .getByRole("button", { name: "Prendre et faire l'appel" })
-      .click();
+    await take(page, "E2E Conflit");
     await page.getByRole("button", { name: "Tous présents" }).click();
   }
   const id = sessionId(b.page);
   await row(b.page, 1).click(); // Julien marks swimmer 1 absent
 
   await a.context.setOffline(false); // first to reach the server keeps the session
-  await expect(a.page.getByText("Synchronisé")).toBeVisible({ timeout: 20_000 });
+  await synced(a.page);
   await b.context.setOffline(false);
 
   await expect(b.page.getByRole("alert")).toContainText("Séance prise en charge par Camille Roche");
@@ -64,7 +61,7 @@ test("two coaches take the same session offline: the second sees the conflict an
     b.page.getByText("Séance encadrée par Camille Roche : lecture seule."),
   ).toBeVisible();
   await b.page.getByRole("button", { name: "Reprendre et renvoyer" }).click();
-  await expect(b.page.getByText("Synchronisé")).toBeVisible({ timeout: 20_000 });
+  await synced(b.page);
   await expect(b.page.getByRole("alert")).toHaveCount(0);
 
   const { attendance } = (await (

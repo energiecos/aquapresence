@@ -15,22 +15,22 @@ Affecter un entraîneur à une séance, verrouiller ou supprimer une séance, cr
 
 ### Où trouver ses rubriques
 
-Sur téléphone, toucher **Gestion**, puis choisir dans la liste en haut de l’écran. Sur ordinateur, les rubriques **Planning**, **Fermetures** et **Export des effectifs** sont dans le menu de gauche.
+**Planning** et **Groupes** sont en bas de l’écran sur téléphone, à gauche sur ordinateur. Les fermetures sont un onglet de **Planning**. L’export des nageurs est dans le menu **⋯** de **Groupes**.
 
 ### Chaque semaine
 
-1. Ouvrir **Planning** et cocher **Sans responsable** pour repérer les séances à pourvoir.
+1. Ouvrir **Planning** et toucher **Sans responsable** pour repérer les séances à pourvoir.
 2. Vérifier les appels non terminés de la semaine passée.
 3. Contrôler les fermetures des deux semaines à venir.
-4. Ouvrir **Suivi des absences** dans **Bilans et exports** et répartir les contacts à prendre.
+4. Ouvrir **Bilans → Absences** et répartir les contacts à prendre.
 
 ## Suivre le planning
 
 ### Lire la semaine
 
-Dans **Gestion → Planning**, les flèches changent de semaine et le champ **Semaine du** mène à une date précise. Chaque séance indique son horaire, son responsable et l’état de son appel. Un cadenas signale un responsable imposé par le bureau. Si le club utilise les lignes d’eau, elles figurent sous l’horaire. « Partagé » signale une ligne prise par deux groupes visibles au même moment.
+Dans **Planning**, les flèches changent de semaine. Toucher les dates, ou **Aller à une date** dans le menu **⋯** sur téléphone, mène à une date précise. Chaque séance indique son horaire, son responsable et l’état de son appel. Un cadenas signale un responsable imposé par le bureau. Si le club utilise les lignes d’eau, elles figurent sous l’horaire. « Partagé » signale une ligne prise par deux groupes visibles au même moment.
 
-Le planning ne montre que les groupes dont on est titulaire ou remplaçant. Si un groupe manque, demander à un administrateur de compléter l’équipe du groupe.
+Le planning ne montre que les groupes dont on est titulaire ou remplaçant. Pour voir tous les groupes, demander à un administrateur la délégation **Lecture de tout le club**.
 
 ### Repérer ce qui demande une action
 
@@ -42,17 +42,17 @@ Les entraîneurs ont sept jours pour corriger un appel. Au-delà, seul un admini
 
 ### Imprimer la semaine
 
-**Semaine en PDF** produit le planning de la semaine affichée. Le document contient le nom des entraîneurs : obtenir leur accord avant un affichage public.
+**PDF** produit le planning de la semaine affichée. Sur téléphone, l’action **Semaine en PDF** est dans le menu **⋯**. Le document contient le nom des entraîneurs : obtenir leur accord avant un affichage public.
 
 ### Faire changer une affectation
 
-Ce compte consulte le planning sans le modifier. Écrire à un administrateur dans **Messages privés** en donnant la date, l’heure, le groupe et le remplaçant proposé. Le remplaçant doit déjà faire partie de l’équipe du groupe.
+Ce compte consulte le planning sans le modifier. Dans **Messages**, toucher **Écrire** puis **Au bureau**, en donnant la date, l’heure, le groupe et le remplaçant proposé. Le remplaçant doit déjà faire partie de l’équipe du groupe.
 
 ## Gérer les fermetures
 
 ### Enregistrer une fermeture
 
-1. Ouvrir **Gestion → Fermetures**, puis **Nouvelle fermeture**.
+1. Ouvrir **Planning → Fermetures**, puis **Nouvelle fermeture**.
 2. Saisir le motif, par exemple « Vidange ».
 3. Choisir le lieu dans la liste. Laissé vide, il ferme tout le club.
 4. Indiquer le début et la fin incluse.
@@ -87,7 +87,7 @@ En bas de **Fermetures**, choisir la **Zone scolaire du club**. **Préparer** re
 
 ### Produire le fichier
 
-Ouvrir **Gestion → Export des effectifs**. Choisir un groupe ou tous ses groupes, puis la date voulue, et télécharger le CSV. Il s’ouvre dans Excel ou LibreOffice.
+Dans **Groupes**, ouvrir le menu **⋯** en haut de l’écran, puis **Exporter les nageurs**. Choisir un groupe ou tous ses groupes, puis la date voulue, et télécharger le CSV. Il s’ouvre dans Excel ou LibreOffice.
 
 Le fichier contient le nom, le prénom, l’année de naissance et le groupe. La date de naissance complète est réservée aux administrateurs.
 
@@ -99,20 +99,20 @@ Il contient des noms d’enfants. Ne l’envoyer qu’à une personne autorisée
 
 ### Lire les bilans de présence
 
-Ouvrir **Bilans et exports**, choisir la période et le groupe. Les retards comptent comme des présences. Un appel oublié fausse le taux : contrôler les appels manquants avant de conclure.
+Ouvrir **Bilans**, choisir la période et le groupe. Les retards comptent comme des présences. Un appel oublié fausse le taux : contrôler les appels manquants avant de conclure.
 
 ### Valider les nageurs à l’essai
 
-Le référent d’un groupe est son titulaire. Il donne son accord dans **Groupes → Nageurs à l’essai**, le président donne le second. Un administrateur peut aussi confier cette validation à ce compte.
+Le référent d’un groupe est son titulaire. Il donne son accord dans **Groupes → Essais**, le président donne le second. Un administrateur peut aussi confier cette validation à ce compte.
 
 ### Traiter les absences répétées
 
-**Suivi des absences** rassemble les nageurs qui dépassent les seuils fixés par le bureau. Ouvrir **Contact et relance**, choisir le résultat, la date et une éventuelle relance. Aucun message n’est envoyé automatiquement.
+**Bilans → Absences** rassemble les nageurs qui dépassent les seuils fixés par le bureau. Ouvrir **Contact et relance**, choisir le résultat, la date et une éventuelle relance. Aucun message n’est envoyé automatiquement.
 
 ### Partager les entraînements
 
-Dans **Cahier d’entraînement**, ajouter les séances types utiles à toute l’équipe, avec un PDF, une image ou un document si besoin. Tous les comptes peuvent les lire. Chacun modifie seulement les siennes, et un administrateur peut toutes les corriger.
+Dans **Cahier**, ajouter les séances types utiles à toute l’équipe, avec un PDF, une image ou un document si besoin. Tous les comptes peuvent les lire. Chacun modifie seulement les siennes, et un administrateur peut toutes les corriger.
 
 ### Préparer la rentrée
 
-Quand le bureau a ouvert la préparation, **Planning → Mes avis de rentrée** permet de proposer un maintien, une progression, une attente ou un départ pour chaque nageur. Le bureau garde la décision finale.
+Quand le bureau a ouvert la préparation, **Mon profil → Mes avis de rentrée** permet de proposer un maintien, une progression, une attente ou un départ pour chaque nageur. Le bureau garde la décision finale.

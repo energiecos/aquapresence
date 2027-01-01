@@ -8,7 +8,7 @@ import {
 } from "@aquapresence/shared";
 
 export const PERIOD_KINDS = [
-  { id: "day", label: "Séance (un jour)" },
+  { id: "day", label: "Un jour" },
   { id: "week", label: "Semaine" },
   { id: "fortnight", label: "Quinzaine" },
   { id: "month", label: "Mois" },

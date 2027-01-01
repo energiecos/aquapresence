@@ -13,8 +13,9 @@ import { Async, ErrorNote } from "./ui";
 
 type Team = Data["groups"][number];
 const available = (g: Team) => g.limit && g.peak < g.limit.maximum;
-export function usePlaces() {
+export function usePlaces(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ["admin", "places"],
     queryFn: () => api<Data>("/api/admin/places"),
     refetchInterval: 60000,
@@ -22,16 +23,12 @@ export function usePlaces() {
     gcTime: 0,
   });
 }
-export function Places({ back }: { back: () => void }) {
+export function Places() {
   const query = usePlaces();
   const [chosen, select] = useState("");
   const [message, tell] = useState("");
   return (
     <div className="space-y-4">
-      <Button variant="secondary" onClick={back}>
-        Retour aux groupes
-      </Button>
-      <h2 className="text-xl font-bold">Places, attente et essais</h2>
       <p className="text-sm text-muted">
         L’effectif inclut les nageurs à l’essai. Le maximum prévu tient compte des inscriptions
         datées. Une place libérée ne déclenche aucune inscription automatique.

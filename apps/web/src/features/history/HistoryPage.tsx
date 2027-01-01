@@ -1,10 +1,10 @@
-import { SeasonReports } from "./SeasonReports";
-import { Watch } from "./Watch";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import {
   addDays,
+  canAccess,
   dateSchema,
   idSchema,
+  overviewSchema,
   validReportRange,
   statsResponseSchema,
   swimmerStatsResponseSchema,
@@ -13,26 +13,26 @@ import {
 } from "@aquapresence/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
+import { Icon } from "../../components/ui/Icon";
 import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
-import { TabButton } from "../../components/ui/TabButton";
 import { useActiveGroups, useCoaches, useHistoryTables } from "../../db/repository";
 import { api, ApiError } from "../../lib/api";
+import { useAdminQuery } from "../admin/query";
 import { useAuth } from "../auth/AuthContext";
-import { computeHistory, personalWeeks, weekOf, type Week } from "./compute";
+import { ExportSheet } from "../exports/ExportSheet";
+import { PageHeader } from "../layout/PageHeader";
+import { byGroup, computeHistory, personalWeeks, summarize, weekOf, type Week } from "./compute";
 import { PeriodPicker } from "./PeriodPicker";
 import { rangeOf, type Period } from "./period";
-import { AttendanceReport } from "./AttendanceReport";
+import { AttendanceReport, pct } from "./AttendanceReport";
 import { Matrix, SessionList, SwimmerTable } from "./views";
 
 const LOCAL_DAYS = 30; // the phone keeps J-30 → J+7 (sync.ts); older periods come from the server
-const SCOPES = [
-  { id: "club", label: "Tout le club" },
-  { id: "mine", label: "Mes séances encadrées" },
-] as const;
 const VIEWS = [
-  { id: "sessions", label: "Séances" },
+  { id: "sessions", label: "Liste" },
   { id: "matrix", label: "Matrice" },
   { id: "swimmers", label: "Nageurs" },
 ] as const;
@@ -95,14 +95,16 @@ function HistoryContent() {
   const today = toParisDate(new Date().toISOString());
   const groups = useActiveGroups();
   const coaches = useCoaches();
-  const [scope, setScope] = useState<(typeof SCOPES)[number]["id"]>("club");
+  const club = canAccess(user, "club");
+  const [own, setOwn] = useState(false); // only the sessions this account ran
+  const [exporting, setExporting] = useState(false);
   const [params] = useSearchParams();
   const day = dateSchema.safeParse(params.get("day"));
   const group = idSchema.safeParse(params.get("groupId"));
   const [groupId, setGroupId] = useState(group.success ? group.data : "");
   const [coachFilter, setCoachFilter] = useState("");
   const [period, setPeriod] = useState<Period>({
-    kind: day.success ? "day" : "month",
+    kind: day.success ? "day" : "season",
     ref: day.success ? day.data : today,
     custom: { from: addDays(today, -30), to: today },
   });
@@ -112,20 +114,23 @@ function HistoryContent() {
 
   const { from, to } = rangeOf(period);
   const valid = validReportRange({ from, to });
-  const coachId = scope === "mine" ? (user?.id ?? "") : coachFilter;
+  const coachId = own ? (user?.id ?? "") : coachFilter;
   const isLocal = from >= addDays(today, -LOCAL_DAYS);
 
-  const tables = useHistoryTables(from, to, valid && isLocal);
+  // The device only holds the last days: an older period still lists those it covers.
+  const listFrom = isLocal ? from : addDays(today, -LOCAL_DAYS);
+  const listed = valid && to >= listFrom;
+  const tables = useHistoryTables(listFrom, to, listed);
   const local = useMemo(
     () =>
       tables &&
       computeHistory(tables, {
-        from,
+        from: listFrom,
         to,
         groupId: groupId || undefined,
         coachId: coachId || undefined,
       }),
-    [tables, from, to, groupId, coachId],
+    [tables, listFrom, to, groupId, coachId],
   );
   const teamKey = [user?.id, user?.role, ...groups.map((g) => g.id)].join("|");
   const remote = useRemote(from, to, groupId, coachId, valid && !isLocal, teamKey);
@@ -182,133 +187,175 @@ function HistoryContent() {
     }
   };
 
+  const { rate, sessions: calls } = summarize(weeks ?? []);
+  const board = useAdminQuery(["overview"], "/overview", overviewSchema, club);
+  const teams = byGroup(swimmers);
+
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Historique</h1>
-      <Watch />
-      <SeasonReports key={user?.id} teamKey={teamKey} />
-      {user?.role === "coach" && (
-        <p className="mb-4 text-sm text-muted">
-          Consultation et export limités aux groupes où tu es titulaire ou remplaçant.
-        </p>
-      )}
-      <div role="tablist" aria-label="Portée" className="mb-4 grid grid-cols-2 gap-2">
-        {SCOPES.map((s) => (
-          <TabButton key={s.id} active={scope === s.id} onClick={() => setScope(s.id)}>
-            {user?.role === "coach" && s.id === "club" ? "Mes groupes" : s.label}
-          </TabButton>
-        ))}
-      </div>
-
-      <Card className="mb-4 grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Select label="Groupe" value={groupId} onChange={(e) => setGroupId(e.target.value)}>
-          <option value="">
-            {user?.role === "coach" ? "Tous mes groupes" : "Tous les groupes"}
-          </option>
-          {groups.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-            </option>
-          ))}
-        </Select>
-        {scope === "club" && (
-          <Select
-            label="Entraîneur"
-            value={coachFilter}
-            onChange={(e) => setCoachFilter(e.target.value)}
-          >
-            <option value="">Tous les entraîneurs</option>
-            {coaches.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.displayName}
-              </option>
-            ))}
-          </Select>
-        )}
-        <div className="md:col-span-2 xl:col-span-1">
+      <PageHeader>
+        <Button
+          variant="secondary"
+          className="max-sm:min-h-11 max-sm:px-3 max-sm:text-sm"
+          onClick={() => setExporting(true)}
+        >
+          <Icon name="download" /> Exporter
+        </Button>
+      </PageHeader>
+      <div className="mb-4 space-y-2 lg:flex lg:flex-wrap lg:items-center lg:gap-2 lg:space-y-0">
+        <div className="flex flex-wrap items-center gap-2">
           <PeriodPicker value={period} onChange={setPeriod} />
         </div>
-      </Card>
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+          <select
+            className="chip max-w-full"
+            aria-label="Groupe"
+            value={groupId}
+            onChange={(e) => setGroupId(e.target.value)}
+          >
+            <option value="">{club ? "Tous les groupes" : "Tous mes groupes"}</option>
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+          {!own && (
+            <select
+              className="chip max-w-full"
+              aria-label="Entraîneur"
+              value={coachFilter}
+              onChange={(e) => setCoachFilter(e.target.value)}
+            >
+              <option value="">Tous les entraîneurs</option>
+              {coaches.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.displayName}
+                </option>
+              ))}
+            </select>
+          )}
+          <button type="button" className="chip" aria-pressed={own} onClick={() => setOwn(!own)}>
+            Mes séances encadrées
+          </button>
+        </div>
+      </div>
 
-      {valid && (
-        <Link
-          to={"/exports?" + new URLSearchParams({ from, to, groupId, coachId })}
-          className="mb-4 inline-flex min-h-11 items-center font-semibold text-brand"
-        >
-          Exporter les présences de cette sélection {selected ? "(groupe entier)" : ""} ›
-        </Link>
-      )}
       {!valid ? null : !isLocal && remote.isError ? (
-        <Card role="alert" className="text-danger">
-          {offline
-            ? "Hors ligne : les périodes de plus de 30 jours demandent une connexion. Choisis une période récente ou reviens en ligne."
-            : remote.error.message}
+        <Card role="alert" className="space-y-3">
+          <p className="font-medium text-danger">
+            {offline
+              ? "Hors ligne : les périodes de plus de 30 jours demandent une connexion."
+              : remote.error.message}
+          </p>
+          <Button
+            variant="secondary"
+            onClick={() =>
+              setPeriod({
+                ...period,
+                kind: "custom",
+                custom: { from: addDays(today, -LOCAL_DAYS), to: today },
+              })
+            }
+          >
+            Voir les 30 derniers jours
+          </Button>
         </Card>
       ) : !weeks ? (
         !isLocal && remote.isPending ? (
           <p className="text-muted">Chargement…</p>
         ) : null
       ) : (
-        <div className="space-y-4">
-          <Card className="space-y-4">
-            <div className="grid gap-3 md:grid-cols-2 md:items-center">
-              <div>
-                <h2 className="text-xl font-bold">Bilan de présence</h2>
-                <p className="text-sm text-muted">
-                  Taux calculés sur les appels terminés avec pointages.
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            <Card className="space-y-4">
+              <div className="flex items-end justify-between gap-3">
+                <div>
+                  <h2 className="text-sm text-muted">Taux de présence</h2>
+                  <p className="text-4xl font-bold tabular-nums">{pct(rate)}</p>
+                </div>
+                <p className="text-right text-sm text-muted">
+                  {calls} appel{calls > 1 ? "s" : ""} terminé{calls > 1 ? "s" : ""}
+                  {!!provisional && (
+                    <span className="block text-warn">{provisional} en cours, non compté(s)</span>
+                  )}
                 </p>
-                {!!provisional && (
-                  <p className="text-sm text-warn">
-                    {provisional} appel(s) provisoire(s) hors bilan collectif.
-                  </p>
-                )}
               </div>
+              {teams.length > 1 && (
+                <ul className="space-y-2" aria-label="Taux par groupe">
+                  {teams.map((g) => (
+                    <li key={g.id} className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        className="min-h-8 min-w-0 flex-1 truncate text-left font-medium hover:text-brand"
+                        onClick={() => setGroupId(g.id)}
+                      >
+                        {g.name}
+                      </button>
+                      <span className="h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-soft sm:w-40">
+                        <span
+                          className="block h-full bg-brand"
+                          style={{ width: `${g.rate * 100}%` }}
+                        />
+                      </span>
+                      <span className="w-12 shrink-0 text-right font-semibold tabular-nums">
+                        {pct(g.rate)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-sm text-muted">
+                Appels terminés avec pointages. Les retards comptent comme présences.
+              </p>
+            </Card>
+            <Card className="space-y-4">
               <Select
-                label="Suivi de la régularité"
+                label="Régularité"
                 value={selected?.swimmerId ?? ""}
                 onChange={(e) => setSelectedId(e.target.value)}
               >
-                <option value="">Bilan collectif</option>
+                <option value="">Tous ensemble</option>
                 {swimmers.map((s) => (
                   <option key={s.swimmerId} value={s.swimmerId}>
                     {s.lastName} {s.firstName} · {s.groupName}
                   </option>
                 ))}
               </Select>
-            </div>
-            {selected && !isLocal && personal.isError ? (
-              <p role="alert" className="text-danger">
-                {personal.error.message}
-              </p>
-            ) : chartWeeks ? (
-              <AttendanceReport weeks={chartWeeks} threshold={threshold} individual={!!selected} />
-            ) : (
-              <p>Chargement…</p>
-            )}
-          </Card>
-
-          {!isLocal && (
-            <Card className="text-muted">
-              Période de plus de 30 jours : chiffres du serveur. La liste des séances et la matrice
-              ne sont disponibles que pour les 30 derniers jours.
+              {selected && !isLocal && personal.isError ? (
+                <p role="alert" className="text-danger">
+                  {personal.error.message}
+                </p>
+              ) : chartWeeks ? (
+                <AttendanceReport
+                  weeks={chartWeeks}
+                  threshold={threshold}
+                  individual={!!selected}
+                />
+              ) : (
+                <p>Chargement…</p>
+              )}
             </Card>
-          )}
+          </div>
 
-          {isLocal ? (
-            <div role="tablist" aria-label="Vue" className="grid grid-cols-3 gap-2">
-              {VIEWS.map((v) => (
-                <TabButton key={v.id} active={view === v.id} onClick={() => setView(v.id)}>
-                  {v.label}
-                </TabButton>
-              ))}
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-bold">{view === "swimmers" ? "Nageurs" : "Séances"}</h2>
+              <div role="group" aria-label="Affichage du détail" className="segments">
+                {VIEWS.map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    aria-pressed={view === v.id}
+                    onClick={() => setView(v.id)}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          ) : (
-            <h2 className="text-xl font-bold">Détail par nageur</h2>
-          )}
-
-          <div role={isLocal ? "tabpanel" : undefined}>
-            {(!isLocal || view === "swimmers") && (
-              <div className="space-y-3">
+            {view === "swimmers" ? (
+              <>
                 <div className="max-w-48">
                   <Input
                     label="Seuil d'alerte (%)"
@@ -321,18 +368,49 @@ function HistoryContent() {
                   />
                 </div>
                 <SwimmerTable swimmers={swimmers} threshold={threshold} showGroup={!groupId} />
-              </div>
-            )}
-            {view !== "swimmers" &&
-              (isLocal && local ? (
-                view === "sessions" ? (
+              </>
+            ) : (
+              <>
+                {!isLocal && (
+                  <p className="text-sm text-muted">
+                    Le détail des séances couvre les 30 derniers jours, conservés sur cet appareil.
+                  </p>
+                )}
+                {!listed || !local ? null : view === "sessions" ? (
                   <SessionList rows={local.rows} today={today} />
                 ) : (
                   <Matrix matrix={local.matrix} showGroup={!groupId} />
-                )
-              ) : null)}
-          </div>
+                )}
+              </>
+            )}
+          </section>
+
+          {!!board.data?.coaches.length && (
+            <details>
+              <summary className="cursor-pointer py-2 text-lg font-bold">
+                Séances encadrées par entraîneur · saison {board.data.season?.label}
+              </summary>
+              <ul className="list mt-2">
+                {board.data.coaches.map((c) => (
+                  <li key={c.coachId} className="line justify-between">
+                    <span className="font-semibold">{c.displayName}</span>
+                    <span className="text-sm text-muted">
+                      {c.sessions} séance(s) · {c.rollCallsDone} appel(s) fait(s)
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
+      )}
+      {exporting && (
+        <ExportSheet
+          groupId={groupId}
+          coachId={coachId}
+          period={period}
+          onClose={() => setExporting(false)}
+        />
       )}
     </>
   );

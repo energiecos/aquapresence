@@ -1,6 +1,7 @@
 // Write-access control: delegates every decision to shared/assignment.ts. Called by routes AND /sync/push.
 import {
   appliesToTeam,
+  canAccess,
   checkAction,
   type AssignmentAction,
   type AssignmentSession,
@@ -62,9 +63,25 @@ export function scopedGroups(db: DbLike, user: AssignmentUser, requested?: strin
   return requested;
 }
 
-/** Groups whose sessions a delegate sees and removes in the planning; undefined = all (admin). */
+/** What someone may read: the whole club with the « club » right (undefined = all), else their teams. */
+export const visibleGroups = (
+  db: DbLike,
+  user: AssignmentUser & Delegation,
+  requested?: string[],
+) =>
+  canAccess(user, "club")
+    ? requested?.length
+      ? requested
+      : undefined
+    : scopedGroups(db, user, requested);
+
+/** Groups whose sessions a delegate removes from the planning; undefined = all (admin). */
 export const planningGroups = (db: DbLike, user: AssignmentUser & Delegation) =>
   scopedGroups(db, user)?.filter((id) => appliesToTeam(user, id));
+
+/** Reading one group: its team, or the « club » right. Writing always goes through requireTeam. */
+export const requireVisible = (db: DbLike, user: AssignmentUser & Delegation, id: string) =>
+  canAccess(user, "club") ? undefined : requireTeam(db, user, id);
 
 export function requireTeam(db: DbLike, user: AssignmentUser, id: string) {
   if (user.role === "admin") return;

@@ -91,6 +91,14 @@ describe("request limits", () => {
     expect(statuses).toEqual([...Array(10).fill(200), 429]);
   });
 
+  it("refused callers do not use up the manual copies of the administrators", async () => {
+    const { app, coachCookie } = await adminWorld();
+    const run = () => post(app, "/api/admin/backup-schedule/run", {}, coachCookie);
+    const statuses = [];
+    for (let i = 0; i < 6; i++) statuses.push((await run()).statusCode);
+    expect(statuses).toEqual(Array(6).fill(403));
+  });
+
   it("printed documents are limited", async () => {
     const { app, coachCookie, addSession, coach } = await adminWorld();
     const url = `/api/sessions/${addSession(0, { coachId: coach.id })}/sheet.pdf`;

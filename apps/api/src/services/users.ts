@@ -61,7 +61,7 @@ function setDelegation(db: DbLike, user: typeof users.$inferSelect, input: Deleg
   )
     throw new AppError(
       "VALIDATION_ERROR",
-      "La trésorerie, les fermetures et les annonces concernent tout le club. Retire ces droits ou la restriction de groupes.",
+      "Certains de ces droits portent sur tout le club : retire-les, ou retire la restriction de groupes.",
     );
   const needed =
     user.role === "coach" &&

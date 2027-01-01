@@ -8,16 +8,16 @@ Ouvrir **Aujourd’hui** avec du réseau et attendre **Synchronisé**. L’appli
 
 ### Faire l’appel
 
-1. Toucher **Prendre et faire l’appel**, ou **Faire l’appel** si la séance est déjà à son nom.
+1. Toucher **Prendre** si la séance est libre, puis **Faire l’appel**.
 2. Toucher un nom pour passer de présent à absent. **Tous présents** remplit la liste d’un coup.
 3. Toucher **…** à droite du nom pour un retard, une excuse, un commentaire ou le contact d’urgence.
-4. Toucher **Terminer l’appel**, puis attendre **Synchronisé** au retour du réseau.
+4. Toucher **Terminer**, en bas de l’écran, puis attendre **Synchronisé** au retour du réseau.
 
 ### En cas de besoin
 
-- **Erreur de saisie** · **Annuler**, en haut de l’appel, revient en arrière.
+- **Erreur de saisie** · la flèche, en bas à gauche de l’appel, revient en arrière.
 - **Accident** · appeler d’abord les secours, au 15 ou au 112. Ensuite, toucher **…** à droite du nom, puis le numéro du contact.
-- **Je ne peux pas venir** · **Messages**, puis **Remplacements** et **Déclarer une indisponibilité**.
+- **Je ne peux pas venir** · **Messages → Remplacements**, puis **Déclarer une indisponibilité**.
 - **Téléphone perdu** · prévenir aussitôt un administrateur, qui déconnecte l’appareil.
 - **Séance absente ou mal attribuée** · prévenir le bureau avant d’en créer une autre.
 
@@ -29,9 +29,9 @@ Un entraîneur voit les groupes dont il est titulaire ou remplaçant : leurs nag
 
 ### Vérifier le programme
 
-Dans **Aujourd’hui**, choisir la date et vérifier le groupe, le lieu, l’horaire et le responsable. Le cours remonte en haut de l’écran 30 minutes avant son début.
+Dans **Aujourd’hui**, choisir le jour et vérifier le groupe, l’horaire et le responsable. Sa prochaine séance est en grand, en haut de l’écran. Dans les 30 minutes avant le début, et pendant le cours, toutes celles à faire y remontent.
 
-**Planning** affiche les sept prochains jours. Cocher **Inclure les autres séances de mes groupes** pour voir celles des collègues.
+**Planning** affiche les sept prochains jours. Toucher **Toutes celles de mes groupes** pour voir celles des collègues.
 
 ### Si une séance manque
 
@@ -39,7 +39,7 @@ Vérifier le jour choisi, l’indicateur **Synchronisé** et les fermetures anno
 
 ### Créer une séance ponctuelle
 
-Dans **Aujourd’hui**, le bouton **Séance** en ajoute une pour un de ses groupes, aujourd’hui ou plus tard. Choisir le lieu dans la liste proposée. L’application refuse une séance qui en chevauche une autre du même groupe, ou qui tombe pendant une fermeture. Le motif s’affiche dès que le lieu et l’heure sont choisis. Quand tout le club est fermé la journée entière, le bouton n’apparaît pas.
+Dans **Aujourd’hui**, le bouton **+** en haut de l’écran ajoute une séance pour un de ses groupes, aujourd’hui ou plus tard. Choisir le lieu dans la liste proposée. L’application refuse une séance qui en chevauche une autre du même groupe, ou qui tombe pendant une fermeture. Le motif s’affiche dès que le lieu et l’heure sont choisis. Quand tout le club est fermé la journée entière, le bouton n’apparaît pas.
 
 ### Trouver ses lignes d’eau
 
@@ -53,7 +53,7 @@ Quand le bureau ferme un lieu, ses séances disparaissent du planning et leur ap
 
 ### Saisir les présences
 
-Chercher le nom, puis toucher la ligne pour basculer entre présent et absent. Le bouton **…** ou un appui long donne accès au retard, à l’excuse, au commentaire et au contact d’urgence.
+Toucher la ligne d’un nageur pour basculer entre présent et absent. La loupe, au-dessus de la liste, retrouve un nom. Le bouton **…** ou un appui long donne accès au retard, à l’excuse, au commentaire et au contact d’urgence.
 
 **Tous présents** gagne du temps si presque tout le groupe est là. Corriger ensuite les exceptions. Ne jamais écrire d’information médicale.
 
@@ -65,7 +65,7 @@ Le bureau peut inscrire un nageur dans un deuxième groupe pour certains jours. 
 
 Pour un nouveau venu, ou pour tester un nageur dans le groupe du dessus :
 
-1. Dans l’appel, toucher **Ajouter un nageur à l’essai**.
+1. Dans l’appel, ouvrir le menu **⋯** en haut de l’écran, puis **Ajouter un nageur à l’essai**.
 2. Garder **Nouveau au club** et saisir son nom, ou choisir un nageur d’un autre de ses groupes.
 3. Toucher **Ajouter**, puis le pointer dans la partie **À l’essai**, sous la liste.
 
@@ -75,19 +75,23 @@ Pour envoyer un nageur vers un groupe d’un collègue, toucher **…** à droit
 
 ### Retrouver les nageurs restants
 
-**Reste à pointer** n’affiche que les nageurs sans marque. Une ligne reste visible après la saisie, pour corriger si besoin. Toucher de nouveau le bouton pour revoir toute la liste.
+**À pointer** n’affiche que les nageurs sans marque. Une ligne reste visible après la saisie, pour corriger si besoin. **Tous** revient à la liste entière.
 
 ### Corriger une erreur
 
-**Annuler** retire la dernière saisie. Le toucher plusieurs fois remonte plus loin, même après **Tous présents**. Il agit sur les saisies faites depuis l’ouverture de l’appel, avec ou sans réseau.
+La flèche, en bas à gauche, retire la dernière saisie. La toucher plusieurs fois remonte plus loin, même après **Tous présents**. Elle agit sur les saisies faites depuis l’ouverture de l’appel, avec ou sans réseau.
 
 ### Lire l’écran au soleil
 
-**Affichage bassin** agrandit le texte, renforce le contraste et place la liste avant les messages. Penser à lire les consignes, placées alors sous la liste. Le choix est gardé sur ce téléphone.
+Le bouton soleil, en haut de l’appel, active **Affichage bassin** : texte plus grand et contraste renforcé. Le choix est gardé sur ce téléphone.
+
+### Lire les consignes
+
+Une ligne au-dessus des noms annonce les consignes, la note du bureau et l’entraînement. La toucher pour tout lire.
 
 ### Terminer l’appel
 
-Choisir **Terminer l’appel**. Si des nageurs restent sans marque, l’application propose de les noter absents : vérifier leur nombre avant de confirmer. Tant que l’appel n’est pas terminé, il apparaît comme **Incomplète** et ne compte ni dans les bilans ni dans les heures.
+Toucher **Terminer**. Le bouton indique le nombre de nageurs pointés. Si des nageurs restent sans marque, l’application propose de les noter absents : vérifier leur nombre avant de confirmer. Tant que l’appel n’est pas terminé, il apparaît comme **Incomplète** et ne compte ni dans les bilans ni dans les heures.
 
 ### Corriger après la séance
 
@@ -113,7 +117,7 @@ Le bureau peut limiter le nombre de groupes et de nageurs par entraîneur, les g
 
 ### Imprimer la feuille
 
-Au bas de l’appel, choisir **Feuille d’appel à imprimer**. Une connexion est nécessaire : préparer la feuille avant de partir. Sur un iPhone avec l’application installée, toucher ensuite **Imprimer ou partager le PDF**. Les marques déjà saisies sont cochées et trois lignes libres servent aux nouveaux venus.
+Dans l’appel, ouvrir le menu **⋯**, puis **Feuille d’appel à imprimer**. Une connexion est nécessaire : préparer la feuille avant de partir. Sur un iPhone avec l’application installée, toucher ensuite **Imprimer ou partager le PDF**. Les marques déjà saisies sont cochées et trois lignes libres servent aux nouveaux venus.
 
 ### Reporter l’appel
 
@@ -125,11 +129,11 @@ Saisir les présences dans l’application dans les sept jours. Seul l’appel e
 
 ### Enrichir le cahier du club
 
-Ouvrir **Planning**, puis **Cahier d’entraînement**. **Nouvelle séance type** demande un titre et un contenu. Tous les entraîneurs peuvent la lire. Seuls son auteur et les administrateurs peuvent la modifier. Le cahier demande une connexion.
+Ouvrir **Cahier**, dans **Plus** sur téléphone. **Nouvelle** crée une séance type, avec un titre et un contenu. Tous les entraîneurs peuvent la lire. Seuls son auteur et les administrateurs peuvent la modifier. Le cahier demande une connexion.
 
 ### Joindre un PDF ou un autre document
 
-Dans **Nouvelle séance type** ou **Modifier**, partie **Documents**, choisir un ou plusieurs fichiers, puis **Enregistrer**. Un document suffit : le contenu écrit devient facultatif.
+Dans la séance type, partie **Documents**, choisir un ou plusieurs fichiers, puis **Enregistrer**. Un document suffit : le contenu écrit devient facultatif.
 
 - **Formats acceptés** · PDF, images JPEG ou PNG, Word, Excel, PowerPoint et LibreOffice récents. Enregistrer un ancien fichier en PDF.
 - **Limites** · 5 Mo par document, cinq documents par séance type, 24 Mo pour tout le cahier. L’espace utilisé est indiqué en bas de page.
@@ -138,11 +142,11 @@ Toucher un document pour le lire. Sur ordinateur, le PDF s’ouvre dans l’appl
 
 ### Utiliser une séance type
 
-Ouvrir l’appel, puis **Préparer l’entraînement** en bas de page. Choisir une séance type et toucher **Utiliser cette séance type**. Adapter le texte, puis **Enregistrer**. On peut aussi écrire directement.
+Ouvrir l’appel, puis le menu **⋯** et **Préparer l’entraînement**. Choisir une séance type et toucher **Utiliser cette séance type**. Adapter le texte, puis **Enregistrer**. On peut aussi écrire directement.
 
-Le texte est copié dans la séance et se lit dans **Entraînement**, même sans réseau. Modifier le texte du cahier ne change pas les séances déjà préparées.
+Le texte est copié dans la séance. Il se lit en touchant la ligne au-dessus des noms, même sans réseau. Modifier le texte du cahier ne change pas les séances déjà préparées.
 
-Les documents de la séance type sont joints à la séance. Ils s’ouvrent depuis **Entraînement**, dans l’appel. L’application garde sur l’appareil ceux des sept prochains jours : la mention **hors ligne** indique qu’un document s’ouvrira sans réseau. Synchroniser l’application avant de partir. Un document retiré du cahier disparaît aussi des séances.
+Les documents de la séance type sont joints à la séance. Ils s’ouvrent au même endroit. L’application garde sur l’appareil ceux des sept prochains jours : la mention **hors ligne** indique qu’un document s’ouvrira sans réseau. Synchroniser l’application avant de partir. Un document retiré du cahier disparaît aussi des séances.
 
 ### Garder un bon entraînement
 
@@ -158,7 +162,7 @@ Le responsable de la séance et les administrateurs, avec les mêmes délais que
 
 ### Prendre une séance libre
 
-Choisir **Prendre et faire l’appel**. Avec une saisie hors connexion, attendre **Synchronisé** pour être sûr que personne d’autre ne l’a prise.
+Dans **Aujourd’hui**, toucher **Prendre**. Avec une saisie hors connexion, attendre **Synchronisé** pour être sûr que personne d’autre ne l’a prise.
 
 ### Reprendre la séance d’un collègue
 
@@ -166,7 +170,7 @@ Convenir du remplacement ensemble, puis choisir **Reprendre**. Une séance avec 
 
 ### Rendre une séance
 
-Choisir **Rendre** si le bouton est proposé, et prévenir l’équipe. La séance redevient libre.
+Ouvrir le menu **⋯** de la séance, choisir **Rendre la séance** si l’action est proposée, et prévenir l’équipe. La séance redevient libre.
 
 ## Prévoir une absence
 
@@ -184,11 +188,11 @@ Dans **Mes indisponibilités**, choisir **Vérifier les séances**, comparer la 
 
 ### Répondre à une demande
 
-Les demandes reçues allument la pastille de **Messages**. Accepter ou décliner, puis vérifier le planning. Annuler une indisponibilité conserve les remplacements déjà attribués.
+Les demandes reçues allument la pastille de **Messages**. Elles sont dans l’onglet **Remplacements**. Accepter ou décliner, puis vérifier le planning. Annuler une indisponibilité conserve les remplacements déjà attribués.
 
 ### Déclarer ses disponibilités de l’année
 
-Dans **Planning → Indisponibilités et remplacements**, déplier **Mes disponibilités pour le planning annuel**. Choisir la saison, activer la limitation et ajouter ses jours et ses heures. Ajouter ses préférences si besoin, puis enregistrer.
+Dans **Messages → Remplacements**, déplier **Mes disponibilités pour le planning annuel**. Choisir la saison, activer la limitation et ajouter ses jours et ses heures. Ajouter ses préférences si besoin, puis enregistrer.
 
 Une limitation active sans aucune plage signifie « indisponible toute la saison ». Ces informations servent au calcul du planning et ne déplacent aucun cours publié. Les autres entraîneurs ne les voient pas.
 
@@ -196,15 +200,15 @@ Une limitation active sans aucune plage signifie « indisponible toute la saison
 
 ### Retrouver un nageur
 
-En haut de **Groupes**, saisir un nom, un prénom ou un groupe. La liste donne le groupe de chaque nageur trouvé, parmi ceux que le compte peut voir. Toucher une ligne ouvre sa fiche.
+En haut de **Groupes**, saisir un nom, un prénom ou un groupe. La liste donne le groupe de chaque nageur trouvé, parmi ceux que le compte peut voir. Toucher une ligne ouvre son groupe.
 
 ### Ajouter ou corriger une fiche
 
-Dans **Groupes**, ouvrir le groupe puis **Nageurs**. Chercher la personne avant tout ajout. Un nageur ajouté par un entraîneur est à l’essai jusqu’à sa validation. **Modifier** corrige le nom, le prénom ou l’année de naissance. Le bureau gère les dates complètes, le contact d’urgence et les fiches avec des dates d’inscription.
+Dans **Groupes**, ouvrir le groupe. Chercher la personne avant tout ajout, puis utiliser le bouton **+**. Un nageur ajouté par un entraîneur est à l’essai jusqu’à sa validation. Pour corriger, toucher le nageur, puis **Modifier la fiche** : on y change le nom, le prénom ou l’année de naissance. Le bureau gère les dates complètes, le contact d’urgence et les fiches avec des dates d’inscription.
 
 ### Archiver ou supprimer
 
-**Archiver** retire la personne de l’appel et garde son historique. **Supprimer** sert aux erreurs de création : un entraîneur ne peut supprimer que les fiches qu’il a créées. En cas d’erreur, un administrateur peut restaurer la fiche. Ne pas en recréer une identique avant.
+Toucher le nageur ouvre ses actions. **Archiver** le retire de l’appel et garde son historique. **Supprimer** sert aux erreurs de création : un entraîneur ne peut supprimer que les fiches qu’il a créées. En cas d’erreur, un administrateur peut restaurer la fiche. Ne pas en recréer une identique avant.
 
 ### Le contact d’urgence
 
@@ -212,17 +216,17 @@ Pendant l’appel, un téléphone à côté du nom ou le bouton **…** l’affi
 
 ### Lire un dossier individuel
 
-**Dossier individuel**, sous le nom, montre les inscriptions et la régularité par mois dans ses groupes. Il demande une connexion.
+Toucher le nageur, puis **Dossier individuel**, montre les inscriptions et la régularité par mois dans ses groupes. Il demande une connexion.
 
 ### Changer un nageur de groupe
 
-Dans **Groupes**, ouvrir le groupe, puis toucher **Déplacer** sous le nom et choisir le nouveau groupe. Le nageur y est d’abord à l’essai. Il quitte son groupe quand le référent du nouveau groupe et le président ont donné leur accord. Seul le bureau peut déplacer un nageur directement.
+Dans **Groupes**, ouvrir le groupe, toucher le nageur, puis **Tester dans un autre groupe**. Le nageur y est d’abord à l’essai. Il quitte son groupe quand le référent du nouveau groupe et le président ont donné leur accord. Seul le bureau peut déplacer un nageur directement.
 
 ### Suivre et valider les essais
 
-**Groupes → Nageurs à l’essai** liste les personnes qui ne sont pas encore validées. Il faut deux accords : celui du **référent du groupe**, c’est-à-dire son titulaire, et celui du **président** ou d’un administrateur.
+**Groupes → Essais** liste les personnes qui ne sont pas encore validées. Il faut deux accords : celui du **référent du groupe**, c’est-à-dire son titulaire, et celui du **président** ou d’un administrateur.
 
-- **Référent** · une pastille sur **Groupes** et un rappel dans **Aujourd’hui** indiquent les accords attendus. Toucher **Valider** pour donner le sien. Dans **Profil**, l’alerte **Nageur à l’essai à valider** prévient aussi sur l’appareil.
+- **Référent** · une pastille sur **Groupes** et un rappel dans **Aujourd’hui** indiquent les accords attendus. Toucher **Valider** pour donner le sien. Dans **Mon profil → Alertes**, l’alerte **Nageur à l’essai à valider** prévient aussi sur l’appareil.
 - **Auteur de l’essai** · **Refuser** le retire. Un nageur déjà inscrit ailleurs garde son groupe.
 - **Même nom dans un autre groupe** · toucher **C’est la même personne** seulement après vérification.
 
@@ -236,13 +240,13 @@ Un nageur à l’essai occupe une place. Si l’ajout est refusé faute de place
 
 ### Repérer les absences répétées
 
-La mention « 3 absences de suite » apparaît sous le nom pendant l’appel, selon les règles du bureau. Dans **Bilans et exports**, **Suivi des absences** réunit les nageurs à contacter. Ouvrir **Contact et relance**, noter le résultat et la date. Aucun message n’est envoyé automatiquement.
+La mention « 3 absences de suite » apparaît sous le nom pendant l’appel, selon les règles du bureau. L’onglet **Bilans → Absences** réunit les nageurs à contacter. Ouvrir **Contact et relance**, noter le résultat et la date. Aucun message n’est envoyé automatiquement.
 
 ## Lire et exporter les bilans
 
 ### Choisir une période
 
-Ouvrir **Bilans et exports**. Choisir la quinzaine, le mois, le trimestre, le semestre ou des dates précises, puis un groupe ou un entraîneur.
+Ouvrir **Bilans**. L’écran montre la saison : le taux, puis celui de chaque groupe. Les pastilles du haut changent le groupe, l’entraîneur ou la période, de la semaine à l’année ou entre deux dates. Plus bas, les séances s’affichent en liste, en matrice ou par nageur.
 
 ### Interpréter le taux
 
@@ -250,13 +254,13 @@ Les retards comptent comme des présences. Pour un nageur, le taux se calcule su
 
 ### Exporter
 
-**Exporter les présences de cette sélection** reprend les filtres choisis, en Excel ou en CSV. **Bilans de saison et PDF** compare deux saisons sur une durée égale et se télécharge en PDF ou en CSV. Seuls ses propres groupes sont inclus.
+**Exporter** reprend les filtres choisis, en Excel ou en CSV. L’onglet **Bilans → Saison** compare deux saisons sur une durée égale et se télécharge en PDF ou en CSV. Seuls ses propres groupes sont inclus.
 
 ## Déclarer ses heures
 
 ### Relire son relevé du mois
 
-1. Ouvrir **Planning**, puis **Mon relevé mensuel**.
+1. Ouvrir **Mon profil → Mon relevé d’heures**.
 2. Choisir le mois. Les séances terminées sont déjà inscrites.
 3. Corriger les heures réelles si besoin, avec un motif.
 4. Cocher **Exclure cette séance** pour en écarter une, avec un motif.
@@ -278,7 +282,7 @@ Le bureau crée un groupe et des séances propres au stage. Faire l’appel dans
 
 ### Avis de rentrée
 
-Quand le bureau a ouvert la préparation, choisir **Planning → Mes avis de rentrée**. Pour chaque nageur, proposer un maintien, une progression, une attente ou un départ. Choisir **Transmettre les modifications** et attendre la confirmation. Le bureau garde la décision finale.
+Quand le bureau a ouvert la préparation, choisir **Mon profil → Mes avis de rentrée**. Pour chaque nageur, proposer un maintien, une progression, une attente ou un départ. Choisir **Transmettre les modifications** et attendre la confirmation. Le bureau garde la décision finale.
 
 ### Clôture de la saison
 

@@ -18,14 +18,12 @@ const labels = {
 };
 
 export function CoachIntake({ owner }: { owner: string }) {
-  const [open, setOpen] = useState(false);
   const [group, setGroup] = useState("");
   const [changes, setChanges] = useState<Record<string, Advice>>({});
   const qc = useQueryClient();
   const queryKey = ["coach-intake", owner];
   const q = useQuery({
     queryKey,
-    enabled: open,
     networkMode: "always",
     gcTime: 0,
     staleTime: Infinity,
@@ -59,92 +57,78 @@ export function CoachIntake({ owner }: { owner: string }) {
   }
   return (
     <Card className="space-y-3">
-      <Button
-        variant="secondary"
-        aria-expanded={open}
-        disabled={write.isPending}
-        onClick={() => {
-          if (!reset()) return;
-          if (open) qc.removeQueries({ queryKey, exact: true });
-          setOpen(!open);
-        }}
-      >
-        {open ? "Fermer les avis" : "Mes avis de rentrée"}
-      </Button>
-      {open && (
-        <Async q={q}>
-          {(b) => {
-            if (!b)
-              return (
-                <p>
-                  Aucune préparation ouverte pour tes groupes. Le bureau doit enregistrer un
-                  brouillon à jour.
-                </p>
-              );
-            const groups = new Map(b.members.map((m) => [m.groupId, m.group]));
-            const selected = group || b.members[0]?.groupId;
+      <Async q={q}>
+        {(b) => {
+          if (!b)
             return (
-              <fieldset disabled={write.isPending || q.isFetching} className="min-w-0 space-y-3">
-                <legend className="font-bold">Rentrée · {b.target}</legend>
-                <p className="text-sm text-muted">
-                  Ton avis est facultatif. Seul le bureau décide des inscriptions. Choisis « Sans
-                  avis » pour retirer ton avis.
-                </p>
-                <Select
-                  label="Groupe actuel"
-                  value={selected}
-                  onChange={(e) => setGroup(e.target.value)}
-                >
-                  {[...groups].map(([id, name]) => (
-                    <option key={id} value={id}>
-                      {name}
-                    </option>
-                  ))}
-                </Select>
-                <div className="grid gap-3 md:grid-cols-2">
-                  {b.members
-                    .filter((m) => m.groupId === selected)
-                    .map((m) => (
-                      <Select
-                        key={m.id}
-                        label={m.firstName + " " + m.lastName}
-                        value={changes[m.id] ?? m.advice}
-                        onChange={(e) => {
-                          const next = { ...changes };
-                          if (e.target.value === m.advice) delete next[m.id];
-                          else next[m.id] = e.target.value as Advice;
-                          setChanges(next);
-                          write.reset();
-                        }}
-                      >
-                        {Object.entries(labels).map(([id, label]) => (
-                          <option key={id} value={id}>
-                            {label}
-                          </option>
-                        ))}
-                      </Select>
-                    ))}
-                </div>
-                <ErrorNote error={write.error} />
-                {write.isSuccess && <p role="status">Avis transmis au bureau.</p>}
-                <div className="flex flex-wrap gap-2">
-                  <Button disabled={!count} onClick={() => write.mutate(b.revision)}>
-                    Transmettre les modifications ({count})
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      if (reset()) void q.refetch();
-                    }}
-                  >
-                    Recharger
-                  </Button>
-                </div>
-              </fieldset>
+              <p>
+                Aucune préparation ouverte pour tes groupes. Le bureau doit enregistrer un brouillon
+                à jour.
+              </p>
             );
-          }}
-        </Async>
-      )}
+          const groups = new Map(b.members.map((m) => [m.groupId, m.group]));
+          const selected = group || b.members[0]?.groupId;
+          return (
+            <fieldset disabled={write.isPending || q.isFetching} className="min-w-0 space-y-3">
+              <legend className="font-bold">Rentrée · {b.target}</legend>
+              <p className="text-sm text-muted">
+                Ton avis est facultatif. Seul le bureau décide des inscriptions. Choisis « Sans avis
+                » pour retirer ton avis.
+              </p>
+              <Select
+                label="Groupe actuel"
+                value={selected}
+                onChange={(e) => setGroup(e.target.value)}
+              >
+                {[...groups].map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </Select>
+              <div className="grid gap-3 md:grid-cols-2">
+                {b.members
+                  .filter((m) => m.groupId === selected)
+                  .map((m) => (
+                    <Select
+                      key={m.id}
+                      label={m.firstName + " " + m.lastName}
+                      value={changes[m.id] ?? m.advice}
+                      onChange={(e) => {
+                        const next = { ...changes };
+                        if (e.target.value === m.advice) delete next[m.id];
+                        else next[m.id] = e.target.value as Advice;
+                        setChanges(next);
+                        write.reset();
+                      }}
+                    >
+                      {Object.entries(labels).map(([id, label]) => (
+                        <option key={id} value={id}>
+                          {label}
+                        </option>
+                      ))}
+                    </Select>
+                  ))}
+              </div>
+              <ErrorNote error={write.error} />
+              {write.isSuccess && <p role="status">Avis transmis au bureau.</p>}
+              <div className="flex flex-wrap gap-2">
+                <Button disabled={!count} onClick={() => write.mutate(b.revision)}>
+                  Transmettre les modifications ({count})
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    if (reset()) void q.refetch();
+                  }}
+                >
+                  Recharger
+                </Button>
+              </div>
+            </fieldset>
+          );
+        }}
+      </Async>
     </Card>
   );
 }

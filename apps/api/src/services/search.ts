@@ -4,7 +4,7 @@ import { and, eq, inArray, isNull, ne, desc } from "drizzle-orm";
 import { z } from "zod";
 import { groups, swimmers, sessions } from "../db/schema.js";
 import { requireAuth } from "../plugins/auth.js";
-import { scopedGroups } from "./access.js";
+import { visibleGroups } from "./access.js";
 export function registerSearch(app: FastifyInstance) {
   const db = app.db;
   app.post(
@@ -22,7 +22,7 @@ export function registerSearch(app: FastifyInstance) {
         const label = plain(s);
         return terms.every((t) => label.includes(t));
       };
-      const allowed = scopedGroups(db, req.user!);
+      const allowed = visibleGroups(db, req.user!);
       const visible = db
         .select({ id: groups.id, name: groups.name })
         .from(groups)

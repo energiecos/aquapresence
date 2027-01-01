@@ -2,8 +2,8 @@ import { CoachHours } from "./CoachHours";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { dayFr, toParisDate } from "@aquapresence/shared";
-import { Link } from "react-router";
 import { useAuth } from "../auth/AuthContext";
+import { PageHeader } from "../layout/PageHeader";
 import { api } from "../../lib/api";
 import { syncNow } from "../../db/sync";
 import { Card } from "../../components/ui/Card";
@@ -118,11 +118,8 @@ export function Replacements() {
     </Button>
   );
   return (
-    <section className="space-y-4">
-      <Link className="font-semibold text-brand" to="/messages">
-        ← Messages
-      </Link>
-      <h1 className="text-2xl font-bold">Remplacements</h1>
+    <section className="max-w-3xl space-y-4">
+      <PageHeader />
       {user && <CoachHours key={user.id} owner={user.id} />}
       <Card>
         <details>
