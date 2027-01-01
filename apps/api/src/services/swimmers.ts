@@ -149,6 +149,7 @@ export const copyIdentity = (tx: DbLike, from: typeof swimmers.$inferSelect, id:
       birthYear: from.birthYear,
       birthDate: from.birthDate,
       emergency: from.emergency,
+      away: from.away ?? undefined, // the other team may be the one that was told
     })
     .where(eq(swimmers.id, id))
     .run();
@@ -260,6 +261,23 @@ export function updateSwimmer(db: Db, user: AuthUser, id: string, input: UpdateS
         .where(and(inArray(swimmers.id, ids), isNull(swimmers.deletedAt)))
         .run();
     }
+    // Away from the club, whatever the group: no right on the other team is needed.
+    if (enrollment && input.away !== undefined)
+      tx.update(swimmers)
+        .set({ away: input.away, updatedAt: swimmer.updatedAt, updatedBy: user.id })
+        .where(
+          and(
+            inArray(
+              swimmers.id,
+              tx
+                .select({ id: enrollments.swimmerId })
+                .from(enrollments)
+                .where(eq(enrollments.personId, enrollment.personId)),
+            ),
+            isNull(swimmers.deletedAt),
+          ),
+        )
+        .run();
     if (moved)
       audit(tx, user.id, "swimmer.move", "swimmer", id, { from: cur.groupId, to: groupId });
     if (archivedChanged) {
@@ -337,6 +355,7 @@ export function eraseSwimmerProfile(tx: DbLike, user: AuthUser, id: string, grou
       birthYear: null,
       notes: null,
       emergency: null,
+      away: null,
       archived: true,
       deletedAt: now,
       updatedAt: now,

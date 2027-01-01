@@ -4,6 +4,7 @@ import {
   ATTENDANCE_STATUSES,
   addDays,
   formatDateTimeFr,
+  isAway,
   isoWeekday,
   laneText,
   weekRange,
@@ -67,6 +68,7 @@ export async function rollCallPdf(db: Db, user: AuthUser, sessionId: string) {
     .select({
       firstName: swimmers.firstName,
       lastName: swimmers.lastName,
+      away: swimmers.away,
       status: attendance.status,
     })
     .from(swimmers)
@@ -130,10 +132,11 @@ export async function rollCallPdf(db: Db, user: AuthUser, sessionId: string) {
         left,
         11,
       );
+    const status = p?.status ?? (p && isAway(p, s.date) ? "excuse" : undefined);
     ATTENDANCE_STATUSES.forEach((k, i) => {
       const x = columns + i * 56 + 20;
       page.drawRectangle({ x, y: y - 2, width: 12, height: 12, borderColor: ink, borderWidth: 1 });
-      if (p?.status === k) text("X", x + 2.5, 10, bold);
+      if (status === k) text("X", x + 2.5, 10, bold);
     });
     page.drawLine({
       start: { x: left, y: y - 6 },

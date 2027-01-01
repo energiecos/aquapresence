@@ -19,7 +19,7 @@ test("offline idle expiration hides the call and reconnecting its owner restores
   await take(page, "E2E Brouillon");
   const id = sessionId(page);
   await page.getByRole("button", { name: "Tous présents" }).click();
-  await expect(page.getByLabel("3 présents sur 3")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Présents 3", exact: true })).toBeVisible();
   await page.getByRole("button", { name: /^Terminer l’appel/ }).click();
   await expect(group.getByText("3/3")).toBeVisible();
   await page.clock.fastForward(30 * 60000 + 5000);

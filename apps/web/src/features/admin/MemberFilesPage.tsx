@@ -10,6 +10,7 @@ import {
 } from "@aquapresence/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "react-router";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
@@ -68,7 +69,7 @@ function Files({
   const qc = useQueryClient();
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
-  const [show, setShow] = useState<"all" | "missing" | FileField>("missing");
+  const [show, setShow] = useState<"all" | "missing" | "contact" | FileField>("missing");
   // A line just ticked stays in place until the filter changes: the next tap must not miss.
   const [touched, touch] = useState<ReadonlySet<string>>(new Set());
   // The box answers at once, even while the server is still saving.
@@ -116,9 +117,11 @@ function Files({
     const missing = missingFields(m);
     return (
       plain(m.name).includes(plain(query.trim())) &&
-      (show === "all" ||
-        touched.has(m.id) ||
-        (show === "missing" ? !!missing.length : missing.includes(show)))
+      (show === "contact"
+        ? !m.emergency
+        : show === "all" ||
+          touched.has(m.id) ||
+          (show === "missing" ? !!missing.length : missing.includes(show)))
     );
   });
   const groups = [...new Set(data.members.flatMap((m) => m.groups))].sort((a, b) =>
@@ -129,18 +132,33 @@ function Files({
     setShow(next);
     touch(new Set());
   };
+  const nobody = inGroup.filter((m) => !m.emergency).length;
   const incomplete = inGroup.filter((m) => missingFields(m).length).length;
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
         <div role="group" aria-label="Dossiers affichés" className="segments">
-          <button type="button" aria-pressed={show !== "all"} onClick={() => filter("missing")}>
+          <button
+            type="button"
+            aria-pressed={show !== "all" && show !== "contact"}
+            onClick={() => filter("missing")}
+          >
             Incomplets {incomplete}
           </button>
           <button type="button" aria-pressed={show === "all"} onClick={() => filter("all")}>
             Tous {inGroup.length}
           </button>
         </div>
+        {!closed && (
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={show === "contact"}
+            onClick={() => filter(show === "contact" ? "missing" : "contact")}
+          >
+            Sans contact d’urgence {nobody}
+          </button>
+        )}
         <select
           className="chip max-w-full"
           aria-label="Groupe"
@@ -207,64 +225,94 @@ function Files({
           ask(undefined);
         }}
       />
-      <div className="list">
-        <div className={cn(columns, "bg-bg/60 py-2 text-sm")}>
-          <span className="font-semibold text-muted max-md:hidden">Nageur</span>
-          <div className="grid grid-cols-3 gap-2 md:contents">
-            {FILE_FIELDS.map((field) => {
-              const ids = list.filter((m) => missingFields(m).includes(field)).map((m) => m.id);
-              const count = missing(field);
-              return (
-                <div key={field} className="min-w-0">
-                  <strong className="block" title={LABELS[field]}>
-                    {LABELS[field].split(" ")[0]}
-                  </strong>
-                  <button
-                    type="button"
-                    className="min-h-8 text-left text-warn aria-pressed:font-bold aria-pressed:underline"
-                    aria-pressed={show === field}
-                    aria-label={`${LABELS[field]} : ${count} manquante(s), voir seulement ces nageurs`}
-                    onClick={() => filter(show === field ? "missing" : field)}
-                  >
-                    {count} manquante{count > 1 ? "s" : ""}
-                  </button>
-                  {!closed && ids.length > 1 && (
+      {show === "contact" ? (
+        <NoContact members={list} />
+      ) : (
+        <div className="list">
+          <div className={cn(columns, "bg-bg/60 py-2 text-sm")}>
+            <span className="font-semibold text-muted max-md:hidden">Nageur</span>
+            <div className="grid grid-cols-3 gap-2 md:contents">
+              {FILE_FIELDS.map((field) => {
+                const ids = list.filter((m) => missingFields(m).includes(field)).map((m) => m.id);
+                const count = missing(field);
+                return (
+                  <div key={field} className="min-w-0">
+                    <strong className="block" title={LABELS[field]}>
+                      {LABELS[field].split(" ")[0]}
+                    </strong>
                     <button
                       type="button"
-                      className="block min-h-8 text-left font-semibold text-brand"
-                      aria-label={`Tout cocher : ${LABELS[field]} (${ids.length})`}
-                      onClick={() => ask({ field, ids })}
+                      className="min-h-8 text-left text-warn aria-pressed:font-bold aria-pressed:underline"
+                      aria-pressed={show === field}
+                      aria-label={`${LABELS[field]} : ${count} manquante(s), voir seulement ces nageurs`}
+                      onClick={() => filter(show === field ? "missing" : field)}
                     >
-                      Tout cocher
+                      {count} manquante{count > 1 ? "s" : ""}
                     </button>
-                  )}
-                </div>
-              );
-            })}
+                    {!closed && ids.length > 1 && (
+                      <button
+                        type="button"
+                        className="block min-h-8 text-left font-semibold text-brand"
+                        aria-label={`Tout cocher : ${LABELS[field]} (${ids.length})`}
+                        onClick={() => ask({ field, ids })}
+                      >
+                        Tout cocher
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
+          {list.map((m) => (
+            <Line
+              key={m.id}
+              m={m}
+              closed={closed}
+              set={(field, received) => set([m.id], field, received)}
+            />
+          ))}
+          {!list.length && (
+            <p className="px-4 py-3 text-muted">
+              {!data.members.length
+                ? "Aucun nageur dans cette saison."
+                : query || group || incomplete
+                  ? "Aucun résultat."
+                  : "Tous les dossiers sont complets."}
+            </p>
+          )}
         </div>
-        {list.map((m) => (
-          <Line
-            key={m.id}
-            m={m}
-            closed={closed}
-            set={(field, received) => set([m.id], field, received)}
-          />
-        ))}
-        {!list.length && (
-          <p className="px-4 py-3 text-muted">
-            {!data.members.length
-              ? "Aucun nageur dans cette saison."
-              : query || group || incomplete
-                ? "Aucun résultat."
-                : "Tous les dossiers sont complets."}
-          </p>
-        )}
-      </div>
+      )}
       <p className="text-sm text-muted">
         Coche ce que le club a reçu. Aucun montant ni document n’est enregistré. Seuls les
         administrateurs voient cette page. Ce suivi s’efface après le {dayFr(season.keptUntil)}.
       </p>
+    </>
+  );
+}
+
+/** Nobody to call at the pool: each line opens the card in its group. */
+function NoContact({ members }: { members: MemberFile[] }) {
+  return (
+    <>
+      <p className="text-muted">
+        Ouvre la fiche pour saisir le contact, ou complète plusieurs fiches à la fois avec l’import
+        CSV des nageurs.
+      </p>
+      <ul className="list">
+        {members.map((m) => (
+          <li key={m.id}>
+            <Link className="line" to={`/groupes/${m.groupId}`} state={{ person: m.id }}>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold wrap-anywhere">{m.name}</span>
+                <span className="block text-sm text-muted">{m.groups.join(" · ")}</span>
+              </span>
+              <span className="font-semibold text-brand">Ouvrir ›</span>
+            </Link>
+          </li>
+        ))}
+        {!members.length && <li className="line text-muted">Aucun nageur sans contact.</li>}
+      </ul>
     </>
   );
 }

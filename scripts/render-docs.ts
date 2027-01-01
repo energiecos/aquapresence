@@ -398,6 +398,12 @@ await guide(
   "Le service attendu par le club, ses règles de gestion et ses critères de recette.",
 );
 
+await print(
+  "FEUILLE-ESSAI",
+  read("scripts/feuille-essai.html").replaceAll("{{version}}", version),
+  { format: "A4", margin: { top: "13mm", bottom: "11mm", left: "14mm", right: "14mm" } },
+);
+
 const slides = read("scripts/presentation.html")
   .replaceAll("{{version}}", version)
   .replace(/\{\{screen:([\w-]+)\}\}/g, (_, name: string) => {

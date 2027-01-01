@@ -5,6 +5,8 @@ it("asks an adult for everything but the parental authorization", () => {
   const m = {
     id: "1",
     name: "N",
+    groupId: "1",
+    emergency: true,
     groups: [],
     adult: false,
     licence: false,

@@ -81,7 +81,7 @@ En bas de **Fermetures**, choisir la **Zone scolaire du club**. **Préparer** re
 
 **Modifier** ajuste les dates ou le lieu. **Supprimer** retire la fermeture et rétablit les séances suspendues, si aucune autre fermeture ne les couvre.
 
-**À retenir** · Une fermeture n’envoie aucun message aux familles. Demander au secrétariat ou à un administrateur de publier une annonce, et prévenir directement les personnes concernées en cas d’urgence.
+**À retenir** · Une fermeture n’envoie aucun message aux familles. **Prévenir** prépare un texte à partager par WhatsApp ou SMS, à relire avant l’envoi. Demander au secrétariat ou à un administrateur de publier une annonce, et prévenir directement les personnes concernées en cas d’urgence.
 
 ## Exporter les effectifs
 

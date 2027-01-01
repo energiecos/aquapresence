@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { parseDateFr } from "./dates.js";
-import { createSwimmerInput, idSchema } from "./schemas.js";
+import { createSwimmerInput, emergencyContact, idSchema } from "./schemas.js";
 
 /** A blank date clears the optional field. Older records often only specify a year. */
 export function parseBirth(text: string) {
@@ -29,6 +29,8 @@ const row = z.object({
   lastName: cell,
   birth: cell,
   group: cell,
+  contact: cell.optional(),
+  phone: cell.optional(),
 });
 
 export const importSwimmersInput = z.object({
@@ -44,13 +46,15 @@ export const importSwimmersResponse = z.object({
   results: z.array(
     z.object({
       groupName: z.string(),
-      status: z.enum(["ready", "duplicate", "error"]),
+      status: z.enum(["ready", "update", "duplicate", "error"]),
       message: z.string().optional(),
+      contact: emergencyContact.optional(), // as it will be saved
     }),
   ),
   confirmation: z.string().optional(),
   newGroups: z.array(z.string()).default([]),
   created: z.number().int().nonnegative(),
+  updated: z.number().int().nonnegative().default(0), // cards that only lacked a contact
 });
 export type ImportRow = z.infer<typeof row>;
 export type ImportSwimmersInput = z.infer<typeof importSwimmersInput>;

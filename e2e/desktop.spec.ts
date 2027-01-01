@@ -124,6 +124,27 @@ test("CSV preview, fallback group, date, one duplicate, and synced roster", asyn
   await expect(page.getByText(/Gaëlle/).first()).toBeVisible();
   await page.getByRole("button", { name: "Importer", exact: true }).click();
   await expect(page.getByText(/Import terminé. 3 membres ajoutés. 1 groupe créé/)).toBeVisible();
+  // A second file only brings who to call, for a card that has nobody.
+  await page.getByRole("button", { name: "Importer un autre fichier" }).click();
+  await page.getByLabel("Fichier CSV").setInputFiles({
+    name: "contacts.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      "Nom;Prénom;Groupe;Contact d’urgence;Téléphone du contact\nPetitjean;Aïda;Débutants A;Anne, mère;612345678",
+    ),
+  });
+  await page.getByRole("button", { name: "Vérifier le fichier" }).click();
+  await expect(page.getByText("1 contact à compléter")).toBeVisible();
+  await expect(page.getByText("Anne, mère · 0612345678")).toBeVisible();
+  await page.getByRole("button", { name: "Importer", exact: true }).click();
+  await expect(page.getByText(/1 contact d’urgence ajouté à des fiches existantes/)).toBeVisible();
+  await page.goto("/admin/dossiers");
+  await page.getByRole("button", { name: /^Sans contact d’urgence/ }).click();
+  await page.getByLabel("Rechercher un nageur").fill("petitjean");
+  await expect(page.getByText("Aucun nageur sans contact.")).toBeVisible();
+  await page.getByLabel("Rechercher un nageur").fill("riviere");
+  await page.getByRole("link", { name: /Rivière Gaëlle/ }).click();
+  await expect(page.getByLabel("Rechercher un nageur")).toHaveValue("Gaëlle Rivière");
   await page
     .getByRole("navigation", { name: "Navigation principale" })
     .getByRole("link", { name: "Groupes", exact: true })
@@ -363,7 +384,7 @@ test("group clearly identifies the lead and substitute, with an accessible relea
   page,
 }) => {
   await page.goto("/admin/versions");
-  await expect(page.getByText("AquaPresence 2.41.0")).toBeVisible();
+  await expect(page.getByText("AquaPresence 2.42.0")).toBeVisible();
   await expect(page.getByText("AquaPresence 1.0.0")).toBeVisible();
   await page.goto("/groupes");
   await choose(page, "Ajouter", "Un groupe");
@@ -1054,6 +1075,12 @@ test("abonnement volontaire, préférences et retrait avec service de notificati
 test("right-click removes one or several sessions without a reason and puts them back", async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    navigator.share = (data) => {
+      document.title = String(data?.text);
+      return Promise.resolve();
+    };
+  });
   await page.goto("/planning");
   const session = page
     .getByRole("row", { name: /E2E Retrait desktop/ })
@@ -1076,6 +1103,14 @@ test("right-click removes one or several sessions without a reason and puts them
   await sheet.getByRole("button", { name: "Supprimer", exact: true }).click();
   await expect(page.getByText("1 séance supprimée.")).toBeVisible();
   await expect(session).toHaveCount(0);
+  await page.getByRole("button", { name: "Prévenir" }).click();
+  const message = page.getByRole("dialog", { name: "Message à partager" });
+  await expect(message.getByLabel("Message")).toHaveValue(
+    /la séance « E2E Retrait desktop » du .+ est annulée\.$/,
+  );
+  await message.getByLabel("Message").fill("Pas de séance ce soir");
+  await message.getByRole("button", { name: "Partager" }).click();
+  await expect(page).toHaveTitle("Pas de séance ce soir");
   await page.reload(); // the way back does not depend on the message
   await page.getByText("Séances supprimées cette semaine (1)").click();
   await page.getByRole("button", { name: /^Rétablir E2E Retrait desktop/ }).click();
@@ -1222,6 +1257,11 @@ test("a public holiday is proposed, closes nothing until saved, and the week pri
   await sheet.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByRole("heading", { name: "Jour férié · Fête nationale" })).toBeVisible();
   await expect(idea).toHaveCount(0);
+  await page.getByRole("button", { name: "Prévenir" }).click();
+  await expect(sheet.getByLabel("Message")).toHaveValue(
+    /14 juillet\.\nLieu : tous les sites\.\nMotif : Jour férié · Fête nationale\./,
+  );
+  await sheet.getByRole("button", { name: "Fermer la fenêtre" }).click();
   await page.getByRole("button", { name: "Supprimer", exact: true }).click();
   await sheet.getByRole("button", { name: "Supprimer" }).click();
   await expect(idea).toBeVisible();

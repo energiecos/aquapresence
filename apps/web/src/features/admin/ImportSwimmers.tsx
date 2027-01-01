@@ -29,7 +29,8 @@ function Review({ preview }: { preview: Preview }) {
   useEffect(() => heading.current?.focus(), []);
   const errors = results.filter((r) => r.status === "error").length;
   const duplicates = results.filter((r) => r.status === "duplicate").length;
-  const ready = rows.length - errors - duplicates;
+  const updates = results.filter((r) => r.status === "update").length;
+  const ready = rows.length - errors - duplicates - updates;
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -38,6 +39,11 @@ function Review({ preview }: { preview: Preview }) {
         </h3>
         <div role="status" className="flex flex-wrap gap-2">
           <Badge tone="ok">{ready} à ajouter</Badge>
+          {updates > 0 && (
+            <Badge tone="ok">
+              {updates} contact{updates > 1 ? "s" : ""} à compléter
+            </Badge>
+          )}
           {duplicates > 0 && (
             <Badge tone="warn">
               {duplicates} doublon{duplicates > 1 ? "s ignorés" : " ignoré"}
@@ -60,10 +66,10 @@ function Review({ preview }: { preview: Preview }) {
       )}
       {duplicates > 0 && (
         <p className="text-sm text-muted">
-          Vérifie les homonymes. Les fiches existantes restent inchangées.
+          Vérifie les homonymes. Un doublon ne change rien à la fiche existante.
         </p>
       )}
-      {errors + duplicates > 0 && ready > 0 && (
+      {errors + duplicates > 0 && ready + updates > 0 && (
         <label className="flex min-h-11 items-center gap-2 font-medium">
           <input
             type="checkbox"
@@ -80,7 +86,7 @@ function Review({ preview }: { preview: Preview }) {
       >
         {rows.map((row, i) => {
           const result = results[i];
-          if (issuesOnly && result.status === "ready") return null;
+          if (issuesOnly && (result.status === "ready" || result.status === "update")) return null;
           return (
             <li
               key={row.line}
@@ -90,11 +96,16 @@ function Review({ preview }: { preview: Preview }) {
               <span className="font-semibold">
                 {row.lastName} {row.firstName}
                 {row.birth && <span className="block font-normal text-muted">{row.birth}</span>}
+                {result.contact && (
+                  <span className="block font-normal text-muted">
+                    {result.contact.name} · {result.contact.phone}
+                  </span>
+                )}
               </span>
               <span>{result.groupName || "Groupe manquant"}</span>
               <span
                 className={
-                  result.status === "ready"
+                  result.status === "ready" || result.status === "update"
                     ? "text-ok"
                     : result.status === "error"
                       ? "text-danger"
@@ -187,6 +198,8 @@ export function ImportSwimmers({
           <p role="status" className="font-semibold text-ok">
             Import terminé. {save.data.created} membre
             {save.data.created > 1 ? "s ajoutés" : " ajouté"}.
+            {save.data.updated > 0 &&
+              ` ${save.data.updated} contact${save.data.updated > 1 ? "s" : ""} d’urgence ajouté${save.data.updated > 1 ? "s" : ""} à des fiches existantes.`}
             {save.data.newGroups.length > 0 &&
               " " +
                 save.data.newGroups.length +
@@ -201,7 +214,8 @@ export function ImportSwimmers({
               <p className="min-w-0 flex-1 basis-64">
                 <strong>Nom</strong> et <strong>Prénom</strong> sont obligatoires. La date de
                 naissance et le groupe sont facultatifs. Les nouveaux groupes du fichier seront
-                créés à la confirmation.
+                créés à la confirmation. Le contact d’urgence et son téléphone complètent aussi les
+                fiches déjà créées qui n’en ont pas.
               </p>
               <Button variant="ghost" onClick={downloadTemplate}>
                 <Icon name="download" />

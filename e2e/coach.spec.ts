@@ -135,7 +135,7 @@ test("take a free session and do the whole roll call online", async ({ browser }
   const id = sessionId(page);
   await page.getByRole("button", { name: "Tous présents" }).click();
   await row(page, 2).click(); // present → absent
-  await expect(page.getByLabel("5 présents sur 6")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Présents 5", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Terminer l’appel, 6 pointés sur 6" }).click();
   await expect(card(page, "E2E Online").getByText("6/6")).toBeVisible();
   await synced(page);
@@ -437,15 +437,15 @@ test("pool-side call: repeated absences, what is left, undo and large display", 
   await expect(row(page, 1)).toBeVisible();
 
   await page.getByRole("button", { name: "Tous présents" }).click();
-  await expect(page.getByLabel("3 présents sur 3")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Présents 3", exact: true })).toBeVisible();
   await undo.click();
-  await expect(page.getByLabel("1 présents sur 3")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Présents 1", exact: true })).toBeVisible();
   await synced(page);
   const marks = async () =>
     (await (await page.request.get(`/api/sessions/${id}/attendance`, APP)).json()).attendance;
   await expect.poll(async () => (await marks()).length).toBe(1);
   await page.reload();
-  await expect(page.getByLabel("1 présents sur 3")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Présents 1", exact: true })).toBeVisible();
 
   const paper = page.waitForEvent("download");
   await choose(page, "Autres actions de l’appel", "Feuille d’appel à imprimer");
@@ -575,6 +575,51 @@ test("shared training library: read by all, changed by its author, copied to a c
   await page.getByRole("dialog").getByRole("button", { name: "Supprimer" }).click();
   await expect(page.getByRole("heading", { name: title, exact: true })).toHaveCount(0);
   await other.context.close();
+  await context.close();
+});
+
+test("absence told in advance: excused on the call, left out of « Tous présents », offline", async ({
+  browser,
+}) => {
+  const { context, page } = await phone(browser, "camille");
+  await take(page, "E2E Annonce");
+  const id = sessionId(page);
+  await context.setOffline(true);
+  await page.getByRole("button", { name: /contact d’urgence pour E2E01 Nageur/ }).click();
+  await page.getByRole("button", { name: "Absence annoncée à l’avance" }).click();
+  const sheet = page.getByRole("dialog", { name: "Absence annoncée" });
+  await sheet.getByLabel("Dernier jour").fill("2020-01-01");
+  await sheet.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(sheet.getByRole("alert")).toBeVisible();
+  await sheet.getByLabel("Dernier jour").fill(await sheet.getByLabel("Premier jour").inputValue());
+  await sheet.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(row(page, 1)).toContainText(/Annoncé jusqu’au.*Excusé/);
+  await expect(page.getByRole("button", { name: "À pointer 2", exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Tous présents" }).click();
+  await page.getByRole("button", { name: "Présents 2", exact: true }).click();
+  // To count heads: the absent one is gone, and no tap can change a mark.
+  await expect(page.getByLabel(/^E2E0\d Nageur : Présent/)).toHaveCount(2);
+  await expect(page.getByText("E2E01 Nageur")).toHaveCount(0);
+  await expect(row(page, 2)).toHaveCount(0);
+  await page.getByRole("button", { name: "Tous 3", exact: true }).click();
+  await row(page, 1).click(); // came after all
+  await expect(row(page, 1)).toContainText("Présent");
+  await page.getByRole("button", { name: "Annuler la dernière saisie" }).click();
+  await expect(row(page, 1)).toContainText("Excusé");
+  await page.getByRole("button", { name: "Terminer l’appel, 3 pointés sur 3" }).click();
+  await expect(card(page, "E2E Annonce").getByText("3/3")).toBeVisible();
+
+  await context.setOffline(false);
+  await synced(page);
+  const { attendance } = await (
+    await page.request.get(`/api/sessions/${id}/attendance`, APP)
+  ).json();
+  expect(attendance.map((m: { status: string }) => m.status).sort()).toEqual([
+    "excuse",
+    "present",
+    "present",
+  ]);
   await context.close();
 });
 

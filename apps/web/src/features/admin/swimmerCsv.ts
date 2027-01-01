@@ -1,7 +1,8 @@
 import { MAX_IMPORT_ROWS, type ImportRow } from "@aquapresence/shared";
 
 export const MAX_CSV_BYTES = 256 * 1024;
-export const CSV_TEMPLATE = "\uFEFFNom;Prénom;Date de naissance;Groupe\r\n";
+export const CSV_TEMPLATE =
+  "\uFEFFNom;Prénom;Date de naissance;Groupe;Contact d’urgence;Téléphone du contact\r\n";
 const SEPARATORS = [";", ",", "\t"];
 
 // One member per physical line. A broken quote must not swallow the rest of the file.
@@ -58,6 +59,18 @@ function column(text: string): Exclude<keyof ImportRow, "line"> | undefined {
   )
     return "birth";
   if (["groupe", "nomdugroupe", "group"].includes(key)) return "group";
+  // Always said in full: a plain « Téléphone » is often the swimmer's own number.
+  if (["contactdurgence", "contacturgence", "personneaprevenir"].includes(key)) return "contact";
+  if (
+    [
+      "telephoneducontact",
+      "telephonecontact",
+      "telephonedurgence",
+      "telephoneurgence",
+      "telephonedelapersonneaprevenir",
+    ].includes(key)
+  )
+    return "phone";
 }
 
 export function parseSwimmerCsv(text: string) {
@@ -103,8 +116,9 @@ export function parseSwimmerCsv(text: string) {
     const row: ImportRow = { line: i + 1, firstName: "", lastName: "", birth: "", group: "" };
     columns.forEach((field, index) => {
       if (!field) return;
-      row[field] = values[index] ?? "";
-      if (row[field].length > 256)
+      const value = values[index] ?? "";
+      row[field] = value;
+      if (value.length > 256)
         throw new Error(`Ligne ${i + 1} — la cellule « ${titles[index]} » dépasse 256 caractères.`);
     });
     rows.push(row);

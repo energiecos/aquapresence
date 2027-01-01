@@ -40,13 +40,11 @@ import { NewSessionSheet } from "./NewSessionSheet";
 import { NoGroupPanel } from "./NoGroupPanel";
 import { OfficePanel } from "./OfficePanel";
 import { ToDo } from "./ToDo";
-import { Week, dayName } from "./Week";
+import { Week, shortDay } from "./Week";
 
 const link =
   "action inline-flex min-h-12 items-center justify-center rounded-[.65rem] px-4 py-2 font-semibold";
 const messageOf = (e: unknown) => (e instanceof Error ? e.message : "Action impossible.");
-/** « vendredi 1er janvier »: the year says nothing here. */
-const shortDay = (d: string) => dayName(d).replace(/ \d{4}$/, "");
 
 type RowProps = { s: TodaySession; onMenu(e: MouseEvent<HTMLElement>): void };
 

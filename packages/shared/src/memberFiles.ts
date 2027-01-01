@@ -26,6 +26,8 @@ export const memberFilesSchema = z.object({
     z.object({
       id: z.uuid(),
       name: z.string(),
+      groupId: z.uuid(),
+      emergency: z.boolean(), // someone to call is known
       groups: z.array(z.string()),
       /** A parental authorization is not needed. Unknown births stay on the safe side. */
       adult: z.boolean(),

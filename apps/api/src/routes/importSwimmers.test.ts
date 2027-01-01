@@ -185,6 +185,82 @@ describe("admin CSV import", () => {
     expect(w.db.select().from(groups).all()).toHaveLength(3);
     expect((await w.review(rows)).confirmation).toBeUndefined();
   });
+  it("adds a missing emergency contact to an existing card, never replaces one", async () => {
+    const w = await setup();
+    const row = { ...member, contact: "Anne, mère", phone: "612345678" };
+    const named = (firstName: string, o: object = {}) => ({ ...row, firstName, ...o });
+    const first = [member, { ...member, firstName: "Paul" }, named("Ana")];
+    const { confirmation } = await w.review(first, w.groupId);
+    await w.send({ rows: first, defaultGroupId: w.groupId, confirmation });
+    const cards = () =>
+      Object.fromEntries(
+        w.db
+          .select()
+          .from(swimmers)
+          .all()
+          .map((s) => [s.firstName, s.emergency]),
+      );
+    const contact = { name: "Anne, mère", phone: "0612345678" }; // the zero lost by the spreadsheet
+    expect(cards()).toEqual({ Élodie: null, Paul: null, Ana: contact });
+
+    const rows = [
+      row,
+      row,
+      { ...member, firstName: "Paul" },
+      named("Ana"),
+      named("Ana", { phone: "0699999999" }),
+      named("Nouveau"),
+    ];
+    const preview = await w.review(rows, w.groupId);
+    expect(preview.results.map((r) => [r.status, r.contact?.phone])).toEqual([
+      ["update", contact.phone],
+      ["duplicate", undefined],
+      ["duplicate", undefined],
+      ["duplicate", undefined],
+      ["duplicate", undefined],
+      ["ready", contact.phone],
+    ]);
+    expect(preview.results[4]?.message).toContain("autre contact");
+    const input = { rows, defaultGroupId: w.groupId, confirmation: preview.confirmation };
+    expect((await w.send(input)).json()).toMatchObject({ created: 1, updated: 1 });
+    expect(cards()).toEqual({ Élodie: contact, Paul: null, Ana: contact, Nouveau: contact });
+    expect((await w.send(input)).statusCode).toBe(409);
+    const log = JSON.stringify(w.db.select().from(auditLog).all());
+    expect(log).toContain("emergency");
+    expect(log).not.toMatch(/Anne|612345678/);
+
+    // Contacts alone are worth an import; half a contact or a formula is refused.
+    const only = [{ ...row, firstName: "Paul" }];
+    const alone = await w.review(only, w.groupId);
+    expect(alone.confirmation).toBeTruthy();
+    for (const bad of [{ phone: "" }, { contact: "" }, { phone: "12" }, { contact: "=CMD()" }]) {
+      const res = await w.review([{ ...only[0]!, ...bad }], w.groupId);
+      expect(res.results[0]?.status, JSON.stringify(bad)).toBe("error");
+    }
+  });
+
+  it("reaches the active card when a former one has the same name", async () => {
+    const w = await setup();
+    const add = async () => {
+      const id = uuidv7();
+      const { firstName, lastName } = member;
+      await post(
+        w.app,
+        "/api/swimmers",
+        { id, groupId: w.groupId, firstName, lastName },
+        w.adminCookie,
+      );
+      return id;
+    };
+    const old = await add();
+    await patch(w.app, "/api/swimmers/" + old, { archived: true }, w.adminCookie);
+    await add();
+    const rows = [{ ...member, contact: "Anne", phone: "06 12 34 56 78" }];
+    expect((await w.review(rows, w.groupId)).results[0]?.status).toBe("update");
+    await add(); // two active cards: the office must choose
+    expect((await w.review(rows, w.groupId)).results[0]?.message).toContain("Plusieurs fiches");
+  });
+
   it("rechecks a changed file or group and rolls back a failed insert", async () => {
     const w = await setup();
     const rows = [

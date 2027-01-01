@@ -1,14 +1,18 @@
-# AquaPresence 2.41.0 · Bilan des 14 lots
+# AquaPresence 2.42.0 · Bilan des 14 lots
 
 **Version cumulative pour essais du club · 1er janvier 2027.** Les 37 références sont recensées ci-dessous. Aucune acceptation métier n’est présumée. Ne pas installer les ZIP intermédiaires les uns après les autres. Une seule livraison cumulative suffit pour une instance de recette.
 
 ## Parcours prioritaire
 
-1. Lire [les précautions avant démarrage](RECETTE/RECETTE-2.41.0.md) et [l’audit de sécurité](AUDIT-SECURITE-2.33.0.md). Les retraits échus sont purgés au premier démarrage. Relever la version du club. Synchroniser les appareils et conserver une copie indépendante avec les sources, l’image et les réglages correspondants.
-2. Préparer une instance distincte avec une adresse, un port et des volumes dédiés. Suivre [le déploiement Synology](DEPLOIEMENT.md) et [la maintenance](MAINTENANCE.md). Vérifier la version 2.41.0 dans Supervision.
+1. Lire [les précautions avant démarrage](RECETTE/RECETTE-2.42.0.md) et [l’audit de sécurité](AUDIT-SECURITE-2.33.0.md). Les retraits échus sont purgés au premier démarrage. Relever la version du club. Synchroniser les appareils et conserver une copie indépendante avec les sources, l’image et les réglages correspondants.
+2. Préparer une instance distincte avec une adresse, un port et des volumes dédiés. Suivre [le déploiement Synology](DEPLOIEMENT.md) et [la maintenance](MAINTENANCE.md). Vérifier la version 2.42.0 dans Supervision.
 3. Vérifier les droits avec un administrateur et deux coachs, puis une séance simultanée, un remplacement, un appel hors ligne et sa synchronisation. Comparer les présences, les heures et les budgets.
 4. Essayer une restauration dans un répertoire neuf et contrôler les comptes, les facteurs d’authentification, les appels et les archives. Pour revenir en arrière, restaurer l’ancienne copie avec sa version dans une instance distincte. Préserver les nouvelles saisies séparément.
 5. Pour chaque lot, conserver la date, le modèle et la version de l’appareil, le compte de test, le résultat et les écarts. La mise en production et le lancement Docker relèvent du club.
+
+## Compléments de la 2.42.0
+
+Absence d'un nageur annoncée à l'avance, liste des présents pour recompter, message prêt à partager après une annulation ou une fermeture, contacts d'urgence manquants et import, [feuille d'essai de l'entraîneur](FEUILLE-ESSAI.pdf). Migration additive 0037. Voir [la fiche 2.42.0](RECETTE/RECETTE-2.42.0.md).
 
 ## Compléments de la 2.41.0
 

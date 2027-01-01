@@ -1,4 +1,4 @@
-import type { Attendance, AttendanceStatus, Swimmer } from "@aquapresence/shared";
+import { dayFr, type Attendance, type AttendanceStatus, type Swimmer } from "@aquapresence/shared";
 import { useRef } from "react";
 import { Icon } from "../../components/ui/Icon";
 import { Badge } from "../../components/ui/Badge";
@@ -39,27 +39,48 @@ type Props = {
   swimmer: Swimmer;
   mark?: Attendance;
   absences?: number; // in a row before this session, when the club's threshold is reached
+  away?: string; // no mark yet, but an absence told in advance, until this day
   readOnly: boolean;
   onToggle(): void;
   onDetails(): void;
 };
 
-export function SwimmerRow({ swimmer, mark, absences, readOnly, onToggle, onDetails }: Props) {
+export function SwimmerRow({
+  swimmer,
+  mark,
+  absences,
+  away,
+  readOnly,
+  onToggle,
+  onDetails,
+}: Props) {
   const press = useLongPress(onToggle, onDetails);
   const name = `${swimmer.lastName} ${swimmer.firstName}`;
   const alert = absences ? `${absences} absences de suite` : "";
-  const state = mark ? STATUS_LABEL[mark.status] : "Pas encore appelé";
+  const told = away ? `Annoncé jusqu’au ${dayFr(away)}` : "";
+  const state = mark
+    ? STATUS_LABEL[mark.status]
+    : away
+      ? `${STATUS_LABEL.excuse}, ${told.toLowerCase()}`
+      : "Pas encore appelé";
   const body = (
     <>
       <span className="min-w-0 text-left">
-        <span className="block truncate font-semibold">{name}</span>
+        <span className="line-clamp-2 font-semibold wrap-break-word">{name}</span>
         {alert && <span className="block text-sm font-medium text-warn">{alert}</span>}
+        {told && <span className="block text-sm text-muted">{told}</span>}
         {mark?.comment && <span className="block truncate text-sm text-muted">{mark.comment}</span>}
       </span>
       {mark ? (
-        <Badge tone={TONE[mark.status]}>{STATUS_LABEL[mark.status]}</Badge>
+        <Badge className="shrink-0" tone={TONE[mark.status]}>
+          {STATUS_LABEL[mark.status]}
+        </Badge>
+      ) : away ? (
+        <Badge className="shrink-0" tone="warn">
+          {STATUS_LABEL.excuse}
+        </Badge>
       ) : (
-        <Badge>À pointer</Badge>
+        <Badge className="shrink-0">À pointer</Badge>
       )}
     </>
   );
@@ -98,7 +119,7 @@ export function SwimmerRow({ swimmer, mark, absences, readOnly, onToggle, onDeta
           </button>
           <button
             type="button"
-            aria-label={`Excusé, retard, commentaire ou contact d’urgence pour ${name}`}
+            aria-label={`Excusé, retard, absence annoncée ou contact d’urgence pour ${name}`}
             onClick={onDetails}
             className="grid min-h-14 min-w-13 place-items-center text-muted focus-visible:-outline-offset-4"
           >

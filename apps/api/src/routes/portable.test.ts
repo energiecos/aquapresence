@@ -357,6 +357,7 @@ it("restores a local server backup only after preview and rejects a different di
 }, 20000);
 
 it.each([
+  "2.41",
   "2.38",
   "2.37",
   "2.36",
@@ -407,7 +408,8 @@ it.each([
           updatedAt: at,
         })
         .run();
-      sql.exec("ALTER TABLE sessions DROP COLUMN training_files;");
+      sql.exec("ALTER TABLE swimmers DROP COLUMN away;");
+      if (minor < 39) sql.exec("ALTER TABLE sessions DROP COLUMN training_files;");
       if (minor < 38) sql.exec("DROP TABLE trials; DROP TABLE training_files;");
       if (minor < 37) sql.exec("ALTER TABLE enrollments DROP COLUMN days;");
       if (minor < 35) sql.exec("DROP TABLE lane_plan;");

@@ -22,7 +22,7 @@ import { AppError } from "../errors.js";
 import { visibleGroups } from "./access.js";
 import type { AuthUser } from "./auth.js";
 import { audit } from "./audit.js";
-import { assertNotOnTrial, insertSwimmer } from "./swimmers.js";
+import { assertNotOnTrial, copyIdentity, insertSwimmer } from "./swimmers.js";
 
 const conflict = (message = "La fiche a changé. Recharge les inscriptions avant de continuer.") =>
   new AppError("CONFLICT", message);
@@ -315,13 +315,14 @@ export function setEnrollment(db: Db, user: AuthUser, id: string, input: Enrollm
           other = s.id;
           const birthDate = member.birthDate ?? s.birthDate,
             birthYear = member.birthYear ?? s.birthYear,
-            emergency = member.emergency ?? s.emergency;
+            emergency = member.emergency ?? s.emergency,
+            away = member.away ?? s.away;
           const ids = tx
             .select({ id: enrollments.swimmerId })
             .from(enrollments)
             .where(eq(enrollments.personId, personId));
           tx.update(swimmers)
-            .set({ birthDate, birthYear, emergency, updatedAt, updatedBy: user.id })
+            .set({ birthDate, birthYear, emergency, away, updatedAt, updatedBy: user.id })
             .where(inArray(swimmers.id, ids))
             .run();
           tx.update(swimmers)
@@ -329,6 +330,7 @@ export function setEnrollment(db: Db, user: AuthUser, id: string, input: Enrollm
               birthDate,
               birthYear,
               emergency,
+              away,
               firstName: member.firstName,
               lastName: member.lastName,
             })
@@ -351,6 +353,7 @@ export function setEnrollment(db: Db, user: AuthUser, id: string, input: Enrollm
             },
             "enrollment",
           );
+          copyIdentity(tx, member, other);
         }
         bind(other, extra.groupId, extra.period);
         checkCapacity(tx, extra.groupId);

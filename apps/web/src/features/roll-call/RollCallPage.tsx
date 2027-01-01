@@ -5,6 +5,7 @@ import {
   canAssign,
   checkAction,
   formatDateFr,
+  isAway,
   toParisDate,
   type AttendanceStatus,
   type CreateSwimmerInput,
@@ -40,6 +41,7 @@ import {
 import { AssignSheet, type AssignTarget } from "../admin/AssignSheet";
 import { CheckRow } from "../admin/ui";
 import { useAuth } from "../auth/AuthContext";
+import { AwaySheet } from "../groups/AwaySheet";
 import { usePdf } from "../exports/usePdf";
 import { useSessionMessages } from "../communications/CommunicationsPage";
 import { ConflictPanel } from "../sync/ConflictPanel";
@@ -143,15 +145,16 @@ function RollCall({ view }: { view: CallView }) {
       (s) => s.startTime < session.endTime && s.endTime > session.startTime,
     ) ?? [];
   const [query, setQuery] = useState<string | null>(null); // null = closed
-  // Who was left when the filter was pressed: a row stays after its tap, or « absent » (two taps)
-  // would land on the next swimmer.
-  const [left, setLeft] = useState<Set<string> | null>(null);
+  // Who was left when « À pointer » was pressed: a row stays after its tap, or « absent » (two taps)
+  // would land on the next swimmer. « here » only reads: counting heads must not change a mark.
+  const [only, setOnly] = useState<Set<string> | "here" | null>(null);
   const [history, setHistory] = useState<MarksBefore[]>([]); // entries of this visit, last one first
   const pool = usePoolMode();
   const pdf = usePdf();
   const [details, setDetails] = useState<Swimmer | null>(null);
   const [adding, setAdding] = useState(false);
   const [trying, setTrying] = useState<Swimmer | null>(null);
+  const [away, setAway] = useState<Swimmer | null>(null);
   const [planning, setPlanning] = useState(false);
   const [target, setTarget] = useState<AssignTarget | null>(null);
   const [reading, setReading] = useState(false);
@@ -167,12 +170,14 @@ function RollCall({ view }: { view: CallView }) {
   const write = checkAction("writeAttendance", input);
   const actions = availableActions(input);
   const readOnly = !write.ok;
-  const unmarked = swimmers.filter((s) => !marks.has(s.id));
+  const announced = (s: Swimmer) => !marks.has(s.id) && isAway(s, session.date);
+  const excused = swimmers.filter(announced);
+  const unmarked = swimmers.filter((s) => !marks.has(s.id) && !announced(s));
   const marked = swimmers.length - unmarked.length;
   const here = swimmers.filter((s) => isHere(marks.get(s.id)?.status)).length;
   const shown = swimmers.filter(
     (s) =>
-      (!left || left.has(s.id)) &&
+      (only === "here" ? isHere(marks.get(s.id)?.status) : !only || only.has(s.id)) &&
       plain(`${s.lastName} ${s.firstName} ${s.firstName} ${s.lastName}`).includes(
         plain((query ?? "").trim()),
       ),
@@ -216,7 +221,9 @@ function RollCall({ view }: { view: CallView }) {
       await upsertAttendance(
         user,
         session.id,
-        unmarked.map((s) => ({ swimmerId: s.id, status: "absent" as const })),
+        swimmers
+          .filter((s) => !marks.has(s.id))
+          .map((s) => ({ swimmerId: s.id, status: announced(s) ? "excuse" : "absent" })),
       );
       await updateSession(user, session.id, { status: "done" });
       await navigate("/");
@@ -241,7 +248,8 @@ function RollCall({ view }: { view: CallView }) {
           swimmer={s}
           mark={marks.get(s.id)}
           absences={view.absences.get(s.id)}
-          readOnly={readOnly}
+          away={announced(s) ? s.away?.to : undefined}
+          readOnly={readOnly || only === "here"}
           onToggle={() => toggle(s)}
           onDetails={() => setDetails(s)}
         />
@@ -412,30 +420,27 @@ function RollCall({ view }: { view: CallView }) {
           </p>
         )}
         <div className="flex items-center gap-2">
-          <div role="group" aria-label="Nageurs affichés" className="segments">
-            <button type="button" aria-pressed={!left} onClick={() => setLeft(null)}>
-              Tous {swimmers.length}
+          <div role="group" aria-label="Nageurs affichés" className="segments tally">
+            <button type="button" aria-pressed={!only} onClick={() => setOnly(null)}>
+              Tous <span>{swimmers.length}</span>
             </button>
             <button
               type="button"
-              aria-pressed={!!left}
-              disabled={!left && !unmarked.length}
-              onClick={() => setLeft(new Set(unmarked.map((s) => s.id)))}
+              aria-pressed={only instanceof Set}
+              disabled={!(only instanceof Set) && !unmarked.length}
+              onClick={() => setOnly(new Set(unmarked.map((s) => s.id)))}
             >
-              À pointer {unmarked.length}
+              À pointer <span>{unmarked.length}</span>
+            </button>
+            <button type="button" aria-pressed={only === "here"} onClick={() => setOnly("here")}>
+              Présents <span>{here}</span>
             </button>
           </div>
-          <p
-            className="ml-auto text-right text-sm font-semibold text-muted"
-            aria-label={`${here} présents sur ${swimmers.length}`}
-          >
-            {here} présent{here > 1 ? "s" : ""}
-          </p>
           <button
             type="button"
             aria-label="Rechercher un nageur"
             aria-expanded={query !== null}
-            className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-surface aria-expanded:text-brand"
+            className="ml-auto grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-surface aria-expanded:text-brand"
             onClick={() => setQuery(query === null ? "" : null)}
           >
             <Icon name={query === null ? "search" : "close"} />
@@ -462,6 +467,11 @@ function RollCall({ view }: { view: CallView }) {
           <span className="truncate">{notes.length ? notes.join(" · ") : place}</span>
           <Icon name="arrow" className="ml-auto size-4 shrink-0" />
         </button>
+        {only === "here" && (
+          <p className="text-sm text-muted">
+            Liste à lire pour recompter. Une touche ne change rien.
+          </p>
+        )}
         {rows(shown.filter((s) => !s.trial))}
         {!shown.length && <p className="text-muted">Aucun nageur.</p>}
         {shown.some((s) => s.trial) && (
@@ -507,7 +517,7 @@ function RollCall({ view }: { view: CallView }) {
               </Button>
               <Button
                 variant="secondary"
-                className="shrink-0 px-3 max-sm:text-sm"
+                className="px-3 wrap-normal max-sm:text-sm max-[22rem]:px-2"
                 onClick={allPresent}
               >
                 Tous présents
@@ -516,12 +526,17 @@ function RollCall({ view }: { view: CallView }) {
                 <p className="flex-1 text-center font-semibold text-ok">Appel terminé</p>
               ) : (
                 <Button
-                  className="min-w-0 flex-1 px-2 max-sm:text-sm"
+                  className="flex-1 px-2 wrap-normal max-sm:text-sm"
                   aria-label={`Terminer l’appel, ${marked} pointés sur ${swimmers.length}`}
                   disabled={!swimmers.length && !marks.size}
                   onClick={() => (unmarked.length ? setAsk("finish") : void finish())}
                 >
-                  Terminer · {marked} sur {swimmers.length}
+                  <span>
+                    Terminer{" "}
+                    <span className="whitespace-nowrap">
+                      {marked} sur {swimmers.length}
+                    </span>
+                  </span>
                 </Button>
               )}
             </div>
@@ -555,7 +570,11 @@ function RollCall({ view }: { view: CallView }) {
         <StatusSheet
           swimmer={details}
           mark={marks.get(details.id)}
-          readOnly={readOnly}
+          readOnly={readOnly || only === "here"}
+          onAway={() => {
+            setAway(details);
+            setDetails(null);
+          }}
           onTry={
             details.trial
               ? undefined
@@ -591,10 +610,11 @@ function RollCall({ view }: { view: CallView }) {
         />
       )}
       {trying && <TrialSheet swimmer={trying} onClose={() => setTrying(null)} />}
+      {away && <AwaySheet swimmer={away} day={session.date} onClose={() => setAway(null)} />}
       <ConfirmDialog
         open={ask === "all"}
         title="Tout mettre à présent ?"
-        message="Les absences, excuses et retards déjà saisis seront remplacés."
+        message="Les absences, excuses et retards déjà saisis seront remplacés, sauf les absences annoncées."
         confirmLabel="Tous présents"
         onConfirm={() => {
           setAsk(null);
@@ -605,7 +625,7 @@ function RollCall({ view }: { view: CallView }) {
       <ConfirmDialog
         open={ask === "finish"}
         title="Terminer l'appel ?"
-        message={`${unmarked.length} nageur${unmarked.length > 1 ? "s" : ""} sans marque ser${unmarked.length > 1 ? "ont notés absents" : "a noté absent"}.`}
+        message={`${unmarked.length} nageur${unmarked.length > 1 ? "s" : ""} sans marque ser${unmarked.length > 1 ? "ont notés absents" : "a noté absent"}.${excused.length ? ` Absences annoncées : ${excused.length}, notées excusées.` : ""}`}
         confirmLabel="Terminer"
         onConfirm={() => {
           setAsk(null);

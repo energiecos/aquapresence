@@ -57,6 +57,10 @@ Choisir **Sélectionner**, dans le menu **⋯** sur téléphone, toucher celles 
 
 Choisir **Rétablir** juste après, ou ouvrir **Séances supprimées cette semaine** au bas du planning de la même semaine. L’appel déjà saisi revient avec la séance. Si l’entraîneur n’est plus disponible, la séance revient sans responsable.
 
+### Prévenir les familles
+
+Après la suppression d’une séance à venir, **Prévenir** prépare un message avec le groupe, la date et l’heure. Le relire, puis **Partager** ou **Copier**. L’application n’envoie rien elle-même. Le même bouton existe sur chaque fermeture.
+
 ### Conséquences
 
 La séance quitte le planning, les statistiques et les heures de l’entraîneur. Le créneau ne la recrée pas. Prévenir l’entraîneur : son téléphone retire la séance à la prochaine synchronisation, sans autre avertissement.

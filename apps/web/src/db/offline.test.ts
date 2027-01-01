@@ -237,6 +237,19 @@ describe("repository: local write → optimistic effect + outbox", () => {
     expect(await db.attendance.count()).toBe(2);
   });
 
+  it("'Tous présents' leaves out who told they would be away that day", async () => {
+    await loaded();
+    await claimSession(me, w.session.id);
+    const [first, second] = w.swimmers.map((x) => x.id) as [string, string];
+    await updateSwimmer(me, first, { away: { from: w.session.date, to: w.session.date } });
+    await updateSwimmer(me, second, {
+      away: { from: addDays(w.session.date, 1), to: addDays(w.session.date, 9) },
+    });
+    await setAllPresent(me, w.session.id);
+    expect((await db.attendance.toArray()).map((m) => m.swimmerId)).toEqual([second]);
+    expect((await outbox()).every((r) => mutationSchema.safeParse(r).success)).toBe(true);
+  });
+
   it("undoes an entry: former marks come back, first marks disappear, in valid mutations", async () => {
     const server = await loaded();
     await claimSession(me, w.session.id);

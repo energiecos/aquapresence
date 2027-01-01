@@ -8,6 +8,7 @@ import {
   closureProblem,
   endedForCoach,
   isClosed,
+  isAway,
   isoWeekday,
   laneText,
   laneUse,
@@ -406,7 +407,7 @@ export async function undoMarks(user: AssignmentUser, sessionId: string, before:
   });
 }
 
-/** "Tous présents": every active swimmer of the group. */
+/** "Tous présents": every active swimmer of the group, except those who told they would be away. */
 export async function setAllPresent(user: AssignmentUser, sessionId: string) {
   const session = await db.sessions.get(sessionId);
   if (!session) throw new LocalError("NOT_FOUND");
@@ -415,7 +416,10 @@ export async function setAllPresent(user: AssignmentUser, sessionId: string) {
     user,
     sessionId,
     swimmers
-      .filter((s) => !s.archived && expectedOn(s, session.date, session.seasonId))
+      .filter(
+        (s) =>
+          !s.archived && expectedOn(s, session.date, session.seasonId) && !isAway(s, session.date),
+      )
       .map((s) => ({ swimmerId: s.id, status: "present" })),
   );
 }

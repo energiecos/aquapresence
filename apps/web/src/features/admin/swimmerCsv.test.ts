@@ -1,6 +1,6 @@
 import { MAX_IMPORT_ROWS } from "@aquapresence/shared";
 import { describe, expect, it } from "vitest";
-import { MAX_CSV_BYTES, parseSwimmerCsv, readSwimmerCsv } from "./swimmerCsv";
+import { CSV_TEMPLATE, MAX_CSV_BYTES, parseSwimmerCsv, readSwimmerCsv } from "./swimmerCsv";
 
 describe("member CSV import", () => {
   it("accepts a name-only list, a BOM, Excel line endings, quoted separators, spaces and escaped quotes", () => {
@@ -27,6 +27,16 @@ describe("member CSV import", () => {
     expect(parsed.ignored).toEqual(["Notes"]);
     expect(JSON.stringify(parsed)).not.toContain("secret");
     expect(parseSwimmerCsv("nom\tprénom\tgroupe\nLo\tTom\t").rows[0].group).toBe("");
+  });
+
+  it("reads the emergency contact, and leaves a swimmer's own number on the computer", () => {
+    const parsed = parseSwimmerCsv(
+      "Nom;Prénom;Contact d’urgence;Téléphone du contact;Téléphone\nA;B;Anne, mère;0600000001;0700000000",
+    );
+    expect(parsed.rows[0]).toMatchObject({ contact: "Anne, mère", phone: "0600000001" });
+    expect(parsed.ignored).toEqual(["Téléphone"]);
+    expect(JSON.stringify(parsed)).not.toContain("0700000000");
+    expect(parseSwimmerCsv(CSV_TEMPLATE + "A;B;;;Anne;0600000001").ignored).toEqual([]);
   });
 
   it("can read a Windows CSV with French accents", async () => {

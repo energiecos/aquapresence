@@ -71,13 +71,16 @@ function lines(db: Db, season: Season): MemberFile[] {
     const line = members.get(person) ?? {
       id: s.id,
       name: s.lastName + " " + s.firstName,
+      groupId: s.groupId,
       groups: [],
+      emergency: false,
       adult: adultOn(day, s.birthDate, s.birthYear),
       licence: false,
       fee: false,
       consent: false,
     };
     if (!line.groups.includes(group)) line.groups.push(group);
+    line.emergency ||= !!s.emergency;
     for (const field of FILE_FIELDS) line[field] ||= f?.[field] ?? false;
     members.set(person, line);
   }

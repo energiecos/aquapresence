@@ -35,7 +35,10 @@ import { Async } from "../admin/ui";
 import { useAuth } from "../auth/AuthContext";
 import { usePdf } from "../exports/usePdf";
 import { barButton, PageHeader } from "../layout/PageHeader";
+import { useClub } from "../club/ClubProvider";
 import { dayName, Week } from "../today/Week";
+import { cancelledText } from "./message";
+import { MessageSheet } from "./MessageSheet";
 
 const ASSIGN = "Responsable et verrouillage";
 const shortFormat = new Intl.DateTimeFormat("fr-FR", {
@@ -86,6 +89,8 @@ export function ClubPlanning({ views }: { views: ReactNode }) {
   const [assigning, setAssigning] = useState<string[]>([]);
   const [editing, setEditing] = useState<string>();
   const [laning, setLaning] = useState<string>();
+  const [telling, setTelling] = useState<PlanningSession>();
+  const { club } = useClub();
   const [note, setNote] = useState<string>(); // result of the last change
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const q = useAdminQuery(
@@ -172,6 +177,11 @@ export function ClubPlanning({ views }: { views: ReactNode }) {
             icon: "print" as const,
             onSelect: () => pdf.get(`/api/sessions/${s.id}/sheet.pdf`),
           },
+        s.status === "cancelled" && {
+          label: "Message à partager",
+          icon: "messages" as const,
+          onSelect: () => setTelling(s),
+        },
         {
           label: "Fiche du groupe",
           icon: "groups" as const,
@@ -690,11 +700,17 @@ export function ClubPlanning({ views }: { views: ReactNode }) {
           .filter((s) => removing.includes(s.id))
           .map((s) => ({ ...s, marks: s.attendanceCount }))}
         onClose={() => setRemoving([])}
-        onRemoved={(ids, text) => {
+        onRemoved={(sessions, text) => {
           pick(null);
-          restore.onRemoved(ids, text);
+          restore.onRemoved(sessions, text);
         }}
       />
+      {telling && (
+        <MessageSheet
+          text={cancelledText(club.name, [telling])}
+          onClose={() => setTelling(undefined)}
+        />
+      )}
       {!readOnly && <AssignSheet target={target} onClose={() => setTarget(null)} />}
       <LaneSheet
         session={q.data?.sessions.find((s) => s.id === laning)}

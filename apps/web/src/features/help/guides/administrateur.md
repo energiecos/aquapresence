@@ -210,6 +210,13 @@ Choisir le **Groupe par défaut**. Chaque ligne sans groupe sera rangée dans ce
 - `Le Goff;Maël;2016;Débutants`
 - `Martin;Léa;;Débutants`
 
+### Ajouter les contacts d’urgence
+
+- `Nom;Prénom;Groupe;Contact d’urgence;Téléphone du contact`
+- `Durand;Anaïs;Compétition;Anne, mère;06 00 00 00 01`
+
+Les deux dernières colonnes sont facultatives et vont ensemble. Elles complètent aussi les fiches déjà créées : reprendre le nom, le prénom et le groupe de la fiche. L’aperçu montre chaque contact avant l’import. Un contact déjà enregistré n’est jamais remplacé, et une fiche archivée n’est pas modifiée. Un tableur retire souvent le premier zéro des numéros : l’application le remet pour un numéro français.
+
 ### Règles du fichier et contrôle
 
 - Garder une ligne d’en-tête et une ligne par membre. Les colonnes peuvent être réordonnées. Seuls **Nom** et **Prénom** sont obligatoires. Les autres colonnes non reconnues sont ignorées.
@@ -220,7 +227,7 @@ Choisir le **Groupe par défaut**. Chaque ligne sans groupe sera rangée dans ce
 
 Sélectionner **Vérifier le fichier**. Contrôler le nombre à ajouter, les noms, les groupes et les lignes signalées. Les erreurs bloquent l’ensemble. Corriger le CSV puis recommencer. Les doublons sont ignorés, y compris si la fiche est archivée. Pour réactiver une fiche, ouvrir le groupe, son menu **⋯**, puis **Voir les nageurs archivés**.
 
-La détection compare le nom et le prénom dans le même groupe, sans tenir compte de la casse ni des accents. Avec une naissance manquante ou incomplète, vérifier les homonymes. Deux dates complètes différentes permettent de distinguer deux personnes. Un nouvel import ne met pas à jour les fiches existantes. Pour compléter une naissance, utiliser **Modifier la fiche**. Pour une inscription datée, préparer le changement de groupe dans le dossier individuel.
+La détection compare le nom et le prénom dans le même groupe, sans tenir compte de la casse ni des accents. Avec une naissance manquante ou incomplète, vérifier les homonymes. Deux dates complètes différentes permettent de distinguer deux personnes. Un nouvel import ne change pas les fiches existantes, sauf pour ajouter un contact d’urgence manquant. Pour compléter une naissance, utiliser **Modifier la fiche**. Pour une inscription datée, préparer le changement de groupe dans le dossier individuel.
 
 Sélectionner **Importer** après contrôle. Si des fiches ont changé depuis l’aperçu, une nouvelle vérification peut être demandée. Confirmer l’effectif dans **Groupes**. Un ajout manuel reste possible dans la fiche d’un groupe.
 
@@ -255,6 +262,10 @@ Le retrait est journalisé. La récupération reste possible dans la corbeille d
 Ouvrir **Groupes**, le groupe, toucher le nageur, puis **Modifier la fiche**. Renseigner **Nom et lien**, par exemple « Anne, mère », puis **Téléphone du contact**. Les deux champs vont ensemble. Les vider retire le contact.
 
 Seuls les administrateurs peuvent le saisir ou le changer. Une personne inscrite dans plusieurs groupes garde le même contact partout. À la clôture de la saison, il est repris sur les fiches de la saison suivante.
+
+### Trouver les contacts manquants
+
+Ouvrir **Groupes → Dossiers**, puis **Sans contact d’urgence**. Choisir un groupe si besoin. Toucher un nom ouvre sa fiche. Pour en compléter beaucoup, utiliser l’import CSV des nageurs avec les colonnes du contact.
 
 ### Qui voit ce contact et combien de temps
 
@@ -450,6 +461,10 @@ Les séances quittent le planning, les statistiques et les heures des entraîneu
 
 Pour revenir en arrière, choisir **Rétablir** juste après, ou ouvrir **Séances supprimées cette semaine** au bas du planning de la même semaine. Si l’entraîneur n’est plus disponible, la séance revient sans responsable.
 
+### Prévenir les familles
+
+Après la suppression d’une séance à venir, toucher **Prévenir**. Le texte est déjà écrit : groupe, date et heure, sans nom de nageur. Le relire, puis **Partager** pour choisir WhatsApp ou les SMS, ou **Copier**. L’application n’envoie rien elle-même. Pour une séance annulée encore visible dans le planning, son menu **⋯** propose **Message à partager**.
+
 ### Choisir la bonne action
 
 Pour une piscine fermée, préférer **Fermetures**, qui suspend toutes les séances concernées. Pour arrêter un horaire toute la saison, désactiver le créneau dans **Groupes**, onglet **Créneaux** du groupe.
@@ -471,6 +486,8 @@ Les séances suspendues disparaissent du planning et de son PDF. Une ligne au-de
 À partir du jour même, une séance dont l’appel est commencé est suspendue aussi. Ses pointages sont gardés et reviennent avec elle. Un appel terminé, un appel commencé un jour précédent et les saisons clôturées ne changent pas.
 
 Corriger la période ou retirer la fermeture pour rétablir les séances suspendues si aucune autre fermeture ne les couvre. Une annulation manuelle reste valable.
+
+Dans **Fermetures**, **Prévenir** prépare un message avec le lieu, les dates et le motif. Le relire avant de l’envoyer : le motif y figure.
 
 ### Fermer un jour férié ou des vacances
 

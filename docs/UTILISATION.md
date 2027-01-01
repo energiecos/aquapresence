@@ -15,6 +15,8 @@ Chaque PDF contient aussi les bases communes : première connexion, travail sans
 
 Pour faire découvrir l'application aux entraîneurs et au bureau, utiliser la [présentation générale](PRESENTATION.pdf). Ses écrans montrent des personnes fictives.
 
+Pour faire essayer l'application aux entraîneurs, imprimer la [feuille d'essai](FEUILLE-ESSAI.pdf) : une page, dix gestes à cocher.
+
 ## Importer des nageurs
 
 Utiliser le [modèle CSV](modele-membres.csv) et suivre le chapitre « Importer et exporter les nageurs » du guide de l'administrateur.

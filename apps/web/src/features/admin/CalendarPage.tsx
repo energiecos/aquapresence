@@ -1,4 +1,7 @@
 import { useAuth } from "../auth/AuthContext";
+import { useClub } from "../club/ClubProvider";
+import { closureText } from "../planning/message";
+import { MessageSheet } from "../planning/MessageSheet";
 import { Venues } from "./Venues";
 import {
   dayFr,
@@ -40,6 +43,8 @@ export function CalendarPage({ alerts = false }: { alerts?: boolean }) {
   const [editing, edit] = useState<Item | "new" | null>(null);
   const [idea, prepare] = useState<ClosureIdea>();
   const [deleting, remove] = useState<Item | null>(null);
+  const [telling, tell] = useState<Closure>();
+  const { club } = useClub();
   const del = useAdminWrite("DELETE");
   const toggle = useAdminWrite("PATCH");
   const path = "/calendar/" + section;
@@ -93,6 +98,11 @@ export function CalendarPage({ alerts = false }: { alerts?: boolean }) {
                   <Button variant="secondary" onClick={() => edit(item)}>
                     Modifier
                   </Button>
+                  {"reason" in item && (
+                    <Button variant="secondary" onClick={() => tell(item)}>
+                      Prévenir
+                    </Button>
+                  )}
                   {"enabled" in item && (
                     <Button
                       variant="secondary"
@@ -117,6 +127,9 @@ export function CalendarPage({ alerts = false }: { alerts?: boolean }) {
         }}
       </Async>
       {!alerts && q.data && <Ideas closures={q.data.closures} onPick={prepare} />}
+      {telling && (
+        <MessageSheet text={closureText(club.name, telling)} onClose={() => tell(undefined)} />
+      )}
       {(editing || idea) && (
         <Editor
           idea={idea}

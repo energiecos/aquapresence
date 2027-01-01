@@ -10,7 +10,7 @@ Ouvrir **Aujourd’hui** avec du réseau et attendre **Synchronisé**. L’appli
 
 1. Toucher **Prendre** si la séance est libre, puis **Faire l’appel**.
 2. Toucher un nom pour passer de présent à absent. **Tous présents** remplit la liste d’un coup.
-3. Toucher **…** à droite du nom pour un retard, une excuse, un commentaire ou le contact d’urgence.
+3. Toucher **…** à droite du nom pour un retard, une excuse, une absence annoncée ou le contact d’urgence.
 4. Toucher **Terminer**, en bas de l’écran, puis attendre **Synchronisé** au retour du réseau.
 
 ### En cas de besoin
@@ -57,6 +57,17 @@ Toucher la ligne d’un nageur pour basculer entre présent et absent. La loupe,
 
 **Tous présents** gagne du temps si presque tout le groupe est là. Corriger ensuite les exceptions. Ne jamais écrire d’information médicale.
 
+### Noter une absence annoncée
+
+Un nageur prévient qu’il sera absent plusieurs jours :
+
+1. Dans l’appel, toucher **…** à droite du nom, puis **Absence annoncée à l’avance**. La même action est dans **Groupes**, en touchant le nageur.
+2. Choisir le premier et le dernier jour, puis **Enregistrer**. L’application ne demande pas le motif.
+
+Il s’affiche « Excusé » dans tous les appels de ces jours-là, et dans ses autres groupes après synchronisation. S’il vient quand même, toucher son nom : il est présent. **Tous présents** ne change pas une absence annoncée.
+
+Une seule période est gardée à la fois. Pour la corriger ou la retirer, rouvrir la même fenêtre. Pour un nageur à l’essai dans un deuxième groupe, la noter aussi dans ce groupe.
+
 ### Un nageur d’un autre groupe
 
 Le bureau peut inscrire un nageur dans un deuxième groupe pour certains jours. Il apparaît dans l’appel ces jours-là seulement. Sa fiche dans le groupe indique « le vendredi seulement ». S’il manque un jour prévu ou s’il apparaît à tort, demander au bureau de corriger ses jours.
@@ -77,6 +88,10 @@ Pour envoyer un nageur vers un groupe d’un collègue, toucher **…** à droit
 
 **À pointer** n’affiche que les nageurs sans marque. Une ligne reste visible après la saisie, pour corriger si besoin. **Tous** revient à la liste entière.
 
+### Recompter les présents
+
+En cas d’évacuation, toucher **Présents**. La liste ne montre que les nageurs présents ou en retard, même sans réseau. Toucher un nom n’y change rien, et un téléphone à côté du nom ouvre le contact d’urgence s’il est connu. **Tous** revient à l’appel.
+
 ### Corriger une erreur
 
 La flèche, en bas à gauche, retire la dernière saisie. La toucher plusieurs fois remonte plus loin, même après **Tous présents**. Elle agit sur les saisies faites depuis l’ouverture de l’appel, avec ou sans réseau.
@@ -91,7 +106,7 @@ Une ligne au-dessus des noms annonce les consignes, la note du bureau et l’ent
 
 ### Terminer l’appel
 
-Toucher **Terminer**. Le bouton indique le nombre de nageurs pointés. Si des nageurs restent sans marque, l’application propose de les noter absents : vérifier leur nombre avant de confirmer. Tant que l’appel n’est pas terminé, il apparaît comme **Incomplète** et ne compte ni dans les bilans ni dans les heures.
+Toucher **Terminer**. Le bouton indique le nombre de nageurs pointés. Si des nageurs restent sans marque, l’application propose de les noter absents : vérifier leur nombre avant de confirmer. Les absences annoncées sont notées excusées. Tant que l’appel n’est pas terminé, il apparaît comme **Incomplète** et ne compte ni dans les bilans ni dans les heures.
 
 ### Corriger après la séance
 

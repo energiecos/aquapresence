@@ -2,6 +2,16 @@
 
 Historique reconstitué à partir des livraisons du club. Les numéros correspondent aux archives ZIP. Pour la prochaine publication, déplacer les entrées « À venir » dans une section datée, préciser le numéro et les éventuelles opérations de migration.
 
+## 2.42.0 · Absences annoncées et messages à partager du 1er janvier 2027
+
+- **Absence annoncée** : noter qu'un nageur sera absent du premier au dernier jour, depuis l'appel ou sa fiche, même sans réseau. Il apparaît « Excusé » dans les appels de ces jours-là, dans tous ses groupes et sur la feuille imprimée. Une touche le remet présent. Aucun motif n'est demandé.
+- **Présents** : un troisième filtre de l'appel montre seulement ceux qui sont là, pour recompter lors d'une évacuation. Il fonctionne sans réseau et une touche n'y change rien.
+- **Message à partager** : après la suppression d'une séance à venir, sur une séance annulée ou une fermeture, un texte prêt à envoyer par WhatsApp ou SMS, sans nom de nageur. L'application n'envoie rien elle-même.
+- **Contacts d'urgence** : **Groupes → Dossiers** liste les nageurs sans contact. L'import CSV accepte le contact et son téléphone, et complète les fiches déjà créées sans jamais remplacer un contact.
+- **Petits téléphones** : l'appel tient en entier sur 320 pixels avec l'affichage bassin, et un nom long passe sur deux lignes au lieu d'être coupé.
+- **Feuille d'essai** d'une page pour les entraîneurs, [à imprimer](FEUILLE-ESSAI.pdf).
+- Migration `0037_away.sql` : une colonne facultative sur les nageurs. Aucun réglage à ajouter.
+
 ## 2.41.0 · Saisies protégées et accueil du bureau du 1er janvier 2027
 
 - **Saisies protégées** : quitter un relevé d'heures, des avis de rentrée, des disponibilités ou des lignes d'eau non enregistrés affiche une question. Elle vaut aussi pour le bouton retour, un changement de mois et la fermeture de la page.

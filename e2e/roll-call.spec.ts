@@ -18,7 +18,7 @@ test("roll call of 25 swimmers offline in under 30 s, then sync", async ({ brows
   await page.mouse.up();
   await page.getByRole("radio", { name: "Excusé" }).click();
   await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByLabel("21 présents sur 25")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Présents 21", exact: true })).toBeVisible();
   await page.getByRole("button", { name: /^Terminer l’appel/ }).click();
   expect(Date.now() - t0).toBeLessThan(30_000);
 

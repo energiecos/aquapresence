@@ -94,7 +94,7 @@ it("journal des versions réservé, calendrier expiré, cohérence des écriture
   try {
     expect((await get(w.app, "/api/admin/versions", w.coachCookie)).statusCode).toBe(403);
     expect((await get(w.app, "/api/admin/versions", w.adminCookie)).json().changes).toContain(
-      "## 2.41.0",
+      "## 2.42.0",
     );
     w.db
       .insert(calendarFeeds)

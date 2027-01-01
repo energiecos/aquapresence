@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>AquaPresence, feuille d’essai de l’entraîneur</title>
+    <style>
+      body {
+        margin: 0;
+        color: #132c41;
+        font:
+          10.5pt/1.35 "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      h1 {
+        margin: 0 0 1.5mm;
+        font-size: 19pt;
+        line-height: 1.15;
+      }
+      p {
+        margin: 0 0 3mm;
+      }
+      .who {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5mm 8mm;
+        margin: 5mm 0;
+      }
+      .who span,
+      .line {
+        display: block;
+        border-bottom: 0.3mm solid #51667b;
+      }
+      .line {
+        height: 7.5mm;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 2mm;
+        text-align: left;
+        vertical-align: top;
+        border: 0.25mm solid #9fb0c0;
+      }
+      th {
+        color: #fff;
+        background: #006d85;
+      }
+      .tick {
+        width: 17mm;
+        text-align: center;
+        vertical-align: middle;
+      }
+      .tick::after {
+        content: "";
+        display: inline-block;
+        width: 4.5mm;
+        height: 4.5mm;
+        border: 0.4mm solid #132c41;
+      }
+      th.tick::after {
+        content: none;
+      }
+      h2 {
+        margin: 5mm 0 0;
+        font-size: 12pt;
+      }
+      .small {
+        margin: 4mm 0 0;
+        color: #51667b;
+        font-size: 9pt;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Feuille d’essai de l’entraîneur</h1>
+    <p>
+      AquaPresence {{version}} · Un quart d’heure, avec son propre téléphone, sur une séance d’essai
+      créée par le bureau. Cocher une case par ligne.
+    </p>
+    <div class="who">
+      <span>Prénom :</span><span>Date :</span><span>Téléphone et modèle :</span
+      ><span>Groupe d’essai :</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>À faire</th>
+          <th>Ce qui doit arriver</th>
+          <th class="tick">Ça marche</th>
+          <th class="tick">Problème</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Ouvrir l’application depuis son icône, avec du réseau.</td>
+          <td>Les séances du jour s’affichent, avec un point vert.</td>
+          <td class="tick"></td>
+          <td class="tick"></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Toucher <b>Prendre</b>, puis la séance.</td>
+          <td>La liste des nageurs s’ouvre.</td>
+          <td class="tick"></td>
+          <td class="tick"></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Toucher un nom deux fois de suite, puis la flèche en bas à gauche.</td>
+          <td>Présent, puis Absent, puis de nouveau Présent.</td>
+          <td class="tick"></td>
+          <td class="tick"></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Toucher <b>…</b> à droite d’un nom et noter un retard.</td>
+          <td>« Retard » s’affiche sur la ligne.</td>
+          <td class="tick"></td>
+          <td class="tick"></td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>
+            Sur un autre nom, <b>…</b> puis <b>Absence annoncée à l’avance</b>, jusqu’à demain.
+          </td>
+          <td>« Excusé » s’affiche avec la date de fin.</td>
+          <td class="tick"></td>
+          <td class="tick"></td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Toucher <b>Tous présents</b> et confirmer.</td>
+          <td>Tout le groupe est présent, sauf l’absence annoncée.</td>
+          <td class="tick"></td>
+          <td class="tick"></td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>Toucher <b>Présents</b>, en haut, et compter comme lors d’une évacuation.</td>
+          <td>Seuls les présents restent. Toucher un nom ne change rien.</td>
+          <td class="tick"></td>
+          <td class="tick"></td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>Toucher le bouton soleil et lire l’écran dehors ou au bord du bassin.</td>
+          <td>Les noms se lisent à bout de bras.</td>
+          <td class="tick"></td>
+          <td class="tick"></td>
+        </tr>
+        <tr>
+          <td>9</td>
+          <td>
+            Passer en mode avion, revenir à <b>Tous</b>, changer un nom, puis <b>Terminer</b>.
+          </td>
+          <td>L’appel se termine sans réseau.</td>
+          <td class="tick"></td>
+          <td class="tick"></td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td>Couper le mode avion et garder l’application ouverte une minute.</td>
+          <td>Le point redevient vert. Le bureau voit l’appel terminé.</td>
+          <td class="tick"></td>
+          <td class="tick"></td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>Numéro de la ligne et ce qui s’est passé</h2>
+    <div class="line"></div>
+    <div class="line"></div>
+    <div class="line"></div>
+    <p class="small">
+      Feuille à rendre au bureau. N’y écrire aucun nom de nageur. Une capture d’écran aide, si elle
+      ne montre aucun nom.
+    </p>
+  </body>
+</html>

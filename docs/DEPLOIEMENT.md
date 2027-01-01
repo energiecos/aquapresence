@@ -10,7 +10,7 @@ Pour les sauvegardes multisupports, consulter [la configuration des volumes](SAU
 
 Depuis le projet de développement Windows, **production.cmd** génère l’archive et propose sa copie vérifiée dans un nouveau sous-dossier daté du partage NAS choisi. Entrée conserve uniquement la livraison locale. La démo et les données privées sont exclues même si elles existent sur le PC. Les lanceurs Windows restent sur le PC. Aucun conteneur n’est lancé. Si vous avez déjà reçu le ZIP, passez directement à la décompression.
 
-Décompresser l’archive de livraison dans un dossier de travail. Elle contient les sources de construction et les guides. Le dossier du projet de développement permet aussi ces commandes. Vérifier la somme SHA-256 avant transfert, par exemple avec `Get-FileHash .\AquaPresence-2.41.0.zip` dans PowerShell et la valeur du fichier `.sha256`.
+Décompresser l’archive de livraison dans un dossier de travail. Elle contient les sources de construction et les guides. Le dossier du projet de développement permet aussi ces commandes. Vérifier la somme SHA-256 avant transfert, par exemple avec `Get-FileHash .\AquaPresence-2.42.0.zip` dans PowerShell et la valeur du fichier `.sha256`.
 
 ### A. Construction dans Container Manager sur Synology
 
@@ -27,7 +27,7 @@ Si l’ancien fichier affiche `pull access denied for aquapresence` ou `reposito
 Depuis le dossier contenant le Dockerfile, avec un accès au registre Node et aux dépôts Debian et npm pour la construction uniquement, exécuter
 
 ```sh
-docker build --pull -t aquapresence:2.41.0 .
+docker build --pull -t aquapresence:2.42.0 .
 ```
 
 ### C. Construction sur PC puis transfert au Synology
@@ -35,11 +35,11 @@ docker build --pull -t aquapresence:2.41.0 .
 Dans Docker Desktop, utiliser des conteneurs Linux. Depuis le répertoire décompressé, exécuter
 
 ```powershell
-docker build --platform linux/amd64 --pull -t aquapresence:2.41.0 .
-docker image save --output aquapresence-2.41.0.tar aquapresence:2.41.0
+docker build --platform linux/amd64 --pull -t aquapresence:2.42.0 .
+docker image save --output aquapresence-2.42.0.tar aquapresence:2.42.0
 ```
 
-Importer ce TAR dans **Container Manager → Image** ou utiliser `docker image load -i aquapresence-2.41.0.tar` dans un terminal du NAS. Sur un NAS à processeur Intel ou AMD, utiliser l’architecture amd64. Vérifier le nom et l’étiquette après importation. Le TAR contient l’image, le ZIP contient les sources.
+Importer ce TAR dans **Container Manager → Image** ou utiliser `docker image load -i aquapresence-2.42.0.tar` dans un terminal du NAS. Sur un NAS à processeur Intel ou AMD, utiliser l’architecture amd64. Vérifier le nom et l’étiquette après importation. Le TAR contient l’image, le ZIP contient les sources.
 
 Dans File Station, préparer un dossier privé tel que `/volume1/docker/aquapresence`. Copier uniquement `docker-compose.yml`, puis créer les dossiers et le fichier de l’étape 2. Garder les sources ailleurs. Aucun registre public n’est requis.
 
@@ -85,7 +85,7 @@ Conserver temporairement cette valeur dans le gestionnaire de mots de passe du c
 
 | Réglage | Utilisation |
 | --- | --- |
-| `AQUAPRESENCE_IMAGE` | Image locale par défaut `aquapresence:2.41.0` ou référence privée versionnée |
+| `AQUAPRESENCE_IMAGE` | Image locale par défaut `aquapresence:2.42.0` ou référence privée versionnée |
 | `APP_UID`, `APP_GID` | Identité du service et droits du volume |
 | `ADMIN_INITIAL_USERNAME` | Identifiant du premier administrateur, `admin` par défaut, de 3 à 50 caractères |
 | `ADMIN_INITIAL_PASSWORD_FILE` | Fichier monté dans le conteneur par Compose. Ne pas définir en même temps `ADMIN_INITIAL_PASSWORD` |

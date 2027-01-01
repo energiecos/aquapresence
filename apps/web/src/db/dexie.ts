@@ -98,7 +98,7 @@ export const db = new AquaDb();
  * Raise it with every field added to a synced row. An older app dropped what it did not know, and an
  * incremental pull never sends an unchanged row again: the first pull after the update is a full one.
  */
-export const SYNC_FIELDS = 5;
+export const SYNC_FIELDS = 6;
 
 export async function getMeta<K extends keyof MetaValues>(
   key: K,

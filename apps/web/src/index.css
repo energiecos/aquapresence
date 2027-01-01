@@ -268,6 +268,22 @@
 .segments > :disabled {
   opacity: 0.55;
 }
+/* Three counted filters: on a narrow phone, the number goes under its word. */
+@media (width < 25.5rem) {
+  .tally > * {
+    padding-inline: 0.6rem;
+    white-space: nowrap;
+  }
+  .tally span {
+    display: block;
+  }
+}
+@media (width < 22rem) {
+  .tally > * {
+    padding-inline: 0.3rem;
+    font-size: 0.85rem;
+  }
+}
 /* Filter in one tap: a button that stays pressed, or a list that looks like one. */
 .chip {
   display: inline-flex;

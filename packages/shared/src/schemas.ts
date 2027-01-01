@@ -7,7 +7,7 @@ import {
   SEASON_STATUSES,
   SESSION_STATUSES,
 } from "./constants.js";
-import { toParisDate } from "./dates.js";
+import { addDays, toParisDate } from "./dates.js";
 import { permissionFields } from "./permissions.js";
 import { laneList, lanePlan, laneSettings, laneSteps, laneUseSchema } from "./lanes.js";
 import { MAX_SESSION_FILES, trainingFile, trainingText } from "./trainings.js";
@@ -115,6 +115,12 @@ export const emergencyContact = z.object({
 });
 export type EmergencyContact = z.infer<typeof emergencyContact>;
 
+/** Days a swimmer told they would miss, both included. Never why. */
+export const awayPeriod = z
+  .object({ from: dateSchema, to: dateSchema })
+  .refine((p) => p.to >= p.from && p.to <= addDays(p.from, 366));
+export type AwayPeriod = z.infer<typeof awayPeriod>;
+
 export const swimmerSchema = z.object({
   period: enrollmentPeriod.optional(),
   createdBy: idSchema.nullish(),
@@ -128,6 +134,7 @@ export const swimmerSchema = z.object({
   birthDatePrivate: z.boolean().optional(), // A coach can only read the year of a full date.
   notes: z.string().nullable(),
   emergency: emergencyContact.nullish(),
+  away: awayPeriod.nullish(),
   trial: z.boolean().optional(), // tries the group, not approved yet
   archived: z.boolean(),
   createdAt: isoSchema,
@@ -250,7 +257,7 @@ export const createSwimmerInput = z.object({
 export const updateSwimmerInput = createSwimmerInput
   .omit({ id: true, trial: true, sourceId: true })
   .partial()
-  .extend({ archived: z.boolean().optional() });
+  .extend({ archived: z.boolean().optional(), away: awayPeriod.nullish() });
 
 export const createSessionInput = z.object({
   id: idSchema, // UUID v7 generated client-side

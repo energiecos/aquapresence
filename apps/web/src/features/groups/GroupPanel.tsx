@@ -2,7 +2,9 @@ import { PersonalRecord, range } from "./PersonalRecord";
 import {
   canAccess,
   plain,
+  dayFr,
   formatDateFr,
+  toParisDate,
   type AdminGroup,
   type Swimmer,
 } from "@aquapresence/shared";
@@ -35,6 +37,7 @@ import { SlotsPanel } from "../admin/SlotsPanel";
 import { useAuth } from "../auth/AuthContext";
 import { barButton, PageHeader } from "../layout/PageHeader";
 import { TrialSheet } from "../trials/TrialSheet";
+import { AwaySheet } from "./AwaySheet";
 import { SwimmerSheet } from "./SwimmerSheet";
 
 const TABS = ["Nageurs", "Créneaux", "Séances"] as const;
@@ -202,6 +205,7 @@ function SwimmersTab({
   };
   const [moving, setMoving] = useState<Swimmer | null>(null);
   const [trying, setTrying] = useState<Swimmer | null>(null);
+  const [away, setAway] = useState<Swimmer | null>(null);
   const [deleting, setDeleting] = useState<Swimmer | null>(null);
   const [removing, setRemoving] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -247,6 +251,12 @@ function SwimmersTab({
         label: "Modifier la fiche",
         icon: "edit",
         onSelect: () => setEditing(s),
+      },
+    writable &&
+      !s.archived && {
+        label: "Absence annoncée",
+        icon: "calendar",
+        onSelect: () => setAway(s),
       },
     writable &&
       direct &&
@@ -326,6 +336,9 @@ function SwimmersTab({
                         ? formatDateFr(s.birthDate)
                         : s.birthYear,
                       s.period && range(s.period),
+                      s.away &&
+                        s.away.to >= toParisDate(new Date().toISOString()) &&
+                        `Absence annoncée du ${dayFr(s.away.from)} au ${dayFr(s.away.to)}`,
                       s.notes,
                     ]
                       .filter(Boolean)
@@ -393,6 +406,7 @@ function SwimmersTab({
           onClose={() => setEditing(null)}
         />
       )}
+      {away && <AwaySheet swimmer={away} onClose={() => setAway(null)} />}
       {trying && <TrialSheet swimmer={trying} onClose={() => setTrying(null)} />}
       {moving && (
         <MoveSheet

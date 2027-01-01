@@ -27,6 +27,9 @@ export function expectedOn(s: Pick<Swimmer, "period">, date: string, seasonId?: 
   const days = s.period?.days;
   return registeredOn(s, date, seasonId) && (!days || days.includes(isoWeekday(date)));
 }
+/** Told in advance: shown as excused, and written as such when the call ends without them. */
+export const isAway = ({ away }: Pick<Swimmer, "away">, date: string) =>
+  !!away && away.from <= date && date <= away.to;
 const NAMES = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 /** « le mardi et le jeudi »; empty for every session. */
 export const daysLabel = (days?: readonly number[] | null) =>

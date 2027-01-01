@@ -21,6 +21,7 @@ import {
   trainingFileName,
   trainingInput,
   trainingText,
+  awayPeriod,
   emergencyContact,
   enrollmentPeriod,
   lanePlan,
@@ -79,6 +80,8 @@ export function validateRestoredData(db: Db) {
     }
     for (const row of rows("SELECT emergency FROM swimmers WHERE emergency IS NOT NULL"))
       emergencyContact.nullable().parse(JSON.parse(String(row.emergency)));
+    for (const row of rows("SELECT away FROM swimmers WHERE away IS NOT NULL"))
+      awayPeriod.nullable().parse(JSON.parse(String(row.away)));
     for (const row of rows(
       "SELECT start_date AS startDate,end_date AS endDate,days FROM enrollments",
     )) {

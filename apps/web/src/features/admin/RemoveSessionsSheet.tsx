@@ -1,6 +1,7 @@
 import {
   removedSessionsSchema,
   restoredSessionsSchema,
+  toParisDate,
   type PlanningSession,
 } from "@aquapresence/shared";
 import { useQueryClient } from "@tanstack/react-query";
@@ -8,6 +9,9 @@ import { useState } from "react";
 import { Button } from "../../components/ui/Button";
 import { Sheet } from "../../components/ui/Sheet";
 import { syncNow } from "../../db/sync";
+import { useClub } from "../club/ClubProvider";
+import { cancelledText } from "../planning/message";
+import { MessageSheet } from "../planning/MessageSheet";
 import { dayLabel } from "./lib";
 import { useAdminWrite } from "./query";
 import { ErrorNote } from "./ui";
@@ -26,7 +30,7 @@ export function RemoveSessionsSheet({
 }: {
   sessions: Removable[];
   onClose(): void;
-  onRemoved(ids: string[], message: string): void;
+  onRemoved(sessions: Removable[], message: string): void;
 }) {
   const qc = useQueryClient();
   const remove = useAdminWrite("POST", removedSessionsSchema);
@@ -67,13 +71,15 @@ export function RemoveSessionsSheet({
             variant="danger"
             loading={remove.isPending}
             onClick={() => {
-              const ids = sessions.map((s) => s.id);
               remove.mutate(
-                { path: "/sessions/remove", body: { ids, withCalls: called > 0 } },
+                {
+                  path: "/sessions/remove",
+                  body: { ids: sessions.map((s) => s.id), withCalls: called > 0 },
+                },
                 {
                   onSuccess: ({ count, trials }) => {
                     onRemoved(
-                      ids,
+                      sessions,
                       many(count, "séance supprimée", "séances supprimées") +
                         "." +
                         (trials
@@ -105,7 +111,11 @@ export function RemoveSessionsSheet({
 /** The result of the last removal, with its way back; also serves the list of the week's removed sessions. */
 export function useRestoreSessions() {
   const restore = useAdminWrite("POST", restoredSessionsSchema);
-  const [note, setNote] = useState<{ text: string; undo?: string[] } | null>(null);
+  const [note, setNote] = useState<{ text: string; removed?: Removable[] } | null>(null);
+  const [telling, setTelling] = useState(false);
+  const { club } = useClub();
+  const today = toParisDate(new Date().toISOString());
+  const coming = (note?.removed ?? []).filter((s) => s.date >= today);
   const run = (ids: string[]) =>
     restore.mutate(
       { path: "/sessions/restore", body: { ids } },
@@ -124,9 +134,9 @@ export function useRestoreSessions() {
   return {
     run,
     pending: restore.isPending,
-    onRemoved: (undo: string[], text: string) => {
+    onRemoved: (removed: Removable[], text: string) => {
       restore.reset();
-      setNote({ text, undo });
+      setNote({ text, removed });
     },
     note: (note || restore.error) && (
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -135,14 +145,22 @@ export function useRestoreSessions() {
             {note.text}
           </p>
         )}
-        {note?.undo && (
+        {note?.removed && (
           <Button
             variant="secondary"
             loading={restore.isPending}
-            onClick={() => run(note.undo ?? [])}
+            onClick={() => run((note.removed ?? []).map((s) => s.id))}
           >
             Rétablir
           </Button>
+        )}
+        {coming.length > 0 && (
+          <Button variant="secondary" onClick={() => setTelling(true)}>
+            Prévenir
+          </Button>
+        )}
+        {telling && (
+          <MessageSheet text={cancelledText(club.name, coming)} onClose={() => setTelling(false)} />
         )}
         <ErrorNote error={restore.error} />
       </div>
