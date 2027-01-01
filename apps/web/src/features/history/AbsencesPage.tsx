@@ -159,7 +159,7 @@ function Settings({ rules, save }: { rules: WatchRules; save: (r: WatchRules) =>
   const [r, set] = useState(rules);
   return (
     <details className="pt-2">
-      <summary className="cursor-pointer py-2 font-semibold">Seuils d’assiduité du club</summary>
+      <summary className="font-semibold">Seuils d’assiduité du club</summary>
       <p>
         Les retards comptent comme présences. Le délai se mesure entre la dernière présence et la
         dernière absence constatée. La baisse compare les deux dernières séries de même taille.
@@ -231,7 +231,7 @@ function Entry({
       )}
       {save && (
         <details>
-          <summary className="cursor-pointer py-2 font-semibold">
+          <summary className="font-semibold">
             Contact et relance{item.nextDate ? " · " + dayFr(item.nextDate) : ""}
           </summary>
           <div className="my-3 grid gap-3 md:grid-cols-3">

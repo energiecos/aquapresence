@@ -70,9 +70,7 @@ function Contents() {
           </p>
           <ConfirmIdentity />
           <details>
-            <summary className="cursor-pointer font-semibold min-h-11">
-              Délai avant purge · {data.days} jours
-            </summary>
+            <summary className="font-semibold">Délai avant purge · {data.days} jours</summary>
             <form
               key={data.days}
               className="space-y-2"

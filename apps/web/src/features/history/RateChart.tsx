@@ -2,7 +2,7 @@ import type { Week } from "./compute";
 
 const W = 320;
 const H = 150;
-const PAD = { l: 34, r: 8, t: 10, b: 24 };
+const PAD = { l: 46, r: 8, t: 10, b: 24 };
 
 /** « 2027-W09 » → « S09 » */
 const weekLabel = (key: string) => `S${key.slice(-2)}`;
@@ -17,7 +17,7 @@ export function RateChart({ weeks, threshold }: { weeks: Week[]; threshold: numb
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      className="mx-auto w-full max-w-xl text-brand"
+      className="mx-auto w-full max-w-sm text-[12px] text-brand max-[24rem]:text-[15px]"
       role="img"
       aria-label={`Taux de présence par semaine, de ${weekLabel(weeks[0]!.key)} à ${weekLabel(weeks[last]!.key)} : ${pts.map((p) => `${weekLabel(p.key)} ${Math.round(p.rate * 100)} %`).join(", ")}.`}
     >
@@ -31,7 +31,7 @@ export function RateChart({ weeks, threshold }: { weeks: Week[]; threshold: numb
             stroke="currentColor"
             strokeWidth="0.5"
           />
-          <text x={PAD.l - 4} y={y(g) + 4} textAnchor="end" fontSize="10" fill="var(--muted)">
+          <text x={PAD.l - 4} y={y(g) + 4} textAnchor="end" fill="var(--muted)">
             {g * 100} %
           </text>
         </g>
@@ -60,7 +60,7 @@ export function RateChart({ weeks, threshold }: { weeks: Week[]; threshold: numb
           x={x(i)}
           y={H - 6}
           textAnchor={i === 0 ? "start" : "end"}
-          fontSize="10"
+
           fill="var(--muted)"
         >
           {weekLabel(weeks[i]!.key)}

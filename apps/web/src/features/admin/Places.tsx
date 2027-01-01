@@ -139,7 +139,7 @@ function Manage({
           {g.limit ? " · plafond " + g.limit.maximum : " · sans plafond"}
         </p>
         <details>
-          <summary className="font-semibold cursor-pointer min-h-11">Régler la capacité</summary>
+          <summary className="font-semibold">Régler la capacité</summary>
           <form
             key={JSON.stringify(g.limit)}
             className="space-y-3"
@@ -193,7 +193,7 @@ function Manage({
           </form>
         </details>
         <details>
-          <summary className="font-semibold cursor-pointer min-h-11">Nouvelle demande</summary>
+          <summary className="font-semibold">Nouvelle demande</summary>
           <form
             className="space-y-3"
             onSubmit={(e) => {
@@ -290,7 +290,7 @@ function Request({
       )}
       {r.trialSession && (
         <details>
-          <summary className="min-h-11 font-semibold cursor-pointer">Séance d’essai</summary>
+          <summary className="font-semibold">Séance d’essai</summary>
           <div className="space-y-2">
             {!r.outcome && (
               <Button
@@ -317,9 +317,7 @@ function Request({
       )}
       {!r.trialSession && (
         <details>
-          <summary className="min-h-11 font-semibold cursor-pointer">
-            Proposer un autre groupe
-          </summary>
+          <summary className="font-semibold">Proposer un autre groupe</summary>
           <Select
             label="Files avec des places"
             value={destination}

@@ -4,7 +4,7 @@ import { useUnread } from "../communications/CommunicationsPage";
 import { useTrials } from "../trials/useTrials";
 import { Notices } from "./Notices";
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { Link, NavLink, Outlet, useBlocker, useLocation } from "react-router";
 import { Count, type Counts } from "./Count";
 import { Avatar } from "./MorePage";
 import { PageLinks } from "./PageLinks";
@@ -13,6 +13,7 @@ import { menu, phoneTabs, profileTitle, sectionOf, type Section } from "./naviga
 import { Icon, Wordmark, type IconName } from "../../components/ui/Icon";
 import { startSync } from "../../db/sync";
 import { isIos, isStandalone } from "../../lib/install";
+import { mayLeave } from "../../lib/unsaved";
 import { useAuth } from "../auth/AuthContext";
 
 function MenuLink({
@@ -73,7 +74,10 @@ function IosInstallBanner() {
   );
 }
 
+const held = () => !mayLeave();
+
 export function Layout() {
+  useBlocker(held);
   const unread = useUnread();
   const trials = useTrials().data?.trials.filter((t) => t.can.approve).length ?? 0;
   const [bar, setBar] = useState<HTMLElement | null>(null);
@@ -113,7 +117,7 @@ export function Layout() {
   };
   return (
     <div className="app-shell min-h-dvh">
-      {user && <Notices userId={user.id} key={user.id} />}
+      {user && <Notices key={user.id} />}
       <a href="#contenu" className="sr-only z-30 bg-surface p-3 focus:not-sr-only focus:fixed">
         Aller au contenu
       </a>

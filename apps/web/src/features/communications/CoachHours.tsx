@@ -7,6 +7,7 @@ import {
   type Proposal,
 } from "@aquapresence/shared";
 import { api } from "../../lib/api";
+import { mayLeave, useUnsaved } from "../../lib/unsaved";
 import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
 import { Select } from "../../components/ui/Select";
@@ -26,9 +27,7 @@ export function CoachHours({ owner }: { owner: string }) {
   return (
     <Card>
       <details>
-        <summary className="cursor-pointer py-2 font-semibold">
-          Mes disponibilités pour le planning annuel
-        </summary>
+        <summary className="font-semibold">Mes disponibilités pour le planning annuel</summary>
         <Async q={q}>
           {(data) => {
             const id = season || data.seasons[0]?.id;
@@ -38,7 +37,7 @@ export function CoachHours({ owner }: { owner: string }) {
                 <Select
                   label="Saison de disponibilité"
                   value={id}
-                  onChange={(e) => set(e.target.value)}
+                  onChange={(e) => mayLeave() && set(e.target.value)}
                 >
                   {data.seasons.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -80,12 +79,16 @@ function Form({
     available: active ? available : null,
     preferred: active ? preferred : [],
   };
+  const typed = JSON.stringify([body.available, body.preferred]);
+  const [saved, keep] = useState(typed);
+  useUnsaved(typed !== saved);
   const write = useMutation({
     networkMode: "always",
     gcTime: 0,
     mutationFn: () => api(path, { body, schema: coachHoursBoard, syncOwner: owner }),
     onSuccess: (r) => {
       save(r.entries.find((e) => e.seasonId === id)!.revision);
+      keep(typed);
       qc.setQueryData(["coach-hours", owner], r);
       void qc.invalidateQueries({ queryKey: ["admin", "planner"] });
     },

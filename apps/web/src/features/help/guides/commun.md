@@ -61,6 +61,10 @@ La loupe, en haut de l’écran, cherche les nageurs, les groupes, les lieux et 
 
 Le bouton **⋯** propose les actions utiles, en haut de l’écran pour la page et à droite d’une ligne pour une séance. Dans un groupe, toucher un nageur ouvre ses actions. Sur ordinateur, le clic droit ouvre le même menu. Sur Android, utiliser un appui long.
 
+### Quitter une saisie en cours
+
+Un relevé d’heures, des avis de rentrée, des disponibilités ou des lignes d’eau modifiés ne sont gardés qu’après l’enregistrement. En quittant l’écran avant, une question s’affiche. **Annuler** revient à la saisie, **OK** l’abandonne. L’appel n’est pas concerné : chaque marque est gardée tout de suite.
+
 ### L’indicateur de synchronisation
 
 En haut de l’écran, **Synchronisé** signifie que tout est enregistré sur le serveur. Sur téléphone, un simple point vert le remplace. Un autre message indique des saisies en attente, l’absence de réseau ou un conflit. Toucher l’indicateur relance l’envoi.
@@ -108,7 +112,7 @@ Pour signaler un problème, ouvrir l’appel concerné, puis le menu **⋯** et 
 
 ### Retrouver un message
 
-Tous les messages sont dans une seule liste, le plus récent en premier. Les pastilles du haut n’affichent qu’un type : **Privés**, **Idées**, **Transmissions**, **Signalements** ou **Archives** pour ce qui est traité.
+Tous les messages sont dans une seule liste, le plus récent en premier. Les pastilles du haut trient la liste. Choisir **À traiter** ou **Archives**, puis un type : **Privés**, **Idées**, **Transmissions** ou **Signalements**. Toucher de nouveau une pastille la retire. **Tout** remet la liste entière.
 
 ### Suivre les réponses
 

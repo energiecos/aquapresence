@@ -359,7 +359,7 @@ function Editor({ info }: { info: PlannerInfo }) {
               const change = (available: typeof items) => configure({ available });
               return (
                 <details key={c.id} className="border-t border-line py-2">
-                  <summary className="cursor-pointer font-semibold py-2">
+                  <summary className="font-semibold">
                     {c.displayName} · {items.length} plage(s)
                   </summary>
                   {declaration?.available && (
@@ -424,9 +424,7 @@ function Editor({ info }: { info: PlannerInfo }) {
                     </label>
                   </div>
                   <details>
-                    <summary className="cursor-pointer py-2 font-semibold">
-                      Horaires préférés (facultatif)
-                    </summary>
+                    <summary className="font-semibold">Horaires préférés (facultatif)</summary>
                     <Windows
                       items={settings.preferred ?? []}
                       change={(preferred) => configure({ preferred })}
@@ -474,7 +472,7 @@ function Editor({ info }: { info: PlannerInfo }) {
             Calculer le planning
           </Button>
           <details className="w-full">
-            <summary className="cursor-pointer py-3 font-semibold">Options avancées · JSON</summary>
+            <summary className="font-semibold">Options avancées · JSON</summary>
             <Button
               variant="secondary"
               onClick={() => {
@@ -681,7 +679,7 @@ function Preview({ info, rows }: { info: PlannerInfo; rows: Forecast["rows"] }) 
         const items = agenda.filter((x) => x.date.startsWith(m));
         return (
           <details key={m}>
-            <summary className="cursor-pointer capitalize font-semibold">
+            <summary className="capitalize font-semibold">
               {new Date(m + "-01T12:00:00").toLocaleDateString("fr-FR", {
                 month: "long",
                 year: "numeric",

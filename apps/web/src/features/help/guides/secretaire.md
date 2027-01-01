@@ -19,13 +19,15 @@ Inscrire ou importer des nageurs en nombre, saisir un contact d’urgence, coche
 
 ### Avant de commencer
 
+Sans groupe ni séance, **Aujourd’hui** affiche les messages non lus et les annonces en cours.
+
 Le planning et l’export ne montrent que les groupes dont le compte est titulaire ou remplaçant. Pour travailler sur tout le club, demander à un administrateur la délégation **Lecture de tout le club**. Elle montre tous les groupes, sans permettre de les modifier.
 
 ## Publier une annonce
 
 ### Rédiger et diffuser
 
-1. Ouvrir **Messages → Annonces**, puis **Nouvelle alerte**.
+1. Ouvrir **Messages → Annonces**, puis **Nouvelle annonce**.
 2. Donner un titre court et un message de 1 500 caractères maximum.
 3. Choisir le type : **Information**, **Urgent** ou **Événement**.
 4. Choisir les destinataires : **Tout le club**, **Entraîneurs** ou **Administrateurs**.

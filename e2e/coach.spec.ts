@@ -50,6 +50,10 @@ test("first login: the password change is forced, then a new device is announced
   await page.getByRole("button", { name: "Enregistrer" }).click();
 
   await expect(page.getByRole("heading", { name: "Aujourd’hui" })).toBeVisible();
+  // No group yet: what the club says, not an empty day.
+  await expect(page.getByRole("heading", { name: "Annonces en cours" })).toBeVisible();
+  await expect(page.getByText("Tu n’as pas encore de groupe.")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Séances de la semaine" })).toHaveCount(0);
   const me = await (await page.request.get("/api/auth/me", APP)).json();
   expect(me.user).toMatchObject({ username, mustChangePassword: false });
 
@@ -230,7 +234,12 @@ test("the president reads the whole club, and only reads what is not their team'
 }) => {
   const { context, page } = await phone(browser, "president");
   const name = `E2E Verrou ${test.info().project.name}`;
-  await expect(page.getByRole("heading", { name: /^Séances du jour/ })).toBeVisible();
+  const sessions = page.getByRole("heading", { name: /^Séances du jour/ });
+  await expect(sessions).toBeVisible();
+  // Yesterday's forgotten calls wait: on a phone, they come before the sessions.
+  const waiting = page.getByRole("region", { name: "À traiter" });
+  await expect(waiting).toContainText("Appels oubliés");
+  expect((await waiting.boundingBox())!.y).toBeLessThan((await sessions.boundingBox())!.y);
   await card(page, "E2E Verrou").getByRole("link", { name: "Ouvrir" }).click();
   await expect(page.getByText("Hors de ton équipe : lecture seule.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Tous présents" })).toHaveCount(0);

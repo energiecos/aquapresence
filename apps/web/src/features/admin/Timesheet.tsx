@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toParisDate, sheetBoard, type SheetBoard, type SheetEntry } from "@aquapresence/shared";
 import { api, apiFile } from "../../lib/api";
 import { saveBlob } from "../../lib/download";
+import { mayLeave, useUnsaved } from "../../lib/unsaved";
 import { Card } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
@@ -37,11 +38,15 @@ export function Timesheet({ coaches }: { coaches?: { id: string; displayName: st
       <p className="text-sm text-muted">
         Relevé par mois civil. Les séances terminées sont proposées avec leurs horaires planifiés.
         Les heures corrigées et exceptionnelles concernent uniquement ce relevé. Enregistre avant de
-        changer de mois ou de compte.
+        changer de mois{coaches && " ou de compte"}.
       </p>
       <div className="grid gap-3 md:grid-cols-2">
         {coaches && (
-          <Select label="Compte du relevé" value={id} onChange={(e) => select(e.target.value)}>
+          <Select
+            label="Compte du relevé"
+            value={id}
+            onChange={(e) => mayLeave() && select(e.target.value)}
+          >
             <option value="">Choisir</option>
             {coaches.map((c) => (
               <option key={c.id} value={c.id}>
@@ -54,7 +59,7 @@ export function Timesheet({ coaches }: { coaches?: { id: string; displayName: st
           label="Mois du relevé"
           type="month"
           value={month}
-          onChange={(e) => setMonth(e.target.value)}
+          onChange={(e) => mayLeave() && setMonth(e.target.value)}
         />
       </div>
       {coachId && month && (
@@ -89,6 +94,7 @@ function Sheet({ initial, owner, url }: { initial: SheetBoard; owner: string; ur
   // Only the coach concerned or an administrator fills in a draft (server rule ACL2-1).
   const draft = s.state === "draft" && (s.coachId === owner || admin),
     dirty = rows !== s.entries;
+  useUnsaved(dirty);
   const write = useMutation({
     networkMode: "always",
     gcTime: 0,

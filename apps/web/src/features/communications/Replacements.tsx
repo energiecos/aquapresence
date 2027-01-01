@@ -123,9 +123,7 @@ export function Replacements() {
       {user && <CoachHours key={user.id} owner={user.id} />}
       <Card>
         <details>
-          <summary className="cursor-pointer font-semibold py-2">
-            Déclarer une indisponibilité
-          </summary>
+          <summary className="font-semibold">Déclarer une indisponibilité</summary>
           <form
             onSubmit={(e) => {
               e.preventDefault();

@@ -1,10 +1,10 @@
-# AquaPresence 2.40.0 · Menu unique et président
+# AquaPresence 2.41.0 · Saisies protégées et accueil du bureau
 
-**Avant démarrage** · Vérifier la corbeille dans l’ancienne version. Les retraits arrivés à échéance seront purgés dès le premier lancement. Préparer la clé MFA et la sauvegarde indépendante selon [la fiche 2.40.0](docs/RECETTE/RECETTE-2.40.0.md). Voir [les 43 constats de sécurité](docs/SECURITE-2.19.md).
+**Avant démarrage** · Vérifier la corbeille dans l’ancienne version. Les retraits arrivés à échéance seront purgés dès le premier lancement. Préparer la clé MFA et la sauvegarde indépendante selon [la fiche 2.41.0](docs/RECETTE/RECETTE-2.41.0.md). Voir [les 43 constats de sécurité](docs/SECURITE-2.19.md).
 
-Essai sur une instance isolée avant mise en production. Commencer par le [bilan des 14 lots et des points à vérifier](docs/ETAT-RECETTE.md), puis la [fiche de mise à jour](docs/RECETTE/RECETTE-2.40.0.md).
+Essai sur une instance isolée avant mise en production. Commencer par le [bilan des 14 lots et des points à vérifier](docs/ETAT-RECETTE.md), puis la [fiche de mise à jour](docs/RECETTE/RECETTE-2.41.0.md).
 
-**Version 2.40.0** · [Présentation générale](docs/PRESENTATION.pdf) · [Guides par type de compte](docs/UTILISATION.md) · [Cahier des charges](docs/CAHIER-DES-CHARGES.pdf) · [Historique](docs/CHANGELOG.md) · [Sauvegardes](docs/SAUVEGARDES.md)
+**Version 2.41.0** · [Présentation générale](docs/PRESENTATION.pdf) · [Guides par type de compte](docs/UTILISATION.md) · [Cahier des charges](docs/CAHIER-DES-CHARGES.pdf) · [Historique](docs/CHANGELOG.md) · [Sauvegardes](docs/SAUVEGARDES.md)
 
 Pour mettre à jour un NAS déjà en service, commencer par [la procédure Synology](docs/MAINTENANCE.md#mise-à-jour). Les réglages du club sont accessibles dans **Réglages → Identité du club**.
 

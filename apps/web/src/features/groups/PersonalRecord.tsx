@@ -322,7 +322,7 @@ function Edit({
   }
   return (
     <details open={adding} className="border-t border-line pt-3">
-      <summary className="cursor-pointer font-bold min-h-11">Gérer les inscriptions</summary>
+      <summary className="font-bold">Gérer les inscriptions</summary>
       <form
         onSubmit={(e) => {
           e.preventDefault();

@@ -92,10 +92,10 @@ export function HelpPage() {
           // Remounted when the search starts or ends: the results open, the reader can still close them.
           key={id + c.title + !!words.length}
           open={!!words.length || i === 0}
-          className="rounded-2xl border border-line/65 bg-surface p-4"
+          className="rounded-2xl border border-line/65 bg-surface px-4 py-1.5"
         >
-          <summary className="cursor-pointer text-lg font-bold">{c.title}</summary>
-          <div className="space-y-3 pt-2">
+          <summary className="text-lg font-bold">{c.title}</summary>
+          <div className="space-y-3 pt-1 pb-2.5">
             {c.blocks.map((b, j) => (
               <BlockView key={j} block={b} />
             ))}

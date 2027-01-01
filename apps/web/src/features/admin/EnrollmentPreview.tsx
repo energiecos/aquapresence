@@ -59,9 +59,7 @@ function Report() {
             </ul>
           ))}
           <details>
-            <summary className="font-bold cursor-pointer">
-              Historique observé ({r.evidence.length})
-            </summary>
+            <summary className="font-bold">Historique observé ({r.evidence.length})</summary>
             <p className="text-sm text-muted">
               Les dates des pointages, absences incluses, ne prouvent ni l’entrée ni le départ du
               groupe. Seules les dates saisies dans le dossier confirment une période.

@@ -293,9 +293,7 @@ function AccountSheet({
             className="rounded-xl border border-line p-3"
             open={profile !== "coach" || grants.length > 0}
           >
-            <summary className="cursor-pointer font-semibold">
-              Délégations ({grants.length})
-            </summary>
+            <summary className="font-semibold">Délégations ({grants.length})</summary>
             {PERMISSIONS.map((p) => (
               <CheckRow
                 key={p}

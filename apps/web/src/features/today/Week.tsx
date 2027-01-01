@@ -9,7 +9,9 @@ const dayFormat = new Intl.DateTimeFormat("fr-FR", {
   year: "numeric",
   timeZone: "UTC",
 });
-export const dayName = (d: string) => dayFormat.format(new Date(d + "T12:00:00Z"));
+/** « vendredi 1er janvier 2027 »: the browser writes « 1 janvier ». */
+export const dayName = (d: string) =>
+  dayFormat.format(new Date(d + "T12:00:00Z")).replace(" 1 ", " 1er ");
 export function Week({
   current,
   date,

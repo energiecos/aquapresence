@@ -142,7 +142,10 @@ export function SupervisionPage() {
                     </div>
                   );
                 })}
-              <Link className="inline-block text-brand font-semibold" to="/admin/sauvegardes">
+              <Link
+                className="inline-flex min-h-11 items-center font-semibold text-brand"
+                to="/admin/sauvegardes"
+              >
                 Ouvrir les sauvegardes ›
               </Link>
             </Card>

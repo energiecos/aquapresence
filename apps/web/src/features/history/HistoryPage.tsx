@@ -96,13 +96,12 @@ function HistoryContent() {
   const groups = useActiveGroups();
   const coaches = useCoaches();
   const club = canAccess(user, "club");
-  const [own, setOwn] = useState(false); // only the sessions this account ran
   const [exporting, setExporting] = useState(false);
   const [params] = useSearchParams();
   const day = dateSchema.safeParse(params.get("day"));
   const group = idSchema.safeParse(params.get("groupId"));
   const [groupId, setGroupId] = useState(group.success ? group.data : "");
-  const [coachFilter, setCoachFilter] = useState("");
+  const [coachId, setCoachId] = useState("");
   const [period, setPeriod] = useState<Period>({
     kind: day.success ? "day" : "season",
     ref: day.success ? day.data : today,
@@ -114,7 +113,6 @@ function HistoryContent() {
 
   const { from, to } = rangeOf(period);
   const valid = validReportRange({ from, to });
-  const coachId = own ? (user?.id ?? "") : coachFilter;
   const isLocal = from >= addDays(today, -LOCAL_DAYS);
 
   // The device only holds the last days: an older period still lists those it covers.
@@ -202,43 +200,37 @@ function HistoryContent() {
           <Icon name="download" /> Exporter
         </Button>
       </PageHeader>
-      <div className="mb-4 space-y-2 lg:flex lg:flex-wrap lg:items-center lg:gap-2 lg:space-y-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <PeriodPicker value={period} onChange={setPeriod} />
-        </div>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-          <select
-            className="chip max-w-full"
-            aria-label="Groupe"
-            value={groupId}
-            onChange={(e) => setGroupId(e.target.value)}
-          >
-            <option value="">{club ? "Tous les groupes" : "Tous mes groupes"}</option>
-            {groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <PeriodPicker value={period} onChange={setPeriod} />
+        <select
+          className="chip max-w-full max-[24rem]:-order-1"
+          aria-label="Groupe"
+          value={groupId}
+          onChange={(e) => setGroupId(e.target.value)}
+        >
+          <option value="">{club ? "Tous les groupes" : "Tous mes groupes"}</option>
+          {groups.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name}
+            </option>
+          ))}
+        </select>
+        <select
+          className="chip max-w-full"
+          aria-label="Entraîneur"
+          value={coachId}
+          onChange={(e) => setCoachId(e.target.value)}
+        >
+          <option value="">Tous les entraîneurs</option>
+          <option value={user?.id}>Mes séances encadrées</option>
+          {coaches
+            .filter((c) => c.id !== user?.id)
+            .map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.displayName}
               </option>
             ))}
-          </select>
-          {!own && (
-            <select
-              className="chip max-w-full"
-              aria-label="Entraîneur"
-              value={coachFilter}
-              onChange={(e) => setCoachFilter(e.target.value)}
-            >
-              <option value="">Tous les entraîneurs</option>
-              {coaches.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.displayName}
-                </option>
-              ))}
-            </select>
-          )}
-          <button type="button" className="chip" aria-pressed={own} onClick={() => setOwn(!own)}>
-            Mes séances encadrées
-          </button>
-        </div>
+        </select>
       </div>
 
       {!valid ? null : !isLocal && remote.isError ? (
@@ -282,17 +274,17 @@ function HistoryContent() {
                 </p>
               </div>
               {teams.length > 1 && (
-                <ul className="space-y-2" aria-label="Taux par groupe">
+                <ul aria-label="Taux par groupe">
                   {teams.map((g) => (
                     <li key={g.id} className="flex items-center gap-3">
                       <button
                         type="button"
-                        className="min-h-8 min-w-0 flex-1 truncate text-left font-medium hover:text-brand"
+                        className="min-h-11 min-w-0 flex-1 text-left font-medium wrap-anywhere hover:text-brand"
                         onClick={() => setGroupId(g.id)}
                       >
                         {g.name}
                       </button>
-                      <span className="h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-soft sm:w-40">
+                      <span className="h-1.5 w-12 shrink-0 overflow-hidden rounded-full bg-soft min-[24rem]:w-20 sm:w-40">
                         <span
                           className="block h-full bg-brand"
                           style={{ width: `${g.rate * 100}%` }}
@@ -387,7 +379,7 @@ function HistoryContent() {
 
           {!!board.data?.coaches.length && (
             <details>
-              <summary className="cursor-pointer py-2 text-lg font-bold">
+              <summary className="text-lg font-bold">
                 Séances encadrées par entraîneur · saison {board.data.season?.label}
               </summary>
               <ul className="list mt-2">

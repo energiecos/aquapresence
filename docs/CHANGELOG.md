@@ -2,6 +2,19 @@
 
 Historique reconstitué à partir des livraisons du club. Les numéros correspondent aux archives ZIP. Pour la prochaine publication, déplacer les entrées « À venir » dans une section datée, préciser le numéro et les éventuelles opérations de migration.
 
+## 2.41.0 · Saisies protégées et accueil du bureau du 1er janvier 2027
+
+- **Saisies protégées** : quitter un relevé d'heures, des avis de rentrée, des disponibilités ou des lignes d'eau non enregistrés affiche une question. Elle vaut aussi pour le bouton retour, un changement de mois et la fermeture de la page.
+- **Aujourd'hui sur téléphone** : **À traiter** passe avant la liste des séances quand quelque chose attend.
+- **Compte sans groupe**, une secrétaire par exemple : l'accueil montre les messages non lus et les annonces en cours au lieu d'une journée vide.
+- **Lisibilité** : plus aucun texte sous 12 pixels et des zones d'au moins 44 pixels à toucher pour la synchronisation, les noms de groupes et les titres de l'aide.
+- **Petits téléphones** : séances sur une seule ligne, noms de groupes entiers et filtres visibles sans glisser. Dans **Bilans**, **Mes séances encadrées** se choisit dans la liste des entraîneurs.
+- **Messages** : **À traiter** ou **Archives** se combine avec un type, par exemple les idées à traiter.
+- **Vocabulaire** : « annonce » partout à la place d'« alerte » pour les messages du club, et « 1er » pour le premier du mois.
+- **Accessibilité** : niveaux de titres corrigés sur les messages, la trésorerie et le bilan de saison.
+- **Sécurité** : l'enregistrement des appareils pour les notifications est limité par compte. Un compte trop actif ne gêne plus les autres sur le même réseau.
+- Aucune migration ni nouveau réglage.
+
 ## 2.40.0 · Menu unique et lecture du club pour le président du 1er janvier 2027
 
 - **Un seul menu** pour tous les comptes : Aujourd'hui, Planning, Groupes, Cahier, Messages, Bilans, Heures et budget, Réglages. Chaque compte voit seulement ce qu'il peut ouvrir. Sur téléphone, les quatre premiers besoins sont en bas de l'écran et le reste dans **Plus**. Les anciens liens et favoris ouvrent la nouvelle page.

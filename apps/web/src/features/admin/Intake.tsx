@@ -12,6 +12,7 @@ import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
+import { useUnsaved } from "../../lib/unsaved";
 import { Async, CheckRow, ErrorNote } from "./ui";
 import { useAdminQuery, useAdminWrite } from "./query";
 
@@ -72,6 +73,7 @@ function Editor({
   const [notice, setNotice] = useState("");
   const write = useAdminWrite("POST", intakeBoard);
   const dirty = b.choices !== choices;
+  useUnsaved(dirty);
   const year = Number(b.target.startDate.slice(0, 4));
   const counts = intakeCounts(b, choices);
   const full = counts.some((g) => g.maximum !== null && g.planned > g.maximum);
@@ -158,7 +160,7 @@ function Editor({
       </p>
       <p className="text-sm text-muted">
         Une fois le brouillon enregistré et à jour, les entraîneurs peuvent donner leur avis depuis
-        « Mon planning » jusqu’à la validation. Recharge la préparation pour consulter les nouveaux
+        « Mon profil » jusqu’à la validation. Recharge la préparation pour consulter les nouveaux
         avis. Seul l’avis retenu par le bureau sert aux suggestions.
       </p>
       {b.stale && (
@@ -268,7 +270,7 @@ function Editor({
       </Card>
       <Card className="space-y-3">
         <details>
-          <summary className="cursor-pointer font-bold">Ajouter une nouvelle personne</summary>
+          <summary className="font-bold">Ajouter une nouvelle personne</summary>
           <form
             className="mt-3 grid gap-3 sm:grid-cols-2"
             onSubmit={(e) => {
@@ -329,7 +331,7 @@ function Editor({
           </form>
         </details>
         <details>
-          <summary className="cursor-pointer font-bold">Suggérer des progressions</summary>
+          <summary className="font-bold">Suggérer des progressions</summary>
           <p className="my-2 text-sm">
             Règle temporaire pour les fiches affichées. L’avis retenu par le bureau est prioritaire.
             L’âge est calculé dans l’année de rentrée. Le taux inclut les retards sur les appels

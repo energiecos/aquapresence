@@ -80,7 +80,7 @@ export function AttendanceReport({
         )}
       </div>
       <details>
-        <summary className="cursor-pointer py-2 font-semibold">Détail par semaine</summary>
+        <summary className="font-semibold">Détail par semaine</summary>
         <table className="w-full text-right text-xs sm:text-sm tabular-nums">
           <thead>
             <tr className="text-muted">

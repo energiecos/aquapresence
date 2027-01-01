@@ -151,9 +151,9 @@ function Details({
             <div className={compare ? "grid gap-4 lg:grid-cols-2" : ""}>
               {r.periods.map((p) => (
                 <section key={p.from} className="min-w-0 space-y-2">
-                  <h3 className="font-bold">
+                  <h2 className="font-bold">
                     {p.title} · {dayFr(p.from)} au {dayFr(p.to)}
-                  </h3>
+                  </h2>
                   <dl>
                     {p.values.map(([k, v]) => (
                       <div
@@ -196,7 +196,7 @@ function Details({
       <ErrorNote error={download.error} />
       {b.enabled !== undefined && (
         <fieldset disabled={write.isPending} className="min-w-0 space-y-3">
-          <h3 className="font-bold">Budget et archives du club</h3>
+          <h2 className="font-bold">Budget et archives du club</h2>
           <p className="text-sm">
             Les estimations incluent les séances terminées au tarif actuel. Les relevés validés des
             mois civils complets incluent les corrections et les heures exceptionnelles. Ces deux

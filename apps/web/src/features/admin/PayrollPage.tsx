@@ -20,6 +20,7 @@ import { Sheet } from "../../components/ui/Sheet";
 import { apiFile } from "../../lib/api";
 import { saveBlob, canShareFile, shareFile } from "../../lib/download";
 import { isIos, isStandalone } from "../../lib/install";
+import { mayLeave } from "../../lib/unsaved";
 import { useAdminQuery, useAdminWrite } from "./query";
 import { Async, ErrorNote } from "./ui";
 
@@ -195,6 +196,7 @@ function Summary({ data, season, query }: { data: PayrollReport; season: Season;
   );
   return (
     <div className="space-y-4">
+      <h2 className="sr-only">Budget de la période</h2>
       <div className="grid gap-3 sm:grid-cols-3">
         {(
           [
@@ -358,7 +360,7 @@ function Period({ season }: { season: Season }) {
           min={season.startDate}
           max={season.endDate}
           value={from}
-          onChange={(e) => setFrom(e.target.value)}
+          onChange={(e) => mayLeave() && setFrom(e.target.value)}
         />
         <Input
           type="date"
@@ -366,11 +368,12 @@ function Period({ season }: { season: Season }) {
           min={season.startDate}
           max={season.endDate}
           value={to}
-          onChange={(e) => setTo(e.target.value)}
+          onChange={(e) => mayLeave() && setTo(e.target.value)}
         />
         <Button
           variant="secondary"
           onClick={() => {
+            if (!mayLeave()) return;
             setFrom(season.startDate);
             setTo(season.endDate);
           }}
@@ -401,7 +404,11 @@ export function PayrollPage() {
           if (!season) return <Card>Crée une saison pour estimer les rémunérations.</Card>;
           return (
             <>
-              <Select label="Saison" value={season.id} onChange={(e) => setId(e.target.value)}>
+              <Select
+                label="Saison"
+                value={season.id}
+                onChange={(e) => mayLeave() && setId(e.target.value)}
+              >
                 {seasons.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label}

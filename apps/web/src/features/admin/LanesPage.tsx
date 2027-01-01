@@ -24,6 +24,7 @@ import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
 import { TabButton } from "../../components/ui/TabButton";
 import { cn } from "../../lib/cn";
+import { useUnsaved } from "../../lib/unsaved";
 import { LaneDays } from "./LaneMap";
 import { FreedLanes, LanePicker, LanesAround, LaneTimeline } from "./Lanes";
 import { WEEKDAYS } from "./lib";
@@ -61,6 +62,7 @@ function Editor({ data }: { data: LaneBoard }) {
   };
   const valid = laneSettings.safeParse(plan).success;
   const dirty = JSON.stringify(plan) !== JSON.stringify(base.plan);
+  useUnsaved(dirty);
   const useOf = (s: Slot) =>
     laneUse({ ...plan, enabled: true, sessions: {} }, data.venues, {
       groupId: s.groupId,

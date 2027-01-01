@@ -2,7 +2,7 @@
 # DSM, Nginx ou Apache vers http://127.0.0.1:8095. Voir docs/DEPLOIEMENT.md.
 services:
   aquapresence:
-    image: ${AQUAPRESENCE_IMAGE:-aquapresence:2.40.0}
+    image: ${AQUAPRESENCE_IMAGE:-aquapresence:2.41.0}
     restart: unless-stopped
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
     mem_limit: 1536m

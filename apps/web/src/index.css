@@ -104,6 +104,10 @@
   input:where([type="checkbox"], [type="radio"]) {
     flex-shrink: 0;
   }
+  summary {
+    padding-block: 0.65rem; /* a full line for the finger */
+    cursor: pointer;
+  }
   a,
   button,
   select,
@@ -230,8 +234,14 @@
     padding-inline: 0.75rem;
   }
   .line > .action {
-    padding-inline: 0.7rem;
+    padding-inline: 0.45rem;
     font-size: 0.9rem;
+  }
+}
+/* The button goes below the name: « ⋯ » stays beside it. */
+@media (width < 24rem) {
+  .line > .action {
+    order: 1;
   }
 }
 /* Two or three choices side by side. */
@@ -275,6 +285,14 @@
   border: 1px solid var(--border);
   border-radius: 999px;
 }
+select.chip {
+  field-sizing: content; /* as wide as the choice shown, not as the longest one */
+}
+@media (width < 36rem) {
+  .chip {
+    padding-inline: 0.7rem;
+  }
+}
 .chip[aria-pressed="true"] {
   color: var(--brand-contrast);
   background: var(--brand);
@@ -295,7 +313,7 @@
 }
 .eyebrow {
   color: var(--muted);
-  font-size: 0.705rem;
+  font-size: 0.75rem;
   line-height: 1.5;
   letter-spacing: 0.115em;
   font-weight: 700;
@@ -346,7 +364,9 @@
   justify-content: center;
   min-height: 4.15rem;
   gap: 0.22rem;
-  font-size: clamp(0.65rem, 2.7vw, 0.8rem);
+  font-size: clamp(0.75rem, 2.7vw, 0.8rem);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
   border-top: 3px solid transparent;
 }
 .tab-link.current {

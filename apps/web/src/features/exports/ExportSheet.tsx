@@ -128,9 +128,7 @@ export function ExportSheet({
           </span>
         </p>
         <details>
-          <summary className="cursor-pointer py-2 font-semibold text-brand">
-            Changer la sélection
-          </summary>
+          <summary className="font-semibold text-brand">Changer la sélection</summary>
           <div className="space-y-4 pt-2">
             <Checks legend="Groupes" items={teams} picked={groupIds} onChange={setGroupIds} />
             <Checks

@@ -5,6 +5,7 @@ import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { Select } from "../../components/ui/Select";
 import { api } from "../../lib/api";
+import { useUnsaved } from "../../lib/unsaved";
 import { Async, ErrorNote } from "../admin/ui";
 
 const path = "/api/intake/advice";
@@ -48,6 +49,7 @@ export function CoachIntake({ owner }: { owner: string }) {
     },
   });
   const count = Object.keys(changes).length;
+  useUnsaved(count > 0);
   function reset() {
     if (count && !window.confirm("Abandonner les avis non transmis ?")) return false;
     setChanges({});

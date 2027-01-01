@@ -62,9 +62,7 @@ export function WithdrawalSummary({ preview }: { preview: Withdrawal }) {
       {!!keep.length && <ul className="max-h-52 overflow-auto">{keep.map(line)}</ul>}
       {!!drop.length && (
         <details>
-          <summary className="cursor-pointer font-semibold">
-            Voir toutes les séances à retirer
-          </summary>
+          <summary className="font-semibold">Voir toutes les séances à retirer</summary>
           <ul className="max-h-64 overflow-auto">{drop.map(line)}</ul>
         </details>
       )}
@@ -251,9 +249,7 @@ export function PlanLibrary({ p, info, load, replace, change, wait }: Props) {
       )}
       {!!batches.length && (
         <details className="space-y-3">
-          <summary className="font-bold cursor-pointer">
-            Publications de la saison ({batches.length})
-          </summary>
+          <summary className="font-bold">Publications de la saison ({batches.length})</summary>
           <p className="text-sm">
             Le remplacement retire toutes les séances modifiables de la publication sélectionnée,
             même hors des dates du nouveau calcul. Vérifie la liste avant de publier.

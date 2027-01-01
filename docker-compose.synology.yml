@@ -6,7 +6,7 @@ services:
       context: .
       dockerfile: Dockerfile
     # Étiquette de l'image construite : l'image de la version précédente reste disponible pour un retour arrière.
-    image: aquapresence:2.40.0
+    image: aquapresence:2.41.0
     restart: unless-stopped
     user: "1000:1000"
     mem_limit: 1536m

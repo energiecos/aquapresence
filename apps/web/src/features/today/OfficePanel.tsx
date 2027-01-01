@@ -6,6 +6,7 @@ import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { Icon } from "../../components/ui/Icon";
 import { Sheet } from "../../components/ui/Sheet";
+import { cn } from "../../lib/cn";
 import { AssignSheet, type AssignTarget } from "../admin/AssignSheet";
 import { dayLabel, pct } from "../admin/lib";
 import { usePlaces } from "../admin/Places";
@@ -38,7 +39,8 @@ export function OfficePanel() {
   const ready =
     places.data?.groups.filter((g) => g.waiting && g.limit && g.peak < g.limit.maximum) ?? [];
   return (
-    <aside className="space-y-5">
+    // One column: each part takes its own place among the sessions. Two columns: one block.
+    <aside className={cn("xl:space-y-5", q.isSuccess ? "max-xl:contents" : "max-xl:order-last")}>
       <Async q={q}>
         {(o) => {
           const { count, items } = o.missingRollCalls;
@@ -82,7 +84,7 @@ export function OfficePanel() {
                   {
                     count: pending ?? 0,
                     label: "Messages à traiter",
-                    to: "/messages?ouverts=1",
+                    to: "/messages?etat=traiter",
                   },
                   {
                     count: waiting,
@@ -103,7 +105,7 @@ export function OfficePanel() {
                 ]}
               />
               {o.presence.rate !== null && (
-                <Link to="/historique" className="block">
+                <Link to="/historique" className="block max-xl:order-last">
                   <Card className="space-y-2">
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="font-bold">Présence de la saison</span>

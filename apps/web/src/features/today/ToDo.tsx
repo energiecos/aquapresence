@@ -15,7 +15,11 @@ export function ToDo({ tasks, empty }: { tasks: Task[]; empty?: string }) {
   const shown = tasks.filter((t) => t.count > 0);
   if (!shown.length && !empty) return null;
   return (
-    <section aria-label="À traiter" className="space-y-3">
+    <section
+      aria-label="À traiter"
+      // On a phone, the office sees it before the sessions, unless nothing waits (TodayPage).
+      className={cn("space-y-3", !shown.length && "max-xl:order-last")}
+    >
       <h2 className="text-lg font-bold">À traiter</h2>
       <ul className="list">
         {!shown.length && <li className="line text-muted">{empty}</li>}

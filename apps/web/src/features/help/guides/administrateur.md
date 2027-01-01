@@ -482,9 +482,9 @@ Vérifier les dates sur le site du ministère de l’Éducation nationale. La Co
 
 ### Diffuser une annonce
 
-Dans **Messages → Annonces**, choisir **Nouvelle alerte**. Renseigner un titre, un message, le type, les destinataires et les heures de diffusion à Paris. Utiliser **Diffusion activée** pour publier ou conserver un brouillon. Une alerte peut être modifiée, suspendue, réactivée ou supprimée.
+Dans **Messages → Annonces**, choisir **Nouvelle annonce**. Renseigner un titre, un message, le type, les destinataires et les heures de diffusion à Paris. Utiliser **Diffusion activée** pour publier ou conserver un brouillon. Une annonce peut être modifiée, suspendue, réactivée ou supprimée.
 
-**Exemple** · « Bassin A fermé jeudi de 17 h à 18 h. Rendez-vous au bassin B à 18 h. » Une alerte informe les comptes connectés. Pour bloquer un cours, enregistrer aussi la fermeture. Pour une urgence, contacter directement les absents.
+**Exemple** · « Bassin A fermé jeudi de 17 h à 18 h. Rendez-vous au bassin B à 18 h. » Une annonce informe les comptes connectés. Pour bloquer un cours, enregistrer aussi la fermeture. Pour une urgence, contacter directement les absents.
 
 ## Lieux et règles d’encadrement
 
@@ -680,7 +680,7 @@ En cas d’erreur, consulter la date de la tentative et vérifier les données. 
 
 ### Traiter les demandes
 
-Dans **Aujourd’hui**, **Messages à traiter** ouvre ceux qui attendent une réponse. La rubrique **Messages** les réunit tous, avec leur auteur et la séance concernée. Les pastilles du haut n’affichent qu’un type.
+Dans **Aujourd’hui**, **Messages à traiter** ouvre ceux qui attendent une réponse. La rubrique **Messages** les réunit tous, avec leur auteur et la séance concernée. **À traiter** et un type, par exemple **Signalements**, se choisissent ensemble.
 
 Choisir **Suivi et réponse**, passer de **Nouveau** à **En cours**, puis à **Traité** une fois la demande résolue. Ajouter une réponse si nécessaire. Un élément terminé se retrouve dans **Archives**.
 
@@ -698,7 +698,7 @@ Dans **Messages → Remplacements**, lire les propositions en attente, puis les 
 
 Ouvrir **Réglages → À propos et versions** pour consulter les changements de chaque livraison. Le **Journal** retrace les actions des comptes. Il indique l’envoi et le suivi sans recopier le texte des messages.
 
-**Confidentialité** · Les messages nécessitent une connexion. Pour annoncer un événement à tous les coachs, utiliser les alertes de connexion. Réserver les consignes aux informations que l’équipe entière peut lire.
+**Confidentialité** · Les messages nécessitent une connexion. Pour annoncer un événement à tous les coachs, publier une annonce. Réserver les consignes aux informations que l’équipe entière peut lire.
 
 ## Préparer la rentrée et clôturer
 

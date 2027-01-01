@@ -17,11 +17,6 @@ import { deviceOrigin, preferences, pushConfig, subscription } from "../services
 
 const sessionKey = (req: FastifyRequest) =>
   createHash("sha256").update(req.cookies[COOKIE]!).digest("hex");
-const write = {
-  preHandler: requireAuth,
-  bodyLimit: 32000,
-  config: { rateLimit: { max: 30, timeWindow: 60000 } },
-};
 const limit = () => {
   throw new AppError("CONFLICT", "Retire un appareil avant d’en inscrire un autre.");
 };
@@ -37,8 +32,13 @@ export function registerDevices(app: FastifyInstance) {
     if (!origin || req.headers.origin !== origin.origin) throw new AppError("FORBIDDEN");
     return origin;
   }
-  const reads = app.rateLimit({ max: 60, timeWindow: 60000, keyGenerator: (req) => req.user!.id });
-  app.get("/devices", { preHandler: [requireAuth, reads] }, async (req) => {
+  // By account: a whole club can share one address.
+  const limited = (max: number) => [
+    requireAuth,
+    app.rateLimit({ max, timeWindow: 60000, keyGenerator: (req) => req.user!.id }),
+  ];
+  const write = { preHandler: limited(30), bodyLimit: 32000 };
+  app.get("/devices", { preHandler: limited(60) }, async (req) => {
     const owner = req.user!.id;
     return {
       origin: origin?.origin ?? null,

@@ -38,10 +38,14 @@ import { barButton, PageHeader } from "../layout/PageHeader";
 import { dayName, Week } from "../today/Week";
 
 const ASSIGN = "Responsable et verrouillage";
+const shortFormat = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+const short = (d: string) => shortFormat.format(new Date(d)).replace(/^1 /, "1er ");
 /** « 28 déc. au 3 janv. » */
-const short = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });
-const weekLabel = (from: string, to: string) =>
-  `${short.format(new Date(from))} au ${short.format(new Date(to))}`;
+const weekLabel = (from: string, to: string) => `${short(from)} au ${short(to)}`;
 
 /** Said only when it says something: a session to come is simply there. */
 function State({ s }: { s: PlanningSession }) {
@@ -317,7 +321,7 @@ export function ClubPlanning({ views }: { views: ReactNode }) {
             )}
           </div>
           <Week current={today} week={day} date={day} onChange={show} />
-          <div className="flex gap-2 overflow-x-auto">{filters}</div>
+          <div className="flex flex-wrap gap-2">{filters}</div>
           <div className="flex items-center gap-2">
             <h2 className="min-w-0 flex-1 font-bold first-letter:uppercase">
               {listed.length > 1 ? weekLabel(days[0]!, days[6]!) : dayName(day)}
@@ -644,7 +648,7 @@ export function ClubPlanning({ views }: { views: ReactNode }) {
       )}
       {removed.length > 0 && (
         <details className="mt-5 rounded-2xl border border-line/65 bg-surface p-4">
-          <summary className="cursor-pointer font-semibold">
+          <summary className="font-semibold">
             Séances supprimées cette semaine ({removed.length})
           </summary>
           <ul className="mt-2 divide-y divide-line/60">

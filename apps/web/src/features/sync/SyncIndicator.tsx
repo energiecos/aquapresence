@@ -38,7 +38,7 @@ export function SyncIndicator({
         title="Synchroniser maintenant"
         aria-label={`${label}. Synchroniser maintenant`}
         className={cn(
-          "inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-xs font-medium text-muted hover:bg-bg sm:px-3 sm:text-sm",
+          "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-2 text-xs font-medium text-muted hover:bg-bg sm:px-3 sm:text-sm",
           className,
         )}
       >

@@ -246,7 +246,7 @@ test("club tools: roster, payroll, exceptional closure and login announcement", 
   await dialog.getByRole("button", { name: "Supprimer", exact: true }).click();
   await expect(session).toHaveCount(0);
   await page.goto("/admin/alertes");
-  await button("Nouvelle alerte").click();
+  await button("Nouvelle annonce").click();
   await dialog.getByLabel("Titre").fill("Réunion du club");
   await dialog.getByLabel("Message").fill("Rendez-vous samedi");
   await dialog.getByLabel("Destinataires").selectOption("admin");
@@ -257,7 +257,7 @@ test("club tools: roster, payroll, exceptional closure and login announcement", 
   await button("J’ai lu").click();
   await button("Supprimer").click();
   await dialog.getByRole("button", { name: "Supprimer" }).click();
-  await expect(page.getByText("Aucune alerte.")).toBeVisible();
+  await expect(page.getByText("Aucune annonce.")).toBeVisible();
 });
 
 test("coach sees both calls 30 minutes beforehand and switches group", async ({ browser }) => {
@@ -321,6 +321,16 @@ test("coach submits an idea, group instructions and a private report, admin repl
     await page.getByRole("link", { name: /Messages à traiter/ }).click();
     const report = page.getByRole("listitem").filter({ hasText: "Porte du vestiaire bloquée" });
     await expect(report).toContainText("Signalement");
+    // « À traiter » stays pressed beside a kind; a second tap on the kind shows everything again.
+    const ideas = page.getByRole("button", { name: /^Idées/ });
+    await ideas.click();
+    await expect(page.getByRole("button", { name: "À traiter" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.getByText("Ajouter un chronomètre")).toBeVisible();
+    await expect(report).toHaveCount(0);
+    await ideas.click();
     await report.getByRole("button", { name: "Suivi et réponse" }).click();
     const review = page.getByRole("dialog");
     await review.getByLabel("Statut").selectOption("done");
@@ -353,7 +363,7 @@ test("group clearly identifies the lead and substitute, with an accessible relea
   page,
 }) => {
   await page.goto("/admin/versions");
-  await expect(page.getByText("AquaPresence 2.40.0")).toBeVisible();
+  await expect(page.getByText("AquaPresence 2.41.0")).toBeVisible();
   await expect(page.getByText("AquaPresence 1.0.0")).toBeVisible();
   await page.goto("/groupes");
   await choose(page, "Ajouter", "Un groupe");
@@ -650,6 +660,25 @@ test("coach reaches replacements and personal planning on phone", async ({ page,
     await ownSheet.click();
     expect((await pdf).suggestedFilename()).toMatch(/releve-.*\.pdf/);
     const tabs = phone.getByRole("navigation", { name: "Onglets" });
+    // Typed hours are not lost by a tap on the menu, the back button or another month.
+    const questions: string[] = [];
+    let leave = false;
+    phone.on("dialog", (d) => {
+      questions.push(d.message());
+      void (leave ? d.accept() : d.dismiss());
+    });
+    await phone.getByRole("button", { name: "Ajouter des heures exceptionnelles" }).click();
+    await phone.getByLabel("Intitulé").fill("Réunion");
+    await tabs.getByRole("link", { name: "Messages" }).click();
+    await expect.poll(() => questions.length).toBe(1);
+    await phone.goBack();
+    await expect.poll(() => questions.length).toBe(2);
+    await phone.getByLabel("Mois du relevé").fill("2026-01");
+    await expect.poll(() => questions.length).toBe(3);
+    expect(questions[0]).toMatch(/^Quitter sans enregistrer/);
+    await expect(phone).toHaveURL(/\/profil\/heures$/);
+    await expect(phone.getByLabel("Intitulé")).toHaveValue("Réunion");
+    leave = true;
     await tabs.getByRole("link", { name: "Messages" }).click();
     await phone.getByRole("link", { name: "Remplacements" }).click();
     await phone.getByText("Mes disponibilités pour le planning annuel").click();

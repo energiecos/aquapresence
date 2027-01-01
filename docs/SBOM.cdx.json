@@ -2,10 +2,10 @@
  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
- "serialNumber": "urn:uuid:df9050b7-80b1-49be-9048-c8266e4536d1",
+ "serialNumber": "urn:uuid:c8218427-6612-4c38-9316-16b7fd66a0b3",
  "version": 1,
  "metadata": {
-  "timestamp": "2027-01-01T01:01:16.418Z",
+  "timestamp": "2027-01-01T08:18:36.016Z",
   "lifecycles": [
    {
     "phase": "build"
@@ -23,9 +23,9 @@
   "component": {
    "type": "application",
    "name": "aquapresence",
-   "version": "2.40.0",
-   "purl": "pkg:npm/aquapresence@2.40.0",
-   "bom-ref": "pkg:npm/aquapresence@2.40.0",
+   "version": "2.41.0",
+   "purl": "pkg:npm/aquapresence@2.41.0",
+   "bom-ref": "pkg:npm/aquapresence@2.41.0",
    "licenses": [
     {
      "license": {
@@ -277,46 +277,6 @@
   },
   {
    "type": "library",
-   "name": "drizzle-orm",
-   "version": "0.45.4",
-   "purl": "pkg:npm/drizzle-orm@0.45.4",
-   "bom-ref": "pkg:npm/drizzle-orm@0.45.4",
-   "description": "Drizzle ORM package for SQL databases",
-   "authors": [
-    {
-     "name": "Drizzle Team"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "Apache-2.0"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/drizzle-orm/-/drizzle-orm-0.45.4.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "362335619a49d94c72784ebb0e90c367e4ecc3860b5f7b6b4a590d4fb4e6f5e2a850d6f52ef680690cd781842c5acf8043d4d49a6c0c9813825eeaaac5458a29"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://orm.drizzle.team"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/drizzle-team/drizzle-orm.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "fastify",
    "version": "5.12.10",
    "purl": "pkg:npm/fastify@5.12.10",
@@ -357,41 +317,41 @@
   },
   {
    "type": "library",
-   "name": "pdf-lib",
-   "version": "1.17.1",
-   "purl": "pkg:npm/pdf-lib@1.17.1",
-   "bom-ref": "pkg:npm/pdf-lib@1.17.1",
-   "description": "Create and modify PDF files with JavaScript",
+   "name": "drizzle-orm",
+   "version": "0.45.4",
+   "purl": "pkg:npm/drizzle-orm@0.45.4",
+   "bom-ref": "pkg:npm/drizzle-orm@0.45.4",
+   "description": "Drizzle ORM package for SQL databases",
    "authors": [
     {
-     "name": "Andrew Dillon"
+     "name": "Drizzle Team"
     }
    ],
    "licenses": [
     {
      "license": {
-      "id": "MIT"
+      "id": "Apache-2.0"
      }
     }
    ],
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/pdf-lib/-/pdf-lib-1.17.1.tgz",
+     "url": "https://registry.npmjs.org/drizzle-orm/-/drizzle-orm-0.45.4.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "57f9a9c890284ec3787273f7d6f734c1f340d7ea76d1ebeaaa76a9d0a2e8454374624fe9df0379d83384b0be2804570b75befa865a4a3edcc9220a3aee3fd72f"
+       "content": "362335619a49d94c72784ebb0e90c367e4ecc3860b5f7b6b4a590d4fb4e6f5e2a850d6f52ef680690cd781842c5acf8043d4d49a6c0c9813825eeaaac5458a29"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://pdf-lib.js.org"
+     "url": "https://orm.drizzle.team"
     },
     {
      "type": "vcs",
-     "url": "git+https://github.com/Hopding/pdf-lib.git"
+     "url": "git+https://github.com/drizzle-team/drizzle-orm.git"
     }
    ]
   },
@@ -518,6 +478,86 @@
   },
   {
    "type": "library",
+   "name": "pdf-lib",
+   "version": "1.17.1",
+   "purl": "pkg:npm/pdf-lib@1.17.1",
+   "bom-ref": "pkg:npm/pdf-lib@1.17.1",
+   "description": "Create and modify PDF files with JavaScript",
+   "authors": [
+    {
+     "name": "Andrew Dillon"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/pdf-lib/-/pdf-lib-1.17.1.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "57f9a9c890284ec3787273f7d6f734c1f340d7ea76d1ebeaaa76a9d0a2e8454374624fe9df0379d83384b0be2804570b75befa865a4a3edcc9220a3aee3fd72f"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://pdf-lib.js.org"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/Hopding/pdf-lib.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "qrcode.react",
+   "version": "4.2.0",
+   "purl": "pkg:npm/qrcode.react@4.2.0",
+   "bom-ref": "pkg:npm/qrcode.react@4.2.0",
+   "description": "React component to generate QR codes",
+   "authors": [
+    {
+     "name": "Paul O’Shannessy"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "ISC"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/qrcode.react/-/qrcode.react-4.2.0.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "42982a5a2f2b0fd0ec4bd10fdf3ec14fee6563948586ca868e9816e4363f8b798ae0cf434c1373dc4acc8bc0566047c8dcbd1df0621b1a671d1404b5b884468c"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "http://zpao.github.io/qrcode.react"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/zpao/qrcode.react.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "dexie",
    "version": "4.4.7",
    "purl": "pkg:npm/dexie@4.4.7",
@@ -598,41 +638,36 @@
   },
   {
    "type": "library",
-   "name": "qrcode.react",
-   "version": "4.2.0",
-   "purl": "pkg:npm/qrcode.react@4.2.0",
-   "bom-ref": "pkg:npm/qrcode.react@4.2.0",
-   "description": "React component to generate QR codes",
-   "authors": [
-    {
-     "name": "Paul O’Shannessy"
-    }
-   ],
+   "name": "react",
+   "version": "19.3.1",
+   "purl": "pkg:npm/react@19.3.1",
+   "bom-ref": "pkg:npm/react@19.3.1",
+   "description": "React is a JavaScript library for building user interfaces.",
    "licenses": [
     {
      "license": {
-      "id": "ISC"
+      "id": "MIT"
      }
     }
    ],
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/qrcode.react/-/qrcode.react-4.2.0.tgz",
+     "url": "https://registry.npmjs.org/react/-/react-19.3.1.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "42982a5a2f2b0fd0ec4bd10fdf3ec14fee6563948586ca868e9816e4363f8b798ae0cf434c1373dc4acc8bc0566047c8dcbd1df0621b1a671d1404b5b884468c"
+       "content": "40d85676dee7ae05565901b9f10b86b004778efdc76dee266f8bf3ef0d9cb271dabdc89926075ad423cd6a5745e9e571bfdd2e7778d45e92a51cbebd80edfccb"
       }
      ]
     },
     {
      "type": "website",
-     "url": "http://zpao.github.io/qrcode.react"
+     "url": "https://react.dev/"
     },
     {
      "type": "vcs",
-     "url": "git+https://github.com/zpao/qrcode.react.git"
+     "url": "git+https://github.com/react/react.git"
     }
    ]
   },
@@ -673,6 +708,46 @@
   },
   {
    "type": "library",
+   "name": "workbox-window",
+   "version": "7.4.1",
+   "purl": "pkg:npm/workbox-window@7.4.1",
+   "bom-ref": "pkg:npm/workbox-window@7.4.1",
+   "description": "Simplifies communications with Workbox packages running in the service worker",
+   "authors": [
+    {
+     "name": "Google's Web DevRel Team and Google's Aurora Team"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/workbox-window/-/workbox-window-7.4.1.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "9e8b590c7daef155daab2b83ef16aa21f1058ba49133849449dedec1ef4f0ec56a003b9ea715f664c637bafb991b1cd8e593ac182fef0f703fdec985b49b78fc"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/GoogleChrome/workbox"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/googlechrome/workbox.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "react-router",
    "version": "8.5.4",
    "purl": "pkg:npm/react-router@8.5.4",
@@ -708,41 +783,6 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/remix-run/react-router.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "react",
-   "version": "19.3.1",
-   "purl": "pkg:npm/react@19.3.1",
-   "bom-ref": "pkg:npm/react@19.3.1",
-   "description": "React is a JavaScript library for building user interfaces.",
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/react/-/react-19.3.1.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "40d85676dee7ae05565901b9f10b86b004778efdc76dee266f8bf3ef0d9cb271dabdc89926075ad423cd6a5745e9e571bfdd2e7778d45e92a51cbebd80edfccb"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://react.dev/"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/react/react.git"
     }
    ]
   },
@@ -789,14 +829,14 @@
   },
   {
    "type": "library",
-   "name": "workbox-window",
-   "version": "7.4.1",
-   "purl": "pkg:npm/workbox-window@7.4.1",
-   "bom-ref": "pkg:npm/workbox-window@7.4.1",
-   "description": "Simplifies communications with Workbox packages running in the service worker",
+   "name": "ip-address",
+   "version": "10.7.7",
+   "purl": "pkg:npm/ip-address@10.7.7",
+   "bom-ref": "pkg:npm/ip-address@10.7.7",
+   "description": "A library for parsing IPv4 and IPv6 IP addresses in node and the browser.",
    "authors": [
     {
-     "name": "Google's Web DevRel Team and Google's Aurora Team"
+     "name": "Beau Gunderson"
     }
    ],
    "licenses": [
@@ -809,61 +849,21 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/workbox-window/-/workbox-window-7.4.1.tgz",
+     "url": "https://registry.npmjs.org/ip-address/-/ip-address-10.7.7.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "9e8b590c7daef155daab2b83ef16aa21f1058ba49133849449dedec1ef4f0ec56a003b9ea715f664c637bafb991b1cd8e593ac182fef0f703fdec985b49b78fc"
+       "content": "1ded79ac0b388e2a79004033ed733d2fe4ba63c2c13080e3e987b06d8b897e60e73822966fedd32ce1a71c50530085bbc299b9a21b59f97ca8e4f11a1be3b6bd"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://github.com/GoogleChrome/workbox"
+     "url": "https://github.com/beaugunderson/ip-address#readme"
     },
     {
      "type": "vcs",
-     "url": "git+https://github.com/googlechrome/workbox.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "fastify-plugin",
-   "version": "6.0.1",
-   "purl": "pkg:npm/fastify-plugin@6.0.1",
-   "bom-ref": "pkg:npm/fastify-plugin@6.0.1",
-   "description": "Plugin helper for Fastify",
-   "authors": [
-    {
-     "name": "Tomas Della Vedova - @delvedor"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/fastify-plugin/-/fastify-plugin-6.0.1.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "e305b84714a6bcf5cbae1e66810122bb8dea5376f0e38376b2ce054e44e44086e9ad4844fbfb38dd05f48ffb6d733b5d58aecf1241ea56d85d73919d1060ef8c"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/fastify/fastify-plugin#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/fastify/fastify-plugin.git"
+     "url": "git+https://github.com/beaugunderson/ip-address.git"
     }
    ]
   },
@@ -909,6 +909,46 @@
   },
   {
    "type": "library",
+   "name": "fastify-plugin",
+   "version": "6.0.1",
+   "purl": "pkg:npm/fastify-plugin@6.0.1",
+   "bom-ref": "pkg:npm/fastify-plugin@6.0.1",
+   "description": "Plugin helper for Fastify",
+   "authors": [
+    {
+     "name": "Tomas Della Vedova - @delvedor"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/fastify-plugin/-/fastify-plugin-6.0.1.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "e305b84714a6bcf5cbae1e66810122bb8dea5376f0e38376b2ce054e44e44086e9ad4844fbfb38dd05f48ffb6d733b5d58aecf1241ea56d85d73919d1060ef8c"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/fastify/fastify-plugin#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/fastify/fastify-plugin.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "cookie",
    "version": "2.0.2",
    "purl": "pkg:npm/cookie@2.0.2",
@@ -944,46 +984,6 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/jshttp/cookie.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "ip-address",
-   "version": "10.7.7",
-   "purl": "pkg:npm/ip-address@10.7.7",
-   "bom-ref": "pkg:npm/ip-address@10.7.7",
-   "description": "A library for parsing IPv4 and IPv6 IP addresses in node and the browser.",
-   "authors": [
-    {
-     "name": "Beau Gunderson"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/ip-address/-/ip-address-10.7.7.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "1ded79ac0b388e2a79004033ed733d2fe4ba63c2c13080e3e987b06d8b897e60e73822966fedd32ce1a71c50530085bbc299b9a21b59f97ca8e4f11a1be3b6bd"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/beaugunderson/ip-address#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/beaugunderson/ip-address.git"
     }
    ]
   },
@@ -1025,42 +1025,6 @@
   },
   {
    "type": "library",
-   "name": "argon2-darwin-arm64",
-   "version": "2.2.2",
-   "purl": "pkg:npm/%40node-rs/argon2-darwin-arm64@2.2.2",
-   "bom-ref": "pkg:npm/%40node-rs/argon2-darwin-arm64@2.2.2",
-   "group": "@node-rs",
-   "description": "argon2-rust binding for Node.js",
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/@node-rs/argon2-darwin-arm64/-/argon2-darwin-arm64-2.2.2.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "bf15405dc206d228878b3902b889a6cd584e16c46753867bf7188ec5d2122f223e42138059b6d3695497c343cd7d3841df301d933cc327f596bb9d87b3fa871a"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/napi-rs/node-rs"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/napi-rs/node-rs.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "argon2-android-arm64",
    "version": "2.2.2",
    "purl": "pkg:npm/%40node-rs/argon2-android-arm64@2.2.2",
@@ -1082,6 +1046,42 @@
       {
        "alg": "SHA-512",
        "content": "769318228c6137fc18ea1147fb730ce64404adc1f796e31e924b336e40c5dcd2aa841d641519ed90e2c3a4563cee822d0521c9aeca189170b7bc14618d8a028d"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/napi-rs/node-rs"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/napi-rs/node-rs.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "argon2-darwin-arm64",
+   "version": "2.2.2",
+   "purl": "pkg:npm/%40node-rs/argon2-darwin-arm64@2.2.2",
+   "bom-ref": "pkg:npm/%40node-rs/argon2-darwin-arm64@2.2.2",
+   "group": "@node-rs",
+   "description": "argon2-rust binding for Node.js",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/@node-rs/argon2-darwin-arm64/-/argon2-darwin-arm64-2.2.2.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "bf15405dc206d228878b3902b889a6cd584e16c46753867bf7188ec5d2122f223e42138059b6d3695497c343cd7d3841df301d933cc327f596bb9d87b3fa871a"
       }
      ]
     },
@@ -1385,42 +1385,6 @@
   },
   {
    "type": "library",
-   "name": "argon2-win32-ia32-msvc",
-   "version": "2.2.2",
-   "purl": "pkg:npm/%40node-rs/argon2-win32-ia32-msvc@2.2.2",
-   "bom-ref": "pkg:npm/%40node-rs/argon2-win32-ia32-msvc@2.2.2",
-   "group": "@node-rs",
-   "description": "argon2-rust binding for Node.js",
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/@node-rs/argon2-win32-ia32-msvc/-/argon2-win32-ia32-msvc-2.2.2.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "e9124a0fa70597b51e89824b8d1b173f2c155d21526920ddafac46a73b4d0d5df540708479c5a7b273662b1ce2e20569967d85f5779612d22033836ac3584b6c"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/napi-rs/node-rs"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/napi-rs/node-rs.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "argon2-win32-x64-msvc",
    "version": "2.2.2",
    "purl": "pkg:npm/%40node-rs/argon2-win32-x64-msvc@2.2.2",
@@ -1442,6 +1406,42 @@
       {
        "alg": "SHA-512",
        "content": "75038ef52e10281695ba5d14ca4ff6aae25cfce05e1cd65124ff866594f2d40e646086807c82461d460b63aa05a0095cb8b224745a2e2da1d7ddf0a5f2d666ff"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/napi-rs/node-rs"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/napi-rs/node-rs.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "argon2-win32-ia32-msvc",
+   "version": "2.2.2",
+   "purl": "pkg:npm/%40node-rs/argon2-win32-ia32-msvc@2.2.2",
+   "bom-ref": "pkg:npm/%40node-rs/argon2-win32-ia32-msvc@2.2.2",
+   "group": "@node-rs",
+   "description": "argon2-rust binding for Node.js",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/@node-rs/argon2-win32-ia32-msvc/-/argon2-win32-ia32-msvc-2.2.2.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "e9124a0fa70597b51e89824b8d1b173f2c155d21526920ddafac46a73b4d0d5df540708479c5a7b273662b1ce2e20569967d85f5779612d22033836ac3584b6c"
       }
      ]
     },
@@ -1575,47 +1575,6 @@
   },
   {
    "type": "library",
-   "name": "asn1-rsa",
-   "version": "2.11.1",
-   "purl": "pkg:npm/%40peculiar/asn1-rsa@2.11.1",
-   "bom-ref": "pkg:npm/%40peculiar/asn1-rsa@2.11.1",
-   "group": "@peculiar",
-   "description": "ASN.1 schema for RSA keys and algorithms defined in RFC 8017.",
-   "authors": [
-    {
-     "name": "PeculiarVentures, LLC"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/@peculiar/asn1-rsa/-/asn1-rsa-2.11.1.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "e8ac0a1a3ba5178f3d0a989d66a92880d80b8faa06ce00b804bd850a533c3ee250e2de4da93e2ae1ae80e2fad2c4120184c9cbf2119890b3a96d5c3456adfc4f"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/rsa#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/PeculiarVentures/asn1-schema.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "asn1-ecc",
    "version": "2.11.1",
    "purl": "pkg:npm/%40peculiar/asn1-ecc@2.11.1",
@@ -1648,6 +1607,47 @@
     {
      "type": "website",
      "url": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/ecc#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/PeculiarVentures/asn1-schema.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "asn1-rsa",
+   "version": "2.11.1",
+   "purl": "pkg:npm/%40peculiar/asn1-rsa@2.11.1",
+   "bom-ref": "pkg:npm/%40peculiar/asn1-rsa@2.11.1",
+   "group": "@peculiar",
+   "description": "ASN.1 schema for RSA keys and algorithms defined in RFC 8017.",
+   "authors": [
+    {
+     "name": "PeculiarVentures, LLC"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/@peculiar/asn1-rsa/-/asn1-rsa-2.11.1.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "e8ac0a1a3ba5178f3d0a989d66a92880d80b8faa06ce00b804bd850a533c3ee250e2de4da93e2ae1ae80e2fad2c4120184c9cbf2119890b3a96d5c3456adfc4f"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/rsa#readme"
     },
     {
      "type": "vcs",
@@ -1698,47 +1698,6 @@
   },
   {
    "type": "library",
-   "name": "asn1-x509-post-quantum",
-   "version": "2.11.1",
-   "purl": "pkg:npm/%40peculiar/asn1-x509-post-quantum@2.11.1",
-   "bom-ref": "pkg:npm/%40peculiar/asn1-x509-post-quantum@2.11.1",
-   "group": "@peculiar",
-   "description": "ASN.1 schema for composite public keys, private keys, and signatures for post-quantum Internet PKI drafts.",
-   "authors": [
-    {
-     "name": "PeculiarVentures, LLC"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/@peculiar/asn1-x509-post-quantum/-/asn1-x509-post-quantum-2.11.1.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "c83fe9c4243dee7cf017b306016e2445dd5654b88c3e10f7f47c4e9c0af7f037c61706e95613e731babeafa597d1752bc67e30f2e96c4dd51a7f0565e3a8a02c"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/x509-post-quantum#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/PeculiarVentures/asn1-schema.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "asn1-x509",
    "version": "2.11.1",
    "purl": "pkg:npm/%40peculiar/asn1-x509@2.11.1",
@@ -1780,41 +1739,42 @@
   },
   {
    "type": "library",
-   "name": "reflect-metadata",
-   "version": "0.2.2",
-   "purl": "pkg:npm/reflect-metadata@0.2.2",
-   "bom-ref": "pkg:npm/reflect-metadata@0.2.2",
-   "description": "Polyfill for Metadata Reflection API",
+   "name": "asn1-x509-post-quantum",
+   "version": "2.11.1",
+   "purl": "pkg:npm/%40peculiar/asn1-x509-post-quantum@2.11.1",
+   "bom-ref": "pkg:npm/%40peculiar/asn1-x509-post-quantum@2.11.1",
+   "group": "@peculiar",
+   "description": "ASN.1 schema for composite public keys, private keys, and signatures for post-quantum Internet PKI drafts.",
    "authors": [
     {
-     "name": "Ron Buckton"
+     "name": "PeculiarVentures, LLC"
     }
    ],
    "licenses": [
     {
      "license": {
-      "id": "Apache-2.0"
+      "id": "MIT"
      }
     }
    ],
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/reflect-metadata/-/reflect-metadata-0.2.2.tgz",
+     "url": "https://registry.npmjs.org/@peculiar/asn1-x509-post-quantum/-/asn1-x509-post-quantum-2.11.1.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "bab07081faef54ffde0325f1e2196e262bc12b3b846d242cf6b2960ab0a46d2c4dbfc9b13dc51929eba8177532e26265dcbc29ae9eb2cb9ff7f555a2819e0ae9"
+       "content": "c83fe9c4243dee7cf017b306016e2445dd5654b88c3e10f7f47c4e9c0af7f037c61706e95613e731babeafa597d1752bc67e30f2e96c4dd51a7f0565e3a8a02c"
       }
      ]
     },
     {
      "type": "website",
-     "url": "http://rbuckton.github.io/reflect-metadata"
+     "url": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/x509-post-quantum#readme"
     },
     {
      "type": "vcs",
-     "url": "git+https://github.com/rbuckton/reflect-metadata.git"
+     "url": "git+https://github.com/PeculiarVentures/asn1-schema.git"
     }
    ]
   },
@@ -1856,6 +1816,46 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/PeculiarVentures/x509.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "reflect-metadata",
+   "version": "0.2.2",
+   "purl": "pkg:npm/reflect-metadata@0.2.2",
+   "bom-ref": "pkg:npm/reflect-metadata@0.2.2",
+   "description": "Polyfill for Metadata Reflection API",
+   "authors": [
+    {
+     "name": "Ron Buckton"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/reflect-metadata/-/reflect-metadata-0.2.2.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "bab07081faef54ffde0325f1e2196e262bc12b3b846d242cf6b2960ab0a46d2c4dbfc9b13dc51929eba8177532e26265dcbc29ae9eb2cb9ff7f555a2819e0ae9"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "http://rbuckton.github.io/reflect-metadata"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/rbuckton/reflect-metadata.git"
     }
    ]
   },
@@ -2129,46 +2129,6 @@
   },
   {
    "type": "library",
-   "name": "tmp",
-   "version": "0.2.7",
-   "purl": "pkg:npm/tmp@0.2.7",
-   "bom-ref": "pkg:npm/tmp@0.2.7",
-   "description": "Temporary file and directory creator",
-   "authors": [
-    {
-     "name": "KARASZI István"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/tmp/-/tmp-0.2.7.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "7b4be8b48a69e14a36009612cd51d5eb109c6b0ba27b3dc3cea0c06eb4dcdd8c4192994de9ef9d335dd97887199c383f4294ae536cdf677af3c18f2e9049da5f"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "http://github.com/raszi/node-tmp"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/raszi/node-tmp.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "unzipper",
    "version": "0.12.5",
    "purl": "pkg:npm/unzipper@0.12.5",
@@ -2209,6 +2169,46 @@
   },
   {
    "type": "library",
+   "name": "tmp",
+   "version": "0.2.7",
+   "purl": "pkg:npm/tmp@0.2.7",
+   "bom-ref": "pkg:npm/tmp@0.2.7",
+   "description": "Temporary file and directory creator",
+   "authors": [
+    {
+     "name": "KARASZI István"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/tmp/-/tmp-0.2.7.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "7b4be8b48a69e14a36009612cd51d5eb109c6b0ba27b3dc3cea0c06eb4dcdd8c4192994de9ef9d335dd97887199c383f4294ae536cdf677af3c18f2e9049da5f"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "http://github.com/raszi/node-tmp"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/raszi/node-tmp.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "uuid",
    "version": "11.1.1",
    "purl": "pkg:npm/uuid@11.1.1",
@@ -2239,42 +2239,6 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/uuidjs/uuid.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "better-sqlite3",
-   "version": "9.6.0",
-   "purl": "pkg:npm/%40types/better-sqlite3@9.6.0",
-   "bom-ref": "pkg:npm/%40types/better-sqlite3@9.6.0",
-   "group": "@types",
-   "description": "TypeScript definitions for better-sqlite3",
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/@types/better-sqlite3/-/better-sqlite3-9.6.0.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "64413005280cbbb19824eca7a1a820e57f496f17cbe9d4c90ec81588922a87aee3578e24c8eafd4577e61632cae6bcc2e0c5acb0fd3ab7d86efc9c060e751b0a"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/better-sqlite3"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git"
     }
    ]
   },
@@ -2362,6 +2326,47 @@
   },
   {
    "type": "library",
+   "name": "proxy-addr",
+   "version": "5.1.3",
+   "purl": "pkg:npm/%40fastify/proxy-addr@5.1.3",
+   "bom-ref": "pkg:npm/%40fastify/proxy-addr@5.1.3",
+   "group": "@fastify",
+   "description": "Determine the address of a proxied request",
+   "authors": [
+    {
+     "name": "Douglas Christopher Wilson"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/@fastify/proxy-addr/-/proxy-addr-5.1.3.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "a6d808801f9a6c1353b3996c28dbc568a3026ae3da4ce13a6488f126bdc5c422de86661040a606838b2bc30348091f5042516b630e7d8d6028fa2f466a55426b"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/fastify/proxy-addr#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/fastify/proxy-addr.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "fast-json-stringify-compiler",
    "version": "5.2.0",
    "purl": "pkg:npm/%40fastify/fast-json-stringify-compiler@5.2.0",
@@ -2443,15 +2448,14 @@
   },
   {
    "type": "library",
-   "name": "proxy-addr",
-   "version": "5.1.3",
-   "purl": "pkg:npm/%40fastify/proxy-addr@5.1.3",
-   "bom-ref": "pkg:npm/%40fastify/proxy-addr@5.1.3",
-   "group": "@fastify",
-   "description": "Determine the address of a proxied request",
+   "name": "fast-json-stringify",
+   "version": "7.4.1",
+   "purl": "pkg:npm/fast-json-stringify@7.4.1",
+   "bom-ref": "pkg:npm/fast-json-stringify@7.4.1",
+   "description": "Stringify your JSON at max speed",
    "authors": [
     {
-     "name": "Douglas Christopher Wilson"
+     "name": "Matteo Collina"
     }
    ],
    "licenses": [
@@ -2464,21 +2468,21 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/@fastify/proxy-addr/-/proxy-addr-5.1.3.tgz",
+     "url": "https://registry.npmjs.org/fast-json-stringify/-/fast-json-stringify-7.4.1.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "a6d808801f9a6c1353b3996c28dbc568a3026ae3da4ce13a6488f126bdc5c422de86661040a606838b2bc30348091f5042516b630e7d8d6028fa2f466a55426b"
+       "content": "aed36f48079e53c614204739bb572e3c38308b6666a2c8afc681d6f769827f20c733d25f62c4bba351a380fa783abd442873a077712fec776a83b2eb44931c29"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://github.com/fastify/proxy-addr#readme"
+     "url": "https://github.com/fastify/fast-json-stringify#readme"
     },
     {
      "type": "vcs",
-     "url": "git+https://github.com/fastify/proxy-addr.git"
+     "url": "git+https://github.com/fastify/fast-json-stringify.git"
     }
    ]
   },
@@ -2524,46 +2528,6 @@
   },
   {
    "type": "library",
-   "name": "fast-json-stringify",
-   "version": "7.4.1",
-   "purl": "pkg:npm/fast-json-stringify@7.4.1",
-   "bom-ref": "pkg:npm/fast-json-stringify@7.4.1",
-   "description": "Stringify your JSON at max speed",
-   "authors": [
-    {
-     "name": "Matteo Collina"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/fast-json-stringify/-/fast-json-stringify-7.4.1.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "aed36f48079e53c614204739bb572e3c38308b6666a2c8afc681d6f769827f20c733d25f62c4bba351a380fa783abd442873a077712fec776a83b2eb44931c29"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/fastify/fast-json-stringify#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/fastify/fast-json-stringify.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "find-my-way",
    "version": "9.10.2",
    "purl": "pkg:npm/find-my-way@9.10.2",
@@ -2604,41 +2568,41 @@
   },
   {
    "type": "library",
-   "name": "light-my-request",
-   "version": "6.8.4",
-   "purl": "pkg:npm/light-my-request@6.8.4",
-   "bom-ref": "pkg:npm/light-my-request@6.8.4",
-   "description": "Fake HTTP injection library",
+   "name": "process-warning",
+   "version": "5.1.1",
+   "purl": "pkg:npm/process-warning@5.1.1",
+   "bom-ref": "pkg:npm/process-warning@5.1.1",
+   "description": "A small utility for creating warnings and emitting them.",
    "authors": [
     {
-     "name": "Tomas Della Vedova - @delvedor"
+     "name": "Tomas Della Vedova"
     }
    ],
    "licenses": [
     {
      "license": {
-      "id": "BSD-3-Clause"
+      "id": "MIT"
      }
     }
    ],
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/light-my-request/-/light-my-request-6.8.4.tgz",
+     "url": "https://registry.npmjs.org/process-warning/-/process-warning-5.1.1.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "02ced32ba4cb79d496a97c91848489c360475d816cc48ec2ce6b97da7c8962c8774bb191a1583fcd7a4031b978498dcc6acabcc04fd8d27edae524a988da8501"
+       "content": "a0290d563e0e2a728472871505c0df888ba0375fdc13aae07d3de70adcdea993c0f3eac8c4c690d315f322418ff068f6a9468fd5447bba1275543f25502a730a"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://github.com/fastify/light-my-request#readme"
+     "url": "https://github.com/fastify/fastify-warning#readme"
     },
     {
      "type": "vcs",
-     "url": "git+https://github.com/fastify/light-my-request.git"
+     "url": "git+https://github.com/fastify/process-warning.git"
     }
    ]
   },
@@ -2684,41 +2648,41 @@
   },
   {
    "type": "library",
-   "name": "process-warning",
-   "version": "5.1.1",
-   "purl": "pkg:npm/process-warning@5.1.1",
-   "bom-ref": "pkg:npm/process-warning@5.1.1",
-   "description": "A small utility for creating warnings and emitting them.",
+   "name": "light-my-request",
+   "version": "6.8.4",
+   "purl": "pkg:npm/light-my-request@6.8.4",
+   "bom-ref": "pkg:npm/light-my-request@6.8.4",
+   "description": "Fake HTTP injection library",
    "authors": [
     {
-     "name": "Tomas Della Vedova"
+     "name": "Tomas Della Vedova - @delvedor"
     }
    ],
    "licenses": [
     {
      "license": {
-      "id": "MIT"
+      "id": "BSD-3-Clause"
      }
     }
    ],
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/process-warning/-/process-warning-5.1.1.tgz",
+     "url": "https://registry.npmjs.org/light-my-request/-/light-my-request-6.8.4.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "a0290d563e0e2a728472871505c0df888ba0375fdc13aae07d3de70adcdea993c0f3eac8c4c690d315f322418ff068f6a9468fd5447bba1275543f25502a730a"
+       "content": "02ced32ba4cb79d496a97c91848489c360475d816cc48ec2ce6b97da7c8962c8774bb191a1583fcd7a4031b978498dcc6acabcc04fd8d27edae524a988da8501"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://github.com/fastify/fastify-warning#readme"
+     "url": "https://github.com/fastify/light-my-request#readme"
     },
     {
      "type": "vcs",
-     "url": "git+https://github.com/fastify/process-warning.git"
+     "url": "git+https://github.com/fastify/light-my-request.git"
     }
    ]
   },
@@ -2844,17 +2808,12 @@
   },
   {
    "type": "library",
-   "name": "upng",
-   "version": "1.0.1",
-   "purl": "pkg:npm/%40pdf-lib/upng@1.0.1",
-   "bom-ref": "pkg:npm/%40pdf-lib/upng@1.0.1",
-   "group": "@pdf-lib",
-   "description": "Small, fast and advanced PNG / APNG encoder and decoder",
-   "authors": [
-    {
-     "name": "photopea"
-    }
-   ],
+   "name": "better-sqlite3",
+   "version": "9.6.0",
+   "purl": "pkg:npm/%40types/better-sqlite3@9.6.0",
+   "bom-ref": "pkg:npm/%40types/better-sqlite3@9.6.0",
+   "group": "@types",
+   "description": "TypeScript definitions for better-sqlite3",
    "licenses": [
     {
      "license": {
@@ -2865,175 +2824,21 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/@pdf-lib/upng/-/upng-1.0.1.tgz",
+     "url": "https://registry.npmjs.org/@types/better-sqlite3/-/better-sqlite3-9.6.0.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "7502b6154310b68c153f4d26b4892cae56617455d064f0beb5a8a1d6ae02bcf679bea77147f2ca05a160d2801fcddd469476575d23dd41fcd09edf95886bc421"
+       "content": "64413005280cbbb19824eca7a1a820e57f496f17cbe9d4c90ec81588922a87aee3578e24c8eafd4577e61632cae6bcc2e0c5acb0fd3ab7d86efc9c060e751b0a"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://github.com/Hopding/upng#readme"
+     "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/better-sqlite3"
     },
     {
      "type": "vcs",
-     "url": "git+https://github.com/Hopding/upng.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "standard-fonts",
-   "version": "1.0.0",
-   "purl": "pkg:npm/%40pdf-lib/standard-fonts@1.0.0",
-   "bom-ref": "pkg:npm/%40pdf-lib/standard-fonts@1.0.0",
-   "group": "@pdf-lib",
-   "description": "Metrics for the Standard 14 PDF fonts and their encodings",
-   "authors": [
-    {
-     "name": "Andrew Dillon"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/@pdf-lib/standard-fonts/-/standard-fonts-1.0.0.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "854df404af4850dfecbb4327f5576554ab16052e86ca155faa3c25d458d93784f13fa702c348cfdb0ed5dc77f9b97eccd00649d7abdecbdc84d27cbb49ae7d64"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/Hopding/standard-fonts"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/Hopding/standard-fonts.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "pako",
-   "version": "1.0.11",
-   "purl": "pkg:npm/pako@1.0.11",
-   "bom-ref": "pkg:npm/pako@1.0.11",
-   "description": "zlib port to javascript - fast, modularized, with browser support",
-   "licenses": [
-    {
-     "expression": "(MIT AND Zlib)"
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/pako/-/pako-1.0.11.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "e212c1f0fcb8cd971ee6ce3277d5f3a29ab056fff218d855d4197c353982ab5efadc778adbe130553bfe95e19e2f5dc39e1db07dbaa8c153d70883b4cf8b5a63"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/nodeca/pako"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/nodeca/pako.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "tslib",
-   "version": "1.14.1",
-   "purl": "pkg:npm/tslib@1.14.1",
-   "bom-ref": "pkg:npm/tslib@1.14.1",
-   "description": "Runtime library for TypeScript helper functions",
-   "authors": [
-    {
-     "name": "Microsoft Corp."
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "0BSD"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/tslib/-/tslib-1.14.1.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "5e78b7e4d2b38e032bc1ebf2b074c202bb4b0e93efc9ef3357fd04e04c989f8dcfeffeeabd0c0f87d0469077b06ccba5567b5b8a099c4fbadd5f704da3dc1126"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://www.typescriptlang.org/"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/Microsoft/tslib.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "asn1.js",
-   "version": "5.4.1",
-   "purl": "pkg:npm/asn1.js@5.4.1",
-   "bom-ref": "pkg:npm/asn1.js@5.4.1",
-   "description": "ASN.1 encoder and decoder",
-   "authors": [
-    {
-     "name": "Fedor Indutny"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/asn1.js/-/asn1.js-5.4.1.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "f88fffe1c60f71c57c2dd9812e25fc098bdff52a77bd0b2baaed9035745cadb896bdcc7f51d9458aa509273c5143182c666be15e19f871229e4a6a058d576ea4"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/indutny/asn1.js"
-    },
-    {
-     "type": "vcs",
-     "url": "git+ssh://git@github.com/indutny/asn1.js.git"
+     "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git"
     }
    ]
   },
@@ -3079,14 +2884,14 @@
   },
   {
    "type": "library",
-   "name": "jws",
-   "version": "4.0.1",
-   "purl": "pkg:npm/jws@4.0.1",
-   "bom-ref": "pkg:npm/jws@4.0.1",
-   "description": "Implementation of JSON Web Signatures",
+   "name": "asn1.js",
+   "version": "5.4.1",
+   "purl": "pkg:npm/asn1.js@5.4.1",
+   "bom-ref": "pkg:npm/asn1.js@5.4.1",
+   "description": "ASN.1 encoder and decoder",
    "authors": [
     {
-     "name": "Brian J Brennan"
+     "name": "Fedor Indutny"
     }
    ],
    "licenses": [
@@ -3099,21 +2904,21 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/jws/-/jws-4.0.1.tgz",
+     "url": "https://registry.npmjs.org/asn1.js/-/asn1.js-5.4.1.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "10a23f33fcaa3e7706514878e31cf43f14a275716bffeaf4a40ef4fa0218863bfe7adef2c4cfacdbd63e5460e4a2f4687d07a6d1fb3b52f7f8f9898077245db8"
+       "content": "f88fffe1c60f71c57c2dd9812e25fc098bdff52a77bd0b2baaed9035745cadb896bdcc7f51d9458aa509273c5143182c666be15e19f871229e4a6a058d576ea4"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://github.com/brianloveswords/node-jws#readme"
+     "url": "https://github.com/indutny/asn1.js"
     },
     {
      "type": "vcs",
-     "url": "git://github.com/brianloveswords/node-jws.git"
+     "url": "git+ssh://git@github.com/indutny/asn1.js.git"
     }
    ]
   },
@@ -3154,6 +2959,46 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/TooTallNate/proxy-agents.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "jws",
+   "version": "4.0.1",
+   "purl": "pkg:npm/jws@4.0.1",
+   "bom-ref": "pkg:npm/jws@4.0.1",
+   "description": "Implementation of JSON Web Signatures",
+   "authors": [
+    {
+     "name": "Brian J Brennan"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/jws/-/jws-4.0.1.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "10a23f33fcaa3e7706514878e31cf43f14a275716bffeaf4a40ef4fa0218863bfe7adef2c4cfacdbd63e5460e4a2f4687d07a6d1fb3b52f7f8f9898077245db8"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/brianloveswords/node-jws#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git://github.com/brianloveswords/node-jws.git"
     }
    ]
   },
@@ -3236,6 +3081,161 @@
   },
   {
    "type": "library",
+   "name": "standard-fonts",
+   "version": "1.0.0",
+   "purl": "pkg:npm/%40pdf-lib/standard-fonts@1.0.0",
+   "bom-ref": "pkg:npm/%40pdf-lib/standard-fonts@1.0.0",
+   "group": "@pdf-lib",
+   "description": "Metrics for the Standard 14 PDF fonts and their encodings",
+   "authors": [
+    {
+     "name": "Andrew Dillon"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/@pdf-lib/standard-fonts/-/standard-fonts-1.0.0.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "854df404af4850dfecbb4327f5576554ab16052e86ca155faa3c25d458d93784f13fa702c348cfdb0ed5dc77f9b97eccd00649d7abdecbdc84d27cbb49ae7d64"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/Hopding/standard-fonts"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/Hopding/standard-fonts.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pako",
+   "version": "1.0.11",
+   "purl": "pkg:npm/pako@1.0.11",
+   "bom-ref": "pkg:npm/pako@1.0.11",
+   "description": "zlib port to javascript - fast, modularized, with browser support",
+   "licenses": [
+    {
+     "expression": "(MIT AND Zlib)"
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/pako/-/pako-1.0.11.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "e212c1f0fcb8cd971ee6ce3277d5f3a29ab056fff218d855d4197c353982ab5efadc778adbe130553bfe95e19e2f5dc39e1db07dbaa8c153d70883b4cf8b5a63"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/nodeca/pako"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/nodeca/pako.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "upng",
+   "version": "1.0.1",
+   "purl": "pkg:npm/%40pdf-lib/upng@1.0.1",
+   "bom-ref": "pkg:npm/%40pdf-lib/upng@1.0.1",
+   "group": "@pdf-lib",
+   "description": "Small, fast and advanced PNG / APNG encoder and decoder",
+   "authors": [
+    {
+     "name": "photopea"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/@pdf-lib/upng/-/upng-1.0.1.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "7502b6154310b68c153f4d26b4892cae56617455d064f0beb5a8a1d6ae02bcf679bea77147f2ca05a160d2801fcddd469476575d23dd41fcd09edf95886bc421"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/Hopding/upng#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/Hopding/upng.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tslib",
+   "version": "1.14.1",
+   "purl": "pkg:npm/tslib@1.14.1",
+   "bom-ref": "pkg:npm/tslib@1.14.1",
+   "description": "Runtime library for TypeScript helper functions",
+   "authors": [
+    {
+     "name": "Microsoft Corp."
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "0BSD"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/tslib/-/tslib-1.14.1.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "5e78b7e4d2b38e032bc1ebf2b074c202bb4b0e93efc9ef3357fd04e04c989f8dcfeffeeabd0c0f87d0469077b06ccba5567b5b8a099c4fbadd5f704da3dc1126"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://www.typescriptlang.org/"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/Microsoft/tslib.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "scheduler",
    "version": "0.28.0",
    "purl": "pkg:npm/scheduler@0.28.0",
@@ -3266,112 +3266,6 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/react/react.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "react-dom",
-   "version": "19.3.0",
-   "purl": "pkg:npm/%40types/react-dom@19.3.0",
-   "bom-ref": "pkg:npm/%40types/react-dom@19.3.0",
-   "group": "@types",
-   "description": "TypeScript definitions for react-dom",
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "648edb538da66575ca1e7fea34b130d88adb888354ed7e7ebdf81d8b10479023696165e32a07d0fcffaec866f90a338b07d51c9d37a0debca542d5768729b8e1"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "route-pattern",
-   "version": "0.22.1",
-   "purl": "pkg:npm/%40remix-run/route-pattern@0.22.1",
-   "bom-ref": "pkg:npm/%40remix-run/route-pattern@0.22.1",
-   "group": "@remix-run",
-   "description": "Match and generate URLs with strong typing",
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/@remix-run/route-pattern/-/route-pattern-0.22.1.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "733746256874f4b6a9bdcaaded56f4f4a96b5363e1449f3141a23e008b53b83f5a0c9e4c020c674b7f259f2b3a2e5fba44912a3e2694a93c0842154bc05beffb"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/remix-run/remix/tree/main/packages/route-pattern#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/remix-run/remix.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "cookie-es",
-   "version": "3.1.1",
-   "purl": "pkg:npm/cookie-es@3.1.1",
-   "bom-ref": "pkg:npm/cookie-es@3.1.1",
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/cookie-es/-/cookie-es-3.1.1.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "51a5f1c0849824f4ebf61c10c4c15867b90d8525dba0c5cff99dd3457e9fd7f3726863dfb8d5193963f5a5411bef90761e37e494860b5517d6885649c82e8da6"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/unjs/cookie-es#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/unjs/cookie-es.git"
     }
    ]
   },
@@ -3417,6 +3311,114 @@
   },
   {
    "type": "library",
+   "name": "trusted-types",
+   "version": "2.0.7",
+   "purl": "pkg:npm/%40types/trusted-types@2.0.7",
+   "bom-ref": "pkg:npm/%40types/trusted-types@2.0.7",
+   "group": "@types",
+   "description": "TypeScript definitions for trusted-types",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/@types/trusted-types/-/trusted-types-2.0.7.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "49c68f767d5d41cce06e5d101537933a65471542eddfde17260390368c95859eabdaf2e730b25f04f779dd2079d93ff71b7e95235fe0d8c65a5f47300ee5ec7f"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/trusted-types"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "route-pattern",
+   "version": "0.22.1",
+   "purl": "pkg:npm/%40remix-run/route-pattern@0.22.1",
+   "bom-ref": "pkg:npm/%40remix-run/route-pattern@0.22.1",
+   "group": "@remix-run",
+   "description": "Match and generate URLs with strong typing",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/@remix-run/route-pattern/-/route-pattern-0.22.1.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "733746256874f4b6a9bdcaaded56f4f4a96b5363e1449f3141a23e008b53b83f5a0c9e4c020c674b7f259f2b3a2e5fba44912a3e2694a93c0842154bc05beffb"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/remix-run/remix/tree/main/packages/route-pattern#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/remix-run/remix.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "react-dom",
+   "version": "19.3.0",
+   "purl": "pkg:npm/%40types/react-dom@19.3.0",
+   "bom-ref": "pkg:npm/%40types/react-dom@19.3.0",
+   "group": "@types",
+   "description": "TypeScript definitions for react-dom",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "648edb538da66575ca1e7fea34b130d88adb888354ed7e7ebdf81d8b10479023696165e32a07d0fcffaec866f90a338b07d51c9d37a0debca542d5768729b8e1"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "asn1js",
    "version": "3.1.0",
    "purl": "pkg:npm/asn1js@3.1.0",
@@ -3457,12 +3459,10 @@
   },
   {
    "type": "library",
-   "name": "trusted-types",
-   "version": "2.0.7",
-   "purl": "pkg:npm/%40types/trusted-types@2.0.7",
-   "bom-ref": "pkg:npm/%40types/trusted-types@2.0.7",
-   "group": "@types",
-   "description": "TypeScript definitions for trusted-types",
+   "name": "cookie-es",
+   "version": "3.1.1",
+   "purl": "pkg:npm/cookie-es@3.1.1",
+   "bom-ref": "pkg:npm/cookie-es@3.1.1",
    "licenses": [
     {
      "license": {
@@ -3473,21 +3473,21 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/@types/trusted-types/-/trusted-types-2.0.7.tgz",
+     "url": "https://registry.npmjs.org/cookie-es/-/cookie-es-3.1.1.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "49c68f767d5d41cce06e5d101537933a65471542eddfde17260390368c95859eabdaf2e730b25f04f779dd2079d93ff71b7e95235fe0d8c65a5f47300ee5ec7f"
+       "content": "51a5f1c0849824f4ebf61c10c4c15867b90d8525dba0c5cff99dd3457e9fd7f3726863dfb8d5193963f5a5411bef90761e37e494860b5517d6885649c82e8da6"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/trusted-types"
+     "url": "https://github.com/unjs/cookie-es#readme"
     },
     {
      "type": "vcs",
-     "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git"
+     "url": "git+https://github.com/unjs/cookie-es.git"
     }
    ]
   },
@@ -3533,12 +3533,12 @@
   },
   {
    "type": "library",
-   "name": "asn1-asym-key",
+   "name": "asn1-cms",
    "version": "2.11.1",
-   "purl": "pkg:npm/%40peculiar/asn1-asym-key@2.11.1",
-   "bom-ref": "pkg:npm/%40peculiar/asn1-asym-key@2.11.1",
+   "purl": "pkg:npm/%40peculiar/asn1-cms@2.11.1",
+   "bom-ref": "pkg:npm/%40peculiar/asn1-cms@2.11.1",
    "group": "@peculiar",
-   "description": "ASN.1 schema for asymmetric key packages and OneAsymmetricKey structures defined in RFC 5958.",
+   "description": "ASN.1 schema for Cryptographic Message Syntax (CMS) defined in RFC 5652.",
    "authors": [
     {
      "name": "PeculiarVentures, LLC"
@@ -3554,17 +3554,17 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/@peculiar/asn1-asym-key/-/asn1-asym-key-2.11.1.tgz",
+     "url": "https://registry.npmjs.org/@peculiar/asn1-cms/-/asn1-cms-2.11.1.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "62d5d1d056c3b631ee346bd65c3e07144eed879c58c06ebb3be0290c7fc566c8e3e4c3ab587cc3beac19d6f9bab85509b4c024503705e9530f18e2798272f250"
+       "content": "064fa86ad13ad9d5b44f3ce97e4eaf750c5f18611fbee19d5a09a28e72a372fec7a99089212b3ce73e33c36b8302bae4f91d4e7a5d70b6cfc1065ec71ebb4070"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/asym-key#readme"
+     "url": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/cms#readme"
     },
     {
      "type": "vcs",
@@ -3615,6 +3615,47 @@
   },
   {
    "type": "library",
+   "name": "asn1-asym-key",
+   "version": "2.11.1",
+   "purl": "pkg:npm/%40peculiar/asn1-asym-key@2.11.1",
+   "bom-ref": "pkg:npm/%40peculiar/asn1-asym-key@2.11.1",
+   "group": "@peculiar",
+   "description": "ASN.1 schema for asymmetric key packages and OneAsymmetricKey structures defined in RFC 5958.",
+   "authors": [
+    {
+     "name": "PeculiarVentures, LLC"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/@peculiar/asn1-asym-key/-/asn1-asym-key-2.11.1.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "62d5d1d056c3b631ee346bd65c3e07144eed879c58c06ebb3be0290c7fc566c8e3e4c3ab587cc3beac19d6f9bab85509b4c024503705e9530f18e2798272f250"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/asym-key#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/PeculiarVentures/asn1-schema.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "asn1-csr",
    "version": "2.11.1",
    "purl": "pkg:npm/%40peculiar/asn1-csr@2.11.1",
@@ -3647,47 +3688,6 @@
     {
      "type": "website",
      "url": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/csr#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/PeculiarVentures/asn1-schema.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "asn1-cms",
-   "version": "2.11.1",
-   "purl": "pkg:npm/%40peculiar/asn1-cms@2.11.1",
-   "bom-ref": "pkg:npm/%40peculiar/asn1-cms@2.11.1",
-   "group": "@peculiar",
-   "description": "ASN.1 schema for Cryptographic Message Syntax (CMS) defined in RFC 5652.",
-   "authors": [
-    {
-     "name": "PeculiarVentures, LLC"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/@peculiar/asn1-cms/-/asn1-cms-2.11.1.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "064fa86ad13ad9d5b44f3ce97e4eaf750c5f18611fbee19d5a09a28e72a372fec7a99089212b3ce73e33c36b8302bae4f91d4e7a5d70b6cfc1065ec71ebb4070"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/cms#readme"
     },
     {
      "type": "vcs",
@@ -3978,46 +3978,6 @@
   },
   {
    "type": "library",
-   "name": "zip-stream",
-   "version": "4.1.1",
-   "purl": "pkg:npm/zip-stream@4.1.1",
-   "bom-ref": "pkg:npm/zip-stream@4.1.1",
-   "description": "a streaming zip archive generator.",
-   "authors": [
-    {
-     "name": "Chris Talkington"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/zip-stream/-/zip-stream-4.1.1.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "f6abf8ae50e2a295e0e04ebd93ebcc1e334deb760531ef6c64cadd96f2a70a394245678206cc0f3cc3d47f1fa2a6c016ab52d71deef445c6da1dd249a52ea1c9"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/archiverjs/node-zip-stream"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/archiverjs/node-zip-stream.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "tar-stream",
    "version": "2.2.0",
    "purl": "pkg:npm/tar-stream@2.2.0",
@@ -4053,6 +4013,46 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/mafintosh/tar-stream.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "zip-stream",
+   "version": "4.1.1",
+   "purl": "pkg:npm/zip-stream@4.1.1",
+   "bom-ref": "pkg:npm/zip-stream@4.1.1",
+   "description": "a streaming zip archive generator.",
+   "authors": [
+    {
+     "name": "Chris Talkington"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/zip-stream/-/zip-stream-4.1.1.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "f6abf8ae50e2a295e0e04ebd93ebcc1e334deb760531ef6c64cadd96f2a70a394245678206cc0f3cc3d47f1fa2a6c016ab52d71deef445c6da1dd249a52ea1c9"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/archiverjs/node-zip-stream"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/archiverjs/node-zip-stream.git"
     }
    ]
   },
@@ -4094,41 +4094,6 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/C2FO/fast-csv.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "string_decoder",
-   "version": "1.4.0",
-   "purl": "pkg:npm/string_decoder@1.4.0",
-   "bom-ref": "pkg:npm/string_decoder@1.4.0",
-   "description": "The string_decoder module from Node core",
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/string_decoder/-/string_decoder-1.4.0.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "afc6b3836d58ebb724466786d211e897909e0d732ce19164153e9e5cc3b7f615fb921bc9728a417184c2796674ad05e43283e1f2555d6e39ac38c18bf24af145"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/nodejs/string_decoder"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/nodejs/string_decoder.git"
     }
    ]
   },
@@ -4205,6 +4170,41 @@
     {
      "type": "vcs",
      "url": "git://github.com/isaacs/inherits.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "string_decoder",
+   "version": "1.4.0",
+   "purl": "pkg:npm/string_decoder@1.4.0",
+   "bom-ref": "pkg:npm/string_decoder@1.4.0",
+   "description": "The string_decoder module from Node core",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/string_decoder/-/string_decoder-1.4.0.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "afc6b3836d58ebb724466786d211e897909e0d732ce19164153e9e5cc3b7f615fb921bc9728a417184c2796674ad05e43283e1f2555d6e39ac38c18bf24af145"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/nodejs/string_decoder"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/nodejs/string_decoder.git"
     }
    ]
   },
@@ -4325,46 +4325,6 @@
   },
   {
    "type": "library",
-   "name": "xmlchars",
-   "version": "2.2.0",
-   "purl": "pkg:npm/xmlchars@2.2.0",
-   "bom-ref": "pkg:npm/xmlchars@2.2.0",
-   "description": "Utilities for determining if characters belong to character classes defined by the XML specs.",
-   "authors": [
-    {
-     "name": "Louis-Dominique Dubeau"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/xmlchars/-/xmlchars-2.2.0.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "2599c328af01d11083c3ce0535d0c022964af89b89c3eb3b2f3f2792c23b488b94dd45c926c954b61b22fae5815183b03c5c16ed6ecf44b45f50aa718ed8c50b"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/lddubeau/xmlchars#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/lddubeau/xmlchars.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "lie",
    "version": "3.3.0",
    "purl": "pkg:npm/lie@3.3.0",
@@ -4395,46 +4355,6 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/calvinmetcalf/lie.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "bluebird",
-   "version": "3.7.2",
-   "purl": "pkg:npm/bluebird@3.7.2",
-   "bom-ref": "pkg:npm/bluebird@3.7.2",
-   "description": "Full featured Promises/A+ implementation with exceptionally good performance",
-   "authors": [
-    {
-     "name": "Petka Antonov"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/bluebird/-/bluebird-3.7.2.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "5e9363e860d0cdd7d6fabd969e7ef189201ded33378f39311970464ed58ab925efd71515f9acf1026f2375664dd3a413424fb63765c1f6344392f6e6426711b6"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/petkaantonov/bluebird"
-    },
-    {
-     "type": "vcs",
-     "url": "git://github.com/petkaantonov/bluebird.git"
     }
    ]
   },
@@ -4475,6 +4395,46 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/deoxxa/duplexer2.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "bluebird",
+   "version": "3.7.2",
+   "purl": "pkg:npm/bluebird@3.7.2",
+   "bom-ref": "pkg:npm/bluebird@3.7.2",
+   "description": "Full featured Promises/A+ implementation with exceptionally good performance",
+   "authors": [
+    {
+     "name": "Petka Antonov"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/bluebird/-/bluebird-3.7.2.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "5e9363e860d0cdd7d6fabd969e7ef189201ded33378f39311970464ed58ab925efd71515f9acf1026f2375664dd3a413424fb63765c1f6344392f6e6426711b6"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/petkaantonov/bluebird"
+    },
+    {
+     "type": "vcs",
+     "url": "git://github.com/petkaantonov/bluebird.git"
     }
    ]
   },
@@ -4555,6 +4515,46 @@
   },
   {
    "type": "library",
+   "name": "xmlchars",
+   "version": "2.2.0",
+   "purl": "pkg:npm/xmlchars@2.2.0",
+   "bom-ref": "pkg:npm/xmlchars@2.2.0",
+   "description": "Utilities for determining if characters belong to character classes defined by the XML specs.",
+   "authors": [
+    {
+     "name": "Louis-Dominique Dubeau"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/xmlchars/-/xmlchars-2.2.0.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "2599c328af01d11083c3ce0535d0c022964af89b89c3eb3b2f3f2792c23b488b94dd45c926c954b61b22fae5815183b03c5c16ed6ecf44b45f50aa718ed8c50b"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/lddubeau/xmlchars#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/lddubeau/xmlchars.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "node-int64",
    "version": "0.4.0",
    "purl": "pkg:npm/node-int64@0.4.0",
@@ -4590,42 +4590,6 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/broofa/node-int64.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "node",
-   "version": "22.20.8",
-   "purl": "pkg:npm/%40types/node@22.20.8",
-   "bom-ref": "pkg:npm/%40types/node@22.20.8",
-   "group": "@types",
-   "description": "TypeScript definitions for node",
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/@types/node/-/node-22.20.8.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "1c86eeda31a3b723d0a6d4e607f0ffaed197c1dcf9651c50f4090c2424ffb7b8cd360ffef755fea4e04657dfcf0b542defc417ae7a6d51f92cb280d0c9682c00"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git"
     }
    ]
   },
@@ -4711,47 +4675,6 @@
   },
   {
    "type": "library",
-   "name": "forwarded",
-   "version": "3.1.2",
-   "purl": "pkg:npm/%40fastify/forwarded@3.1.2",
-   "bom-ref": "pkg:npm/%40fastify/forwarded@3.1.2",
-   "group": "@fastify",
-   "description": "Parse HTTP X-Forwarded-For header",
-   "authors": [
-    {
-     "name": "Douglas Christopher Wilson"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/@fastify/forwarded/-/forwarded-3.1.2.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "f3d5a2446fa15b755049f0b08381dbf1be373dec845f5e4ae7e9447ec678114b61fc5c8e8d2fe5bfc1ec56eb3050d5d68929f1306368b84fdfabfd30dd5ba61d"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/fastify/forwarded#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/fastify/forwarded.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "fast-uri",
    "version": "4.2.4",
    "purl": "pkg:npm/fast-uri@4.2.4",
@@ -4832,41 +4755,42 @@
   },
   {
    "type": "library",
-   "name": "fastq",
-   "version": "1.20.5",
-   "purl": "pkg:npm/fastq@1.20.5",
-   "bom-ref": "pkg:npm/fastq@1.20.5",
-   "description": "Fast, in memory work queue",
+   "name": "forwarded",
+   "version": "3.1.2",
+   "purl": "pkg:npm/%40fastify/forwarded@3.1.2",
+   "bom-ref": "pkg:npm/%40fastify/forwarded@3.1.2",
+   "group": "@fastify",
+   "description": "Parse HTTP X-Forwarded-For header",
    "authors": [
     {
-     "name": "Matteo Collina"
+     "name": "Douglas Christopher Wilson"
     }
    ],
    "licenses": [
     {
      "license": {
-      "id": "ISC"
+      "id": "MIT"
      }
     }
    ],
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/fastq/-/fastq-1.20.5.tgz",
+     "url": "https://registry.npmjs.org/@fastify/forwarded/-/forwarded-3.1.2.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "f9dbf98225c9297d0a0eebfcd753d3bf8d30ce6bb0bda9fa81a9ded1525db624e17c74455333c82a9f90f5ed644ffa1a9d40c2823ee9a48a7c5f6136256b7c29"
+       "content": "f3d5a2446fa15b755049f0b08381dbf1be373dec845f5e4ae7e9447ec678114b61fc5c8e8d2fe5bfc1ec56eb3050d5d68929f1306368b84fdfabfd30dd5ba61d"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://github.com/mcollina/fastq#readme"
+     "url": "https://github.com/fastify/forwarded#readme"
     },
     {
      "type": "vcs",
-     "url": "git+https://github.com/mcollina/fastq.git"
+     "url": "git+https://github.com/fastify/forwarded.git"
     }
    ]
   },
@@ -4953,41 +4877,41 @@
   },
   {
    "type": "library",
-   "name": "fast-querystring",
-   "version": "1.1.2",
-   "purl": "pkg:npm/fast-querystring@1.1.2",
-   "bom-ref": "pkg:npm/fast-querystring@1.1.2",
-   "description": "A fast alternative to legacy querystring module",
+   "name": "fastq",
+   "version": "1.20.5",
+   "purl": "pkg:npm/fastq@1.20.5",
+   "bom-ref": "pkg:npm/fastq@1.20.5",
+   "description": "Fast, in memory work queue",
    "authors": [
     {
-     "name": "Yagiz Nizipli"
+     "name": "Matteo Collina"
     }
    ],
    "licenses": [
     {
      "license": {
-      "id": "MIT"
+      "id": "ISC"
      }
     }
    ],
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/fast-querystring/-/fast-querystring-1.1.2.tgz",
+     "url": "https://registry.npmjs.org/fastq/-/fastq-1.20.5.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "83a2ae2969855dcd1f203f16587d238ade20d00181a0984290931bd5199bb1211436f43e642f03e82519f86b45f2733348f5e786278fcb2aaa8a9ccd3449c78e"
+       "content": "f9dbf98225c9297d0a0eebfcd753d3bf8d30ce6bb0bda9fa81a9ded1525db624e17c74455333c82a9f90f5ed644ffa1a9d40c2823ee9a48a7c5f6136256b7c29"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://github.com/anonrig/fast-querystring#readme"
+     "url": "https://github.com/mcollina/fastq#readme"
     },
     {
      "type": "vcs",
-     "url": "git+https://github.com/anonrig/fast-querystring.git"
+     "url": "git+https://github.com/mcollina/fastq.git"
     }
    ]
   },
@@ -5033,6 +4957,46 @@
   },
   {
    "type": "library",
+   "name": "fast-querystring",
+   "version": "1.1.2",
+   "purl": "pkg:npm/fast-querystring@1.1.2",
+   "bom-ref": "pkg:npm/fast-querystring@1.1.2",
+   "description": "A fast alternative to legacy querystring module",
+   "authors": [
+    {
+     "name": "Yagiz Nizipli"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/fast-querystring/-/fast-querystring-1.1.2.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "83a2ae2969855dcd1f203f16587d238ade20d00181a0984290931bd5199bb1211436f43e642f03e82519f86b45f2733348f5e786278fcb2aaa8a9ccd3449c78e"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/anonrig/fast-querystring#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/anonrig/fast-querystring.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "safe-regex2",
    "version": "5.1.2",
    "purl": "pkg:npm/safe-regex2@5.1.2",
@@ -5068,6 +5032,367 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/fastify/safe-regex2.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "redact",
+   "version": "0.4.0",
+   "purl": "pkg:npm/%40pinojs/redact@0.4.0",
+   "bom-ref": "pkg:npm/%40pinojs/redact@0.4.0",
+   "group": "@pinojs",
+   "description": "Redact JS objects",
+   "authors": [
+    {
+     "name": "Matteo Collina"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/@pinojs/redact/-/redact-0.4.0.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "93610d9e606e804febcd07c471d58770263efc533754bcc7f5c604b1b76ca2aaefcc029185465e44d84066f07c3a2b502754c179ddf2a96b5d8f34bac09281c2"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/pinojs/redact#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/pinojs/redact.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "atomic-sleep",
+   "version": "1.0.0",
+   "purl": "pkg:npm/atomic-sleep@1.0.0",
+   "bom-ref": "pkg:npm/atomic-sleep@1.0.0",
+   "description": "Zero CPU overhead, zero dependency, true event-loop blocking sleep",
+   "authors": [
+    {
+     "name": "David Mark Clements"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/atomic-sleep/-/atomic-sleep-1.0.0.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "90d3a30ea021ee9c745d6348fb841bce8891fe74e41c058db9ddaebe726ab83d7fc796bb11064c253d00733a8ad109faee863f4d34352db50a6a3669a7723db5"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/davidmarkclements/atomic-sleep#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/davidmarkclements/atomic-sleep.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "on-exit-leak-free",
+   "version": "2.1.2",
+   "purl": "pkg:npm/on-exit-leak-free@2.1.2",
+   "bom-ref": "pkg:npm/on-exit-leak-free@2.1.2",
+   "description": "Execute a function on exit without leaking memory, allowing all objects to be garbage collected",
+   "authors": [
+    {
+     "name": "Matteo Collina"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/on-exit-leak-free/-/on-exit-leak-free-2.1.2.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "d1e24963a8572c67f5b9d1f07cd7ed06a1fe83bdc4538079d389d978aa73d6c61129a7c0821c31109ba70763bbac36642f83c67ec3159d35d9d848e26dba9cb0"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/mcollina/on-exit-or-gc#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/mcollina/on-exit-or-gc.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pino-std-serializers",
+   "version": "7.1.0",
+   "purl": "pkg:npm/pino-std-serializers@7.1.0",
+   "bom-ref": "pkg:npm/pino-std-serializers@7.1.0",
+   "description": "A collection of standard object serializers for Pino",
+   "authors": [
+    {
+     "name": "James Sumners"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/pino-std-serializers/-/pino-std-serializers-7.1.0.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "06774f1faeff271184c518225f5757d30d45bd9724e566b869a97dd7df12ad18598c7dc6c4a4142880676094dd8f61c3377510012d3a1e57dc49b423d8e1e66b"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/pinojs/pino-std-serializers#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+ssh://git@github.com/pinojs/pino-std-serializers.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pino-abstract-transport",
+   "version": "3.0.0",
+   "purl": "pkg:npm/pino-abstract-transport@3.0.0",
+   "bom-ref": "pkg:npm/pino-abstract-transport@3.0.0",
+   "description": "Write Pino transports easily",
+   "authors": [
+    {
+     "name": "Matteo Collina"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/pino-abstract-transport/-/pino-abstract-transport-3.0.0.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "c257d473353e9fb1f2fc76b98fd6bf819372ed67b9f9c5e9f182fe5fe3c6f12d0a5f1c3b9ff257037738e98d334339c827cdd44498b0cbb2e1e7a58ba2436ec6"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/pinojs/pino-abstract-transport#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/pinojs/pino-abstract-transport.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "quick-format-unescaped",
+   "version": "4.0.4",
+   "purl": "pkg:npm/quick-format-unescaped@4.0.4",
+   "bom-ref": "pkg:npm/quick-format-unescaped@4.0.4",
+   "description": "Solves a problem with util.format",
+   "authors": [
+    {
+     "name": "David Mark Clements"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/quick-format-unescaped/-/quick-format-unescaped-4.0.4.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "b580b5435860c91b87825a15fd85ecdb0d79ba73d587ca9fbbfa824df85361a99ac3b7f286e98a6b6c86a5d4a8f3bbd8df6ac87258fee1f59841750cb3d107be"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/davidmarkclements/quick-format#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/davidmarkclements/quick-format.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "real-require",
+   "version": "1.0.0",
+   "purl": "pkg:npm/real-require@1.0.0",
+   "bom-ref": "pkg:npm/real-require@1.0.0",
+   "description": "Keep require and import consistent after bundling or transpiling",
+   "authors": [
+    {
+     "name": "Paolo Insogna"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/real-require/-/real-require-1.0.0.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "3f89db41841f78f271452998faffca20dc55b9c9b8345de9decee926f78c4eda26e76151e181a5b5440b07c89d0d7c030d65be798ad60c56eecd49e3a161c5ee"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/pinojs/real-require"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/pinojs/real-require.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "safe-stable-stringify",
+   "version": "2.5.0",
+   "purl": "pkg:npm/safe-stable-stringify@2.5.0",
+   "bom-ref": "pkg:npm/safe-stable-stringify@2.5.0",
+   "description": "Deterministic and safely JSON.stringify to quickly serialize JavaScript objects",
+   "authors": [
+    {
+     "name": "Ruben Bridgewater"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/safe-stable-stringify/-/safe-stable-stringify-2.5.0.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "6f7ae9a532a6f53f8fb1508110e511e3a19623b7dd3acd3454a675fbd7351160da0ccbe341cead530b85c88a6b806813716a151d22ab53c1f7d591c0d9ed111c"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/BridgeAR/safe-stable-stringify#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/BridgeAR/safe-stable-stringify.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "sonic-boom",
+   "version": "4.2.1",
+   "purl": "pkg:npm/sonic-boom@4.2.1",
+   "bom-ref": "pkg:npm/sonic-boom@4.2.1",
+   "description": "Extremely fast utf8 only stream implementation",
+   "authors": [
+    {
+     "name": "Matteo Collina"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/sonic-boom/-/sonic-boom-4.2.1.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "c3a031b6e6d76b6c135c052c64c316111aec21101dacad1273e154cad5af60084124bcae238965acc202d43b65352748f7d108f3a299ba6d8c32adc4019945f5"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/pinojs/sonic-boom#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/pinojs/sonic-boom.git"
     }
    ]
   },
@@ -5154,327 +5479,6 @@
   },
   {
    "type": "library",
-   "name": "atomic-sleep",
-   "version": "1.0.0",
-   "purl": "pkg:npm/atomic-sleep@1.0.0",
-   "bom-ref": "pkg:npm/atomic-sleep@1.0.0",
-   "description": "Zero CPU overhead, zero dependency, true event-loop blocking sleep",
-   "authors": [
-    {
-     "name": "David Mark Clements"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/atomic-sleep/-/atomic-sleep-1.0.0.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "90d3a30ea021ee9c745d6348fb841bce8891fe74e41c058db9ddaebe726ab83d7fc796bb11064c253d00733a8ad109faee863f4d34352db50a6a3669a7723db5"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/davidmarkclements/atomic-sleep#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/davidmarkclements/atomic-sleep.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "redact",
-   "version": "0.4.0",
-   "purl": "pkg:npm/%40pinojs/redact@0.4.0",
-   "bom-ref": "pkg:npm/%40pinojs/redact@0.4.0",
-   "group": "@pinojs",
-   "description": "Redact JS objects",
-   "authors": [
-    {
-     "name": "Matteo Collina"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/@pinojs/redact/-/redact-0.4.0.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "93610d9e606e804febcd07c471d58770263efc533754bcc7f5c604b1b76ca2aaefcc029185465e44d84066f07c3a2b502754c179ddf2a96b5d8f34bac09281c2"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/pinojs/redact#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/pinojs/redact.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "on-exit-leak-free",
-   "version": "2.1.2",
-   "purl": "pkg:npm/on-exit-leak-free@2.1.2",
-   "bom-ref": "pkg:npm/on-exit-leak-free@2.1.2",
-   "description": "Execute a function on exit without leaking memory, allowing all objects to be garbage collected",
-   "authors": [
-    {
-     "name": "Matteo Collina"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/on-exit-leak-free/-/on-exit-leak-free-2.1.2.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "d1e24963a8572c67f5b9d1f07cd7ed06a1fe83bdc4538079d389d978aa73d6c61129a7c0821c31109ba70763bbac36642f83c67ec3159d35d9d848e26dba9cb0"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/mcollina/on-exit-or-gc#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/mcollina/on-exit-or-gc.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "pino-std-serializers",
-   "version": "7.1.0",
-   "purl": "pkg:npm/pino-std-serializers@7.1.0",
-   "bom-ref": "pkg:npm/pino-std-serializers@7.1.0",
-   "description": "A collection of standard object serializers for Pino",
-   "authors": [
-    {
-     "name": "James Sumners"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/pino-std-serializers/-/pino-std-serializers-7.1.0.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "06774f1faeff271184c518225f5757d30d45bd9724e566b869a97dd7df12ad18598c7dc6c4a4142880676094dd8f61c3377510012d3a1e57dc49b423d8e1e66b"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/pinojs/pino-std-serializers#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+ssh://git@github.com/pinojs/pino-std-serializers.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "quick-format-unescaped",
-   "version": "4.0.4",
-   "purl": "pkg:npm/quick-format-unescaped@4.0.4",
-   "bom-ref": "pkg:npm/quick-format-unescaped@4.0.4",
-   "description": "Solves a problem with util.format",
-   "authors": [
-    {
-     "name": "David Mark Clements"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/quick-format-unescaped/-/quick-format-unescaped-4.0.4.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "b580b5435860c91b87825a15fd85ecdb0d79ba73d587ca9fbbfa824df85361a99ac3b7f286e98a6b6c86a5d4a8f3bbd8df6ac87258fee1f59841750cb3d107be"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/davidmarkclements/quick-format#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/davidmarkclements/quick-format.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "pino-abstract-transport",
-   "version": "3.0.0",
-   "purl": "pkg:npm/pino-abstract-transport@3.0.0",
-   "bom-ref": "pkg:npm/pino-abstract-transport@3.0.0",
-   "description": "Write Pino transports easily",
-   "authors": [
-    {
-     "name": "Matteo Collina"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/pino-abstract-transport/-/pino-abstract-transport-3.0.0.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "c257d473353e9fb1f2fc76b98fd6bf819372ed67b9f9c5e9f182fe5fe3c6f12d0a5f1c3b9ff257037738e98d334339c827cdd44498b0cbb2e1e7a58ba2436ec6"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/pinojs/pino-abstract-transport#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/pinojs/pino-abstract-transport.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "safe-stable-stringify",
-   "version": "2.5.0",
-   "purl": "pkg:npm/safe-stable-stringify@2.5.0",
-   "bom-ref": "pkg:npm/safe-stable-stringify@2.5.0",
-   "description": "Deterministic and safely JSON.stringify to quickly serialize JavaScript objects",
-   "authors": [
-    {
-     "name": "Ruben Bridgewater"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/safe-stable-stringify/-/safe-stable-stringify-2.5.0.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "6f7ae9a532a6f53f8fb1508110e511e3a19623b7dd3acd3454a675fbd7351160da0ccbe341cead530b85c88a6b806813716a151d22ab53c1f7d591c0d9ed111c"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/BridgeAR/safe-stable-stringify#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/BridgeAR/safe-stable-stringify.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "sonic-boom",
-   "version": "4.2.1",
-   "purl": "pkg:npm/sonic-boom@4.2.1",
-   "bom-ref": "pkg:npm/sonic-boom@4.2.1",
-   "description": "Extremely fast utf8 only stream implementation",
-   "authors": [
-    {
-     "name": "Matteo Collina"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/sonic-boom/-/sonic-boom-4.2.1.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "c3a031b6e6d76b6c135c052c64c316111aec21101dacad1273e154cad5af60084124bcae238965acc202d43b65352748f7d108f3a299ba6d8c32adc4019945f5"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/pinojs/sonic-boom#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/pinojs/sonic-boom.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "thread-stream",
    "version": "4.2.1",
    "purl": "pkg:npm/thread-stream@4.2.1",
@@ -5510,46 +5514,6 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/mcollina/thread-stream.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "real-require",
-   "version": "1.0.0",
-   "purl": "pkg:npm/real-require@1.0.0",
-   "bom-ref": "pkg:npm/real-require@1.0.0",
-   "description": "Keep require and import consistent after bundling or transpiling",
-   "authors": [
-    {
-     "name": "Paolo Insogna"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/real-require/-/real-require-1.0.0.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "3f89db41841f78f271452998faffca20dc55b9c9b8345de9decee926f78c4eda26e76151e181a5b5440b07c89d0d7c030d65be798ad60c56eecd49e3a161c5ee"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/pinojs/real-require"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/pinojs/real-require.git"
     }
    ]
   },
@@ -5595,6 +5559,42 @@
   },
   {
    "type": "library",
+   "name": "node",
+   "version": "22.20.8",
+   "purl": "pkg:npm/%40types/node@22.20.8",
+   "bom-ref": "pkg:npm/%40types/node@22.20.8",
+   "group": "@types",
+   "description": "TypeScript definitions for node",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/@types/node/-/node-22.20.8.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "1c86eeda31a3b723d0a6d4e607f0ffaed197c1dcf9651c50f4090c2424ffb7b8cd360ffef755fea4e04657dfcf0b542defc417ae7a6d51f92cb280d0c9682c00"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "minimalistic-assert",
    "version": "1.0.1",
    "purl": "pkg:npm/minimalistic-assert@1.0.1",
@@ -5625,126 +5625,6 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/calvinmetcalf/minimalistic-assert.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "safer-buffer",
-   "version": "2.1.2",
-   "purl": "pkg:npm/safer-buffer@2.1.2",
-   "bom-ref": "pkg:npm/safer-buffer@2.1.2",
-   "description": "Modern Buffer API polyfill without footguns",
-   "authors": [
-    {
-     "name": "Nikita Skovoroda"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/safer-buffer/-/safer-buffer-2.1.2.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "619a372bcd920fb462ca2d04d4440fa232f3ee4a5ea6749023d2323db1c78355d75debdbe5d248eeda72376003c467106c71bbbdcc911e4d1c6f0a9c42b894b6"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/ChALkeR/safer-buffer#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/ChALkeR/safer-buffer.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "jwa",
-   "version": "2.0.1",
-   "purl": "pkg:npm/jwa@2.0.1",
-   "bom-ref": "pkg:npm/jwa@2.0.1",
-   "description": "JWA implementation (supports all JWS algorithms)",
-   "authors": [
-    {
-     "name": "Brian J. Brennan"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/jwa/-/jwa-2.0.1.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "851174e1fa8920ff006db92ae4d28637405baf7271950faa859b9f5d5af40efba32b2f776426d764c1c32f810eb687526c25b13aa47c312d6d5c0e61c2a0970e"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/brianloveswords/node-jwa#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git://github.com/brianloveswords/node-jwa.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "safe-buffer",
-   "version": "5.2.1",
-   "purl": "pkg:npm/safe-buffer@5.2.1",
-   "bom-ref": "pkg:npm/safe-buffer@5.2.1",
-   "description": "Safer Node.js Buffer API",
-   "authors": [
-    {
-     "name": "Feross Aboukhadijeh"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "ae9dd2a34eca71d9a629b1af81a37141226bedb1954959394bd12ad45fa9a5b468ef4f9879a0f1930e4377c34f37e183e9b8e7626d95b8fb825e6a6e62f9825d"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/feross/safe-buffer"
-    },
-    {
-     "type": "vcs",
-     "url": "git://github.com/feross/safe-buffer.git"
     }
    ]
   },
@@ -5785,6 +5665,46 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/TooTallNate/proxy-agents.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "safer-buffer",
+   "version": "2.1.2",
+   "purl": "pkg:npm/safer-buffer@2.1.2",
+   "bom-ref": "pkg:npm/safer-buffer@2.1.2",
+   "description": "Modern Buffer API polyfill without footguns",
+   "authors": [
+    {
+     "name": "Nikita Skovoroda"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/safer-buffer/-/safer-buffer-2.1.2.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "619a372bcd920fb462ca2d04d4440fa232f3ee4a5ea6749023d2323db1c78355d75debdbe5d248eeda72376003c467106c71bbbdcc911e4d1c6f0a9c42b894b6"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/ChALkeR/safer-buffer#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/ChALkeR/safer-buffer.git"
     }
    ]
   },
@@ -5870,6 +5790,86 @@
   },
   {
    "type": "library",
+   "name": "jwa",
+   "version": "2.0.1",
+   "purl": "pkg:npm/jwa@2.0.1",
+   "bom-ref": "pkg:npm/jwa@2.0.1",
+   "description": "JWA implementation (supports all JWS algorithms)",
+   "authors": [
+    {
+     "name": "Brian J. Brennan"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/jwa/-/jwa-2.0.1.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "851174e1fa8920ff006db92ae4d28637405baf7271950faa859b9f5d5af40efba32b2f776426d764c1c32f810eb687526c25b13aa47c312d6d5c0e61c2a0970e"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/brianloveswords/node-jwa#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git://github.com/brianloveswords/node-jwa.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "safe-buffer",
+   "version": "5.2.1",
+   "purl": "pkg:npm/safe-buffer@5.2.1",
+   "bom-ref": "pkg:npm/safe-buffer@5.2.1",
+   "description": "Safer Node.js Buffer API",
+   "authors": [
+    {
+     "name": "Feross Aboukhadijeh"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "ae9dd2a34eca71d9a629b1af81a37141226bedb1954959394bd12ad45fa9a5b468ef4f9879a0f1930e4377c34f37e183e9b8e7626d95b8fb825e6a6e62f9825d"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/feross/safe-buffer"
+    },
+    {
+     "type": "vcs",
+     "url": "git://github.com/feross/safe-buffer.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "csstype",
    "version": "3.2.4",
    "purl": "pkg:npm/csstype@3.2.4",
@@ -5950,6 +5950,47 @@
   },
   {
    "type": "library",
+   "name": "asn1-x509-attr",
+   "version": "2.11.1",
+   "purl": "pkg:npm/%40peculiar/asn1-x509-attr@2.11.1",
+   "bom-ref": "pkg:npm/%40peculiar/asn1-x509-attr@2.11.1",
+   "group": "@peculiar",
+   "description": "ASN.1 schema for X.509 attribute certificates defined in RFC 5755.",
+   "authors": [
+    {
+     "name": "PeculiarVentures, LLC"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/@peculiar/asn1-x509-attr/-/asn1-x509-attr-2.11.1.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "9fb44a16b6d3cedf29181959f749262849f5aac2d34f2c3b96bbc730ad31b00e36910ba03e4fc65d8a4d6c4725ec3924755b14fe89dee545fb2903dfc4b8fcbd"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/x509-attr#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/PeculiarVentures/asn1-schema.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "asn1-pkcs8",
    "version": "2.11.1",
    "purl": "pkg:npm/%40peculiar/asn1-pkcs8@2.11.1",
@@ -6023,47 +6064,6 @@
     {
      "type": "website",
      "url": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/pfx#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/PeculiarVentures/asn1-schema.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "asn1-x509-attr",
-   "version": "2.11.1",
-   "purl": "pkg:npm/%40peculiar/asn1-x509-attr@2.11.1",
-   "bom-ref": "pkg:npm/%40peculiar/asn1-x509-attr@2.11.1",
-   "group": "@peculiar",
-   "description": "ASN.1 schema for X.509 attribute certificates defined in RFC 5755.",
-   "authors": [
-    {
-     "name": "PeculiarVentures, LLC"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/@peculiar/asn1-x509-attr/-/asn1-x509-attr-2.11.1.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "9fb44a16b6d3cedf29181959f749262849f5aac2d34f2c3b96bbc730ad31b00e36910ba03e4fc65d8a4d6c4725ec3924755b14fe89dee545fb2903dfc4b8fcbd"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/x509-attr#readme"
     },
     {
      "type": "vcs",
@@ -6193,46 +6193,6 @@
   },
   {
    "type": "library",
-   "name": "lodash.flatten",
-   "version": "4.4.0",
-   "purl": "pkg:npm/lodash.flatten@4.4.0",
-   "bom-ref": "pkg:npm/lodash.flatten@4.4.0",
-   "description": "The lodash method `_.flatten` exported as a module.",
-   "authors": [
-    {
-     "name": "John-David Dalton"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/lodash.flatten/-/lodash.flatten-4.4.0.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "0b93766770e09e72abd0b3a9bff84a0a029d6fb659c1a7c8aec7acbdeea59b3bd921165119a67f97a43cfb65bb35a4fe6703b77c59520b30b3ac30857497d9e2"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://lodash.com/"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/lodash/lodash.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "lodash.difference",
    "version": "4.5.0",
    "purl": "pkg:npm/lodash.difference@4.5.0",
@@ -6273,11 +6233,11 @@
   },
   {
    "type": "library",
-   "name": "lodash.isplainobject",
-   "version": "4.0.6",
-   "purl": "pkg:npm/lodash.isplainobject@4.0.6",
-   "bom-ref": "pkg:npm/lodash.isplainobject@4.0.6",
-   "description": "The lodash method `_.isPlainObject` exported as a module.",
+   "name": "lodash.flatten",
+   "version": "4.4.0",
+   "purl": "pkg:npm/lodash.flatten@4.4.0",
+   "bom-ref": "pkg:npm/lodash.flatten@4.4.0",
+   "description": "The lodash method `_.flatten` exported as a module.",
    "authors": [
     {
      "name": "John-David Dalton"
@@ -6293,11 +6253,11 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/lodash.isplainobject/-/lodash.isplainobject-4.0.6.tgz",
+     "url": "https://registry.npmjs.org/lodash.flatten/-/lodash.flatten-4.4.0.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "a125f3696ca908c1e43c2dcdbc111a3c77f42ac0399af3eb38f810583b1b83c9fba2b676f743340660bf8e0459e2f709e834c0863aec49881db16fc5f8c14e04"
+       "content": "0b93766770e09e72abd0b3a9bff84a0a029d6fb659c1a7c8aec7acbdeea59b3bd921165119a67f97a43cfb65bb35a4fe6703b77c59520b30b3ac30857497d9e2"
       }
      ]
     },
@@ -6338,6 +6298,46 @@
       {
        "alg": "SHA-512",
        "content": "738a41d82746ac676330a60b03e5e24433bb6343d141b9bf1b383ca8c8fe407fa91550284e9e6c0693b4a1d2f7163a0f0868caf7aa7aaac3fec90a222e838173"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://lodash.com/"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/lodash/lodash.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "lodash.isplainobject",
+   "version": "4.0.6",
+   "purl": "pkg:npm/lodash.isplainobject@4.0.6",
+   "bom-ref": "pkg:npm/lodash.isplainobject@4.0.6",
+   "description": "The lodash method `_.isPlainObject` exported as a module.",
+   "authors": [
+    {
+     "name": "John-David Dalton"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/lodash.isplainobject/-/lodash.isplainobject-4.0.6.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "a125f3696ca908c1e43c2dcdbc111a3c77f42ac0399af3eb38f810583b1b83c9fba2b676f743340660bf8e0459e2f709e834c0863aec49881db16fc5f8c14e04"
       }
      ]
     },
@@ -6433,6 +6433,121 @@
   },
   {
    "type": "library",
+   "name": "end-of-stream",
+   "version": "1.4.5",
+   "purl": "pkg:npm/end-of-stream@1.4.5",
+   "bom-ref": "pkg:npm/end-of-stream@1.4.5",
+   "description": "Call a callback when a readable/writable/duplex stream has completed or failed.",
+   "authors": [
+    {
+     "name": "Mathias Buus"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/end-of-stream/-/end-of-stream-1.4.5.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "a2810673a1cfdbac57abf37e18218e4f424a08b0c6aead9b41466b43b832ac989900d27ff180d3c53a5005718c9fe59b2105cd569c96ca69bb2985480909f23a"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/mafintosh/end-of-stream"
+    },
+    {
+     "type": "vcs",
+     "url": "git://github.com/mafintosh/end-of-stream.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "bl",
+   "version": "4.1.0",
+   "purl": "pkg:npm/bl@4.1.0",
+   "bom-ref": "pkg:npm/bl@4.1.0",
+   "description": "Buffer List: collect buffers and access with a standard readable Buffer interface, streamable too!",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/bl/-/bl-4.1.0.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "d56d3b70cf604ba0dc2e97ab65f1528fe6d62ed68f1923875a13e21b35e6bd525b44b746f36b07fca9fc12d5b556a595039e0029fda1e64e416e721bc05de1eb"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/rvagg/bl"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/rvagg/bl.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "fs-constants",
+   "version": "1.0.0",
+   "purl": "pkg:npm/fs-constants@1.0.0",
+   "bom-ref": "pkg:npm/fs-constants@1.0.0",
+   "description": "Require constants across node and the browser",
+   "authors": [
+    {
+     "name": "Mathias Buus"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/fs-constants/-/fs-constants-1.0.0.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "cba380c284887fb1728cc22ff78bbe6f9add85e6448f347adc64f26499b9aa1e018bed988302c2708fdf3c56642f93d28b13ade9934a9bec3e1dfa7f05c8b0a3"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/mafintosh/fs-constants"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/mafintosh/fs-constants.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "archiver-utils",
    "version": "3.0.4",
    "purl": "pkg:npm/archiver-utils@3.0.4",
@@ -6513,121 +6628,6 @@
   },
   {
    "type": "library",
-   "name": "bl",
-   "version": "4.1.0",
-   "purl": "pkg:npm/bl@4.1.0",
-   "bom-ref": "pkg:npm/bl@4.1.0",
-   "description": "Buffer List: collect buffers and access with a standard readable Buffer interface, streamable too!",
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/bl/-/bl-4.1.0.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "d56d3b70cf604ba0dc2e97ab65f1528fe6d62ed68f1923875a13e21b35e6bd525b44b746f36b07fca9fc12d5b556a595039e0029fda1e64e416e721bc05de1eb"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/rvagg/bl"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/rvagg/bl.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "end-of-stream",
-   "version": "1.4.5",
-   "purl": "pkg:npm/end-of-stream@1.4.5",
-   "bom-ref": "pkg:npm/end-of-stream@1.4.5",
-   "description": "Call a callback when a readable/writable/duplex stream has completed or failed.",
-   "authors": [
-    {
-     "name": "Mathias Buus"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/end-of-stream/-/end-of-stream-1.4.5.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "a2810673a1cfdbac57abf37e18218e4f424a08b0c6aead9b41466b43b832ac989900d27ff180d3c53a5005718c9fe59b2105cd569c96ca69bb2985480909f23a"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/mafintosh/end-of-stream"
-    },
-    {
-     "type": "vcs",
-     "url": "git://github.com/mafintosh/end-of-stream.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "fs-constants",
-   "version": "1.0.0",
-   "purl": "pkg:npm/fs-constants@1.0.0",
-   "bom-ref": "pkg:npm/fs-constants@1.0.0",
-   "description": "Require constants across node and the browser",
-   "authors": [
-    {
-     "name": "Mathias Buus"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/fs-constants/-/fs-constants-1.0.0.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "cba380c284887fb1728cc22ff78bbe6f9add85e6448f347adc64f26499b9aa1e018bed988302c2708fdf3c56642f93d28b13ade9934a9bec3e1dfa7f05c8b0a3"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/mafintosh/fs-constants"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/mafintosh/fs-constants.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "lodash.escaperegexp",
    "version": "4.1.2",
    "purl": "pkg:npm/lodash.escaperegexp@4.1.2",
@@ -6653,46 +6653,6 @@
       {
        "alg": "SHA-512",
        "content": "4ccf5806fc82f38671137ae07de7f151689028b8a5b2d0fa93b3d31adeb07dbb5717c8b12092ce2f7558c95ff3f9988f2ec57102c280155c1695679bd98f18cb"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://lodash.com/"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/lodash/lodash.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "lodash.isboolean",
-   "version": "3.0.3",
-   "purl": "pkg:npm/lodash.isboolean@3.0.3",
-   "bom-ref": "pkg:npm/lodash.isboolean@3.0.3",
-   "description": "The lodash method `_.isBoolean` exported as a module.",
-   "authors": [
-    {
-     "name": "John-David Dalton"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/lodash.isboolean/-/lodash.isboolean-3.0.3.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "073e66ba9cb64956cf1d4441f7c540730f9a1e1e2f455e483cd8482d40ac3b3466b13992435ee322eaa8a407a7b56a1e864b7119df5efe16c85eaf7cd3fd5026"
       }
      ]
     },
@@ -6739,6 +6699,46 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "lodash.isboolean",
+   "version": "3.0.3",
+   "purl": "pkg:npm/lodash.isboolean@3.0.3",
+   "bom-ref": "pkg:npm/lodash.isboolean@3.0.3",
+   "description": "The lodash method `_.isBoolean` exported as a module.",
+   "authors": [
+    {
+     "name": "John-David Dalton"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/lodash.isboolean/-/lodash.isboolean-3.0.3.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "073e66ba9cb64956cf1d4441f7c540730f9a1e1e2f455e483cd8482d40ac3b3466b13992435ee322eaa8a407a7b56a1e864b7119df5efe16c85eaf7cd3fd5026"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://lodash.com/"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/lodash/lodash.git"
     }
    ]
   },
@@ -6944,14 +6944,14 @@
   },
   {
    "type": "library",
-   "name": "isarray",
-   "version": "1.0.0",
-   "purl": "pkg:npm/isarray@1.0.0",
-   "bom-ref": "pkg:npm/isarray@1.0.0",
-   "description": "Array#isArray for older browsers",
+   "name": "lodash.uniq",
+   "version": "4.5.0",
+   "purl": "pkg:npm/lodash.uniq@4.5.0",
+   "bom-ref": "pkg:npm/lodash.uniq@4.5.0",
+   "description": "The lodash method `_.uniq` exported as a module.",
    "authors": [
     {
-     "name": "Julian Gruber"
+     "name": "John-David Dalton"
     }
    ],
    "licenses": [
@@ -6964,21 +6964,21 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/isarray/-/isarray-1.0.0.tgz",
+     "url": "https://registry.npmjs.org/lodash.uniq/-/lodash.uniq-4.5.0.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "54b82121634ce842d0ce8ef3c26720d0d99357258a623bc878cf37ca3a74c110d39949eb33aefc7d06dc281a3a9f6089105d2cce81bfff2b60f932a56bcf402d"
+       "content": "c5f05a5d077daf277d765483be7bc8d25bf17cb2656006735e89946332cab5478e42f38fe698aa016b86b6b8567aa6972bd861a0cfe2c89739015f977ec5f71d"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://github.com/juliangruber/isarray"
+     "url": "https://lodash.com/"
     },
     {
      "type": "vcs",
-     "url": "git://github.com/juliangruber/isarray.git"
+     "url": "git+https://github.com/lodash/lodash.git"
     }
    ]
   },
@@ -7024,14 +7024,14 @@
   },
   {
    "type": "library",
-   "name": "lodash.uniq",
-   "version": "4.5.0",
-   "purl": "pkg:npm/lodash.uniq@4.5.0",
-   "bom-ref": "pkg:npm/lodash.uniq@4.5.0",
-   "description": "The lodash method `_.uniq` exported as a module.",
+   "name": "isarray",
+   "version": "1.0.0",
+   "purl": "pkg:npm/isarray@1.0.0",
+   "bom-ref": "pkg:npm/isarray@1.0.0",
+   "description": "Array#isArray for older browsers",
    "authors": [
     {
-     "name": "John-David Dalton"
+     "name": "Julian Gruber"
     }
    ],
    "licenses": [
@@ -7044,21 +7044,21 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/lodash.uniq/-/lodash.uniq-4.5.0.tgz",
+     "url": "https://registry.npmjs.org/isarray/-/isarray-1.0.0.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "c5f05a5d077daf277d765483be7bc8d25bf17cb2656006735e89946332cab5478e42f38fe698aa016b86b6b8567aa6972bd861a0cfe2c89739015f977ec5f71d"
+       "content": "54b82121634ce842d0ce8ef3c26720d0d99357258a623bc878cf37ca3a74c110d39949eb33aefc7d06dc281a3a9f6089105d2cce81bfff2b60f932a56bcf402d"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://lodash.com/"
+     "url": "https://github.com/juliangruber/isarray"
     },
     {
      "type": "vcs",
-     "url": "git+https://github.com/lodash/lodash.git"
+     "url": "git://github.com/juliangruber/isarray.git"
     }
    ]
   },
@@ -7139,6 +7139,41 @@
   },
   {
    "type": "library",
+   "name": "string_decoder",
+   "version": "1.1.1",
+   "purl": "pkg:npm/string_decoder@1.1.1",
+   "bom-ref": "pkg:npm/string_decoder@1.1.1",
+   "description": "The string_decoder module from Node core",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/string_decoder/-/string_decoder-1.1.1.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "9ff4a19ef0e2e851db6d57ef8aba3e5a88e2173bfeb3c30f30705ccd578f7d4a4324bc282d3d21b759786300426e2f29240bde104767907c8fc933ff9b345fc2"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/nodejs/string_decoder"
+    },
+    {
+     "type": "vcs",
+     "url": "git://github.com/nodejs/string_decoder.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "jsonfile",
    "version": "6.2.1",
    "purl": "pkg:npm/jsonfile@6.2.1",
@@ -7179,11 +7214,11 @@
   },
   {
    "type": "library",
-   "name": "string_decoder",
-   "version": "1.1.1",
-   "purl": "pkg:npm/string_decoder@1.1.1",
-   "bom-ref": "pkg:npm/string_decoder@1.1.1",
-   "description": "The string_decoder module from Node core",
+   "name": "immediate",
+   "version": "3.0.6",
+   "purl": "pkg:npm/immediate@3.0.6",
+   "bom-ref": "pkg:npm/immediate@3.0.6",
+   "description": "A cross browser microtask library",
    "licenses": [
     {
      "license": {
@@ -7194,21 +7229,21 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/string_decoder/-/string_decoder-1.1.1.tgz",
+     "url": "https://registry.npmjs.org/immediate/-/immediate-3.0.6.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "9ff4a19ef0e2e851db6d57ef8aba3e5a88e2173bfeb3c30f30705ccd578f7d4a4324bc282d3d21b759786300426e2f29240bde104767907c8fc933ff9b345fc2"
+       "content": "5d7385b72a838cd0c043155f631b85ee0f4897f21b5a69a5420d8c60a387f04c484f5aa0eb1738cf24b71da10401382cd5bb5fcf1ab5e5c894898ee08d25d119"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://github.com/nodejs/string_decoder"
+     "url": "https://github.com/calvinmetcalf/immediate#readme"
     },
     {
      "type": "vcs",
-     "url": "git://github.com/nodejs/string_decoder.git"
+     "url": "git://github.com/calvinmetcalf/immediate.git"
     }
    ]
   },
@@ -7254,41 +7289,6 @@
   },
   {
    "type": "library",
-   "name": "immediate",
-   "version": "3.0.6",
-   "purl": "pkg:npm/immediate@3.0.6",
-   "bom-ref": "pkg:npm/immediate@3.0.6",
-   "description": "A cross browser microtask library",
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/immediate/-/immediate-3.0.6.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "5d7385b72a838cd0c043155f631b85ee0f4897f21b5a69a5420d8c60a387f04c484f5aa0eb1738cf24b71da10401382cd5bb5fcf1ab5e5c894898ee08d25d119"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/calvinmetcalf/immediate#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git://github.com/calvinmetcalf/immediate.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "fast-uri",
    "version": "3.1.9",
    "purl": "pkg:npm/fast-uri@3.1.9",
@@ -7329,41 +7329,6 @@
   },
   {
    "type": "library",
-   "name": "undici-types",
-   "version": "6.21.0",
-   "purl": "pkg:npm/undici-types@6.21.0",
-   "bom-ref": "pkg:npm/undici-types@6.21.0",
-   "description": "A stand-alone types package for Undici",
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/undici-types/-/undici-types-6.21.0.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "8b00d9aa0d10006ae0f516afe47e27d0ceb87379a4479f5c27ac10a7eec2e2723482c984c5a79d6982cd3b8e1e4f802d041c236d38863cc96dd8c7744fd1fd25"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://undici.nodejs.org"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/nodejs/undici.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "json-schema-traverse",
    "version": "1.0.0",
    "purl": "pkg:npm/json-schema-traverse@1.0.0",
@@ -7399,6 +7364,46 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/epoberezkin/json-schema-traverse.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "require-from-string",
+   "version": "2.0.2",
+   "purl": "pkg:npm/require-from-string@2.0.2",
+   "bom-ref": "pkg:npm/require-from-string@2.0.2",
+   "description": "Require module from string",
+   "authors": [
+    {
+     "name": "Vsevolod Strukchinsky"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "5dfd2759ee91b1ece214cbbe029f5b8a251b9a996ae92f7fa7eef0ed85cffc904786b5030d48706bebc0372b9bbaa7d9593bde53ffc36151ac0c6ed128bfef13"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/floatdrop/require-from-string#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/floatdrop/require-from-string.git"
     }
    ]
   },
@@ -7484,14 +7489,14 @@
   },
   {
    "type": "library",
-   "name": "require-from-string",
-   "version": "2.0.2",
-   "purl": "pkg:npm/require-from-string@2.0.2",
-   "bom-ref": "pkg:npm/require-from-string@2.0.2",
-   "description": "Require module from string",
+   "name": "fast-decode-uri-component",
+   "version": "1.0.1",
+   "purl": "pkg:npm/fast-decode-uri-component@1.0.1",
+   "bom-ref": "pkg:npm/fast-decode-uri-component@1.0.1",
+   "description": "Fast and safe decodeURIComponent",
    "authors": [
     {
-     "name": "Vsevolod Strukchinsky"
+     "name": "Tomas Della Vedova - @delvedor"
     }
    ],
    "licenses": [
@@ -7504,21 +7509,21 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz",
+     "url": "https://registry.npmjs.org/fast-decode-uri-component/-/fast-decode-uri-component-1.0.1.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "5dfd2759ee91b1ece214cbbe029f5b8a251b9a996ae92f7fa7eef0ed85cffc904786b5030d48706bebc0372b9bbaa7d9593bde53ffc36151ac0c6ed128bfef13"
+       "content": "58a80a5a0e5e531bd1646c16f05bdf6da1fb0174a1d9c2fede3e5f306cd4302c56049ddd5776bb5b3f32d9ffee4347b707a5a6a1d0f7a12e788d343d1d54c822"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://github.com/floatdrop/require-from-string#readme"
+     "url": "https://github.com/delvedor/fast-decode-uri-component#readme"
     },
     {
      "type": "vcs",
-     "url": "git+https://github.com/floatdrop/require-from-string.git"
+     "url": "git+https://github.com/delvedor/fast-decode-uri-component.git"
     }
    ]
   },
@@ -7564,16 +7569,11 @@
   },
   {
    "type": "library",
-   "name": "fast-decode-uri-component",
-   "version": "1.0.1",
-   "purl": "pkg:npm/fast-decode-uri-component@1.0.1",
-   "bom-ref": "pkg:npm/fast-decode-uri-component@1.0.1",
-   "description": "Fast and safe decodeURIComponent",
-   "authors": [
-    {
-     "name": "Tomas Della Vedova - @delvedor"
-    }
-   ],
+   "name": "undici-types",
+   "version": "6.21.0",
+   "purl": "pkg:npm/undici-types@6.21.0",
+   "bom-ref": "pkg:npm/undici-types@6.21.0",
+   "description": "A stand-alone types package for Undici",
    "licenses": [
     {
      "license": {
@@ -7584,96 +7584,21 @@
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/fast-decode-uri-component/-/fast-decode-uri-component-1.0.1.tgz",
+     "url": "https://registry.npmjs.org/undici-types/-/undici-types-6.21.0.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "58a80a5a0e5e531bd1646c16f05bdf6da1fb0174a1d9c2fede3e5f306cd4302c56049ddd5776bb5b3f32d9ffee4347b707a5a6a1d0f7a12e788d343d1d54c822"
+       "content": "8b00d9aa0d10006ae0f516afe47e27d0ceb87379a4479f5c27ac10a7eec2e2723482c984c5a79d6982cd3b8e1e4f802d041c236d38863cc96dd8c7744fd1fd25"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://github.com/delvedor/fast-decode-uri-component#readme"
+     "url": "https://undici.nodejs.org"
     },
     {
      "type": "vcs",
-     "url": "git+https://github.com/delvedor/fast-decode-uri-component.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "ecdsa-sig-formatter",
-   "version": "1.0.11",
-   "purl": "pkg:npm/ecdsa-sig-formatter@1.0.11",
-   "bom-ref": "pkg:npm/ecdsa-sig-formatter@1.0.11",
-   "description": "Translate ECDSA signatures between ASN.1/DER and JOSE-style concatenation",
-   "authors": [
-    {
-     "name": "D2L Corporation"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "Apache-2.0"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/ecdsa-sig-formatter/-/ecdsa-sig-formatter-1.0.11.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "9da825dd162b6cdbfa91091e248a6de8d259cbcb702c1ff6bedcfac8df59e2f44a1cde3f41924811baa88402d283029d9e4b2e63793901d769e6583cb15a1571"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/Brightspace/node-ecdsa-sig-formatter#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+ssh://git@github.com/Brightspace/node-ecdsa-sig-formatter.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "ms",
-   "version": "2.1.3",
-   "purl": "pkg:npm/ms@2.1.3",
-   "bom-ref": "pkg:npm/ms@2.1.3",
-   "description": "Tiny millisecond conversion utility",
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "e85973b9b4cb646dc9d9afcd542025784863ceae68c601f268253dc985ef70bb2fa1568726afece715c8ebf5d73fab73ed1f7100eb479d23bfb57b45dd645394"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/vercel/ms#readme"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/vercel/ms.git"
+     "url": "git+https://github.com/nodejs/undici.git"
     }
    ]
   },
@@ -7719,6 +7644,41 @@
   },
   {
    "type": "library",
+   "name": "ms",
+   "version": "2.1.3",
+   "purl": "pkg:npm/ms@2.1.3",
+   "bom-ref": "pkg:npm/ms@2.1.3",
+   "description": "Tiny millisecond conversion utility",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "e85973b9b4cb646dc9d9afcd542025784863ceae68c601f268253dc985ef70bb2fa1568726afece715c8ebf5d73fab73ed1f7100eb479d23bfb57b45dd645394"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/vercel/ms#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+https://github.com/vercel/ms.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "buffer-equal-constant-time",
    "version": "1.0.1",
    "purl": "pkg:npm/buffer-equal-constant-time@1.0.1",
@@ -7759,6 +7719,46 @@
   },
   {
    "type": "library",
+   "name": "ecdsa-sig-formatter",
+   "version": "1.0.11",
+   "purl": "pkg:npm/ecdsa-sig-formatter@1.0.11",
+   "bom-ref": "pkg:npm/ecdsa-sig-formatter@1.0.11",
+   "description": "Translate ECDSA signatures between ASN.1/DER and JOSE-style concatenation",
+   "authors": [
+    {
+     "name": "D2L Corporation"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/ecdsa-sig-formatter/-/ecdsa-sig-formatter-1.0.11.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "9da825dd162b6cdbfa91091e248a6de8d259cbcb702c1ff6bedcfac8df59e2f44a1cde3f41924811baa88402d283029d9e4b2e63793901d769e6583cb15a1571"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/Brightspace/node-ecdsa-sig-formatter#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git+ssh://git@github.com/Brightspace/node-ecdsa-sig-formatter.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "minimatch",
    "version": "11.0.31",
    "purl": "pkg:npm/minimatch@11.0.31",
@@ -7794,46 +7794,6 @@
     {
      "type": "vcs",
      "url": "git+ssh://git@github.com/isaacs/minimatch.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "crc32-stream",
-   "version": "4.0.3",
-   "purl": "pkg:npm/crc32-stream@4.0.3",
-   "bom-ref": "pkg:npm/crc32-stream@4.0.3",
-   "description": "a streaming CRC32 checksumer",
-   "authors": [
-    {
-     "name": "Chris Talkington"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/crc32-stream/-/crc32-stream-4.0.3.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "353ef0d89554ec316ba0575891eabc732c31ae08cf1d691d5f5c23a514173d7e40b1ec2cded03e1a1b7a95d7503b9324ba67dfa775fb184aa4bb77a98f6b6823"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/archiverjs/node-crc32-stream"
-    },
-    {
-     "type": "vcs",
-     "url": "git+https://github.com/archiverjs/node-crc32-stream.git"
     }
    ]
   },
@@ -7919,6 +7879,46 @@
   },
   {
    "type": "library",
+   "name": "once",
+   "version": "1.4.0",
+   "purl": "pkg:npm/once@1.4.0",
+   "bom-ref": "pkg:npm/once@1.4.0",
+   "description": "Run a function exactly one time",
+   "authors": [
+    {
+     "name": "Isaac Z. Schlueter"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "ISC"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/once/-/once-1.4.0.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "94d689808fb643951140191c7042874d038f697754c67659125413658d0c15402e684a9ed44f8dcaf81dcff688c8d8ba67d3333b976fd47f27e7cfc610ba77fb"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/isaacs/once#readme"
+    },
+    {
+     "type": "vcs",
+     "url": "git://github.com/isaacs/once.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "buffer",
    "version": "5.7.1",
    "purl": "pkg:npm/buffer@5.7.1",
@@ -7959,41 +7959,81 @@
   },
   {
    "type": "library",
-   "name": "once",
-   "version": "1.4.0",
-   "purl": "pkg:npm/once@1.4.0",
-   "bom-ref": "pkg:npm/once@1.4.0",
-   "description": "Run a function exactly one time",
+   "name": "crc32-stream",
+   "version": "4.0.3",
+   "purl": "pkg:npm/crc32-stream@4.0.3",
+   "bom-ref": "pkg:npm/crc32-stream@4.0.3",
+   "description": "a streaming CRC32 checksumer",
    "authors": [
     {
-     "name": "Isaac Z. Schlueter"
+     "name": "Chris Talkington"
     }
    ],
    "licenses": [
     {
      "license": {
-      "id": "ISC"
+      "id": "MIT"
      }
     }
    ],
    "externalReferences": [
     {
      "type": "distribution",
-     "url": "https://registry.npmjs.org/once/-/once-1.4.0.tgz",
+     "url": "https://registry.npmjs.org/crc32-stream/-/crc32-stream-4.0.3.tgz",
      "hashes": [
       {
        "alg": "SHA-512",
-       "content": "94d689808fb643951140191c7042874d038f697754c67659125413658d0c15402e684a9ed44f8dcaf81dcff688c8d8ba67d3333b976fd47f27e7cfc610ba77fb"
+       "content": "353ef0d89554ec316ba0575891eabc732c31ae08cf1d691d5f5c23a514173d7e40b1ec2cded03e1a1b7a95d7503b9324ba67dfa775fb184aa4bb77a98f6b6823"
       }
      ]
     },
     {
      "type": "website",
-     "url": "https://github.com/isaacs/once#readme"
+     "url": "https://github.com/archiverjs/node-crc32-stream"
     },
     {
      "type": "vcs",
-     "url": "git://github.com/isaacs/once.git"
+     "url": "git+https://github.com/archiverjs/node-crc32-stream.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "balanced-match",
+   "version": "1.0.2",
+   "purl": "pkg:npm/balanced-match@1.0.2",
+   "bom-ref": "pkg:npm/balanced-match@1.0.2",
+   "description": "Match balanced character pairs, like \"{\" and \"}\"",
+   "authors": [
+    {
+     "name": "Julian Gruber"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/balanced-match/-/balanced-match-1.0.2.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "de849e50ed13315ebb84dd4099b5ec2b8c9aa94eed8e21e56f144364ea47d0a5bdf82797e1b440697d009f1b74b71d8cae94695b041a3f02252121098585393f"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://github.com/juliangruber/balanced-match"
+    },
+    {
+     "type": "vcs",
+     "url": "git://github.com/juliangruber/balanced-match.git"
     }
    ]
   },
@@ -8035,46 +8075,6 @@
   },
   {
    "type": "library",
-   "name": "crc-32",
-   "version": "1.2.2",
-   "purl": "pkg:npm/crc-32@1.2.2",
-   "bom-ref": "pkg:npm/crc-32@1.2.2",
-   "description": "Pure-JS CRC-32",
-   "authors": [
-    {
-     "name": "sheetjs"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "Apache-2.0"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/crc-32/-/crc-32-1.2.2.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "44e9b308aad39cec326cf709029000e960568a3db71d57c654d2aaaab669bb264e1ea2b60b01d2be91aecadfd434dbda22311df17e48146a78321f887b520725"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://sheetjs.com/"
-    },
-    {
-     "type": "vcs",
-     "url": "git://github.com/SheetJS/js-crc32.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
    "name": "brace-expansion",
    "version": "5.1.6",
    "purl": "pkg:npm/brace-expansion@5.1.6",
@@ -8105,46 +8105,6 @@
     {
      "type": "vcs",
      "url": "git+https://github.com/juliangruber/brace-expansion.git"
-    }
-   ]
-  },
-  {
-   "type": "library",
-   "name": "balanced-match",
-   "version": "1.0.2",
-   "purl": "pkg:npm/balanced-match@1.0.2",
-   "bom-ref": "pkg:npm/balanced-match@1.0.2",
-   "description": "Match balanced character pairs, like \"{\" and \"}\"",
-   "authors": [
-    {
-     "name": "Julian Gruber"
-    }
-   ],
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "externalReferences": [
-    {
-     "type": "distribution",
-     "url": "https://registry.npmjs.org/balanced-match/-/balanced-match-1.0.2.tgz",
-     "hashes": [
-      {
-       "alg": "SHA-512",
-       "content": "de849e50ed13315ebb84dd4099b5ec2b8c9aa94eed8e21e56f144364ea47d0a5bdf82797e1b440697d009f1b74b71d8cae94695b041a3f02252121098585393f"
-      }
-     ]
-    },
-    {
-     "type": "website",
-     "url": "https://github.com/juliangruber/balanced-match"
-    },
-    {
-     "type": "vcs",
-     "url": "git://github.com/juliangruber/balanced-match.git"
     }
    ]
   },
@@ -8270,6 +8230,46 @@
   },
   {
    "type": "library",
+   "name": "crc-32",
+   "version": "1.2.2",
+   "purl": "pkg:npm/crc-32@1.2.2",
+   "bom-ref": "pkg:npm/crc-32@1.2.2",
+   "description": "Pure-JS CRC-32",
+   "authors": [
+    {
+     "name": "sheetjs"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/crc-32/-/crc-32-1.2.2.tgz",
+     "hashes": [
+      {
+       "alg": "SHA-512",
+       "content": "44e9b308aad39cec326cf709029000e960568a3db71d57c654d2aaaab669bb264e1ea2b60b01d2be91aecadfd434dbda22311df17e48146a78321f887b520725"
+      }
+     ]
+    },
+    {
+     "type": "website",
+     "url": "https://sheetjs.com/"
+    },
+    {
+     "type": "vcs",
+     "url": "git://github.com/SheetJS/js-crc32.git"
+    }
+   ]
+  },
+  {
+   "type": "library",
    "name": "balanced-match",
    "version": "4.0.4",
    "purl": "pkg:npm/balanced-match@4.0.4",
@@ -8306,7 +8306,7 @@
  ],
  "dependencies": [
   {
-   "ref": "pkg:npm/aquapresence@2.40.0",
+   "ref": "pkg:npm/aquapresence@2.41.0",
    "dependsOn": [
     "pkg:npm/%40fastify/cookie@11.1.5",
     "pkg:npm/%40fastify/rate-limit@11.3.0",
@@ -8398,12 +8398,6 @@
    ]
   },
   {
-   "ref": "pkg:npm/drizzle-orm@0.45.4",
-   "dependsOn": [
-    "pkg:npm/%40types/better-sqlite3@9.6.0"
-   ]
-  },
-  {
    "ref": "pkg:npm/fastify@5.12.10",
    "dependsOn": [
     "pkg:npm/%40fastify/ajv-compiler@4.0.9",
@@ -8423,12 +8417,9 @@
    ]
   },
   {
-   "ref": "pkg:npm/pdf-lib@1.17.1",
+   "ref": "pkg:npm/drizzle-orm@0.45.4",
    "dependsOn": [
-    "pkg:npm/%40pdf-lib/standard-fonts@1.0.0",
-    "pkg:npm/%40pdf-lib/upng@1.0.1",
-    "pkg:npm/pako@1.0.11",
-    "pkg:npm/tslib@1.14.1"
+    "pkg:npm/%40types/better-sqlite3@9.6.0"
    ]
   },
   {
@@ -8452,6 +8443,19 @@
    ]
   },
   {
+   "ref": "pkg:npm/pdf-lib@1.17.1",
+   "dependsOn": [
+    "pkg:npm/%40pdf-lib/standard-fonts@1.0.0",
+    "pkg:npm/%40pdf-lib/upng@1.0.1",
+    "pkg:npm/pako@1.0.11",
+    "pkg:npm/tslib@1.14.1"
+   ]
+  },
+  {
+   "ref": "pkg:npm/qrcode.react@4.2.0",
+   "dependsOn": []
+  },
+  {
    "ref": "pkg:npm/dexie@4.4.7",
    "dependsOn": []
   },
@@ -8460,13 +8464,20 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/qrcode.react@4.2.0",
+   "ref": "pkg:npm/react@19.3.1",
    "dependsOn": []
   },
   {
    "ref": "pkg:npm/react-dom@19.3.1",
    "dependsOn": [
     "pkg:npm/scheduler@0.28.0"
+   ]
+  },
+  {
+   "ref": "pkg:npm/workbox-window@7.4.1",
+   "dependsOn": [
+    "pkg:npm/%40types/trusted-types@2.0.7",
+    "pkg:npm/workbox-core@7.4.1"
    ]
   },
   {
@@ -8478,30 +8489,7 @@
    ]
   },
   {
-   "ref": "pkg:npm/react@19.3.1",
-   "dependsOn": []
-  },
-  {
    "ref": "pkg:npm/%40lukeed/ms@2.0.2",
-   "dependsOn": []
-  },
-  {
-   "ref": "pkg:npm/workbox-window@7.4.1",
-   "dependsOn": [
-    "pkg:npm/%40types/trusted-types@2.0.7",
-    "pkg:npm/workbox-core@7.4.1"
-   ]
-  },
-  {
-   "ref": "pkg:npm/fastify-plugin@6.0.1",
-   "dependsOn": []
-  },
-  {
-   "ref": "pkg:npm/toad-cache@3.7.4",
-   "dependsOn": []
-  },
-  {
-   "ref": "pkg:npm/cookie@2.0.2",
    "dependsOn": []
   },
   {
@@ -8509,15 +8497,27 @@
    "dependsOn": []
   },
   {
+   "ref": "pkg:npm/toad-cache@3.7.4",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/fastify-plugin@6.0.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/cookie@2.0.2",
+   "dependsOn": []
+  },
+  {
    "ref": "pkg:npm/%40node-rs/argon2-android-arm-eabi@2.2.2",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/%40node-rs/argon2-darwin-arm64@2.2.2",
+   "ref": "pkg:npm/%40node-rs/argon2-android-arm64@2.2.2",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/%40node-rs/argon2-android-arm64@2.2.2",
+   "ref": "pkg:npm/%40node-rs/argon2-darwin-arm64@2.2.2",
    "dependsOn": []
   },
   {
@@ -8553,11 +8553,11 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/%40node-rs/argon2-win32-ia32-msvc@2.2.2",
+   "ref": "pkg:npm/%40node-rs/argon2-win32-x64-msvc@2.2.2",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/%40node-rs/argon2-win32-x64-msvc@2.2.2",
+   "ref": "pkg:npm/%40node-rs/argon2-win32-ia32-msvc@2.2.2",
    "dependsOn": []
   },
   {
@@ -8576,11 +8576,11 @@
    ]
   },
   {
-   "ref": "pkg:npm/%40peculiar/asn1-rsa@2.11.1",
+   "ref": "pkg:npm/%40peculiar/asn1-ecc@2.11.1",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/%40peculiar/asn1-ecc@2.11.1",
+   "ref": "pkg:npm/%40peculiar/asn1-rsa@2.11.1",
    "dependsOn": []
   },
   {
@@ -8590,18 +8590,14 @@
    ]
   },
   {
-   "ref": "pkg:npm/%40peculiar/asn1-x509-post-quantum@2.11.1",
-   "dependsOn": [
-    "pkg:npm/%40peculiar/asn1-asym-key@2.11.1"
-   ]
-  },
-  {
    "ref": "pkg:npm/%40peculiar/asn1-x509@2.11.1",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/reflect-metadata@0.2.2",
-   "dependsOn": []
+   "ref": "pkg:npm/%40peculiar/asn1-x509-post-quantum@2.11.1",
+   "dependsOn": [
+    "pkg:npm/%40peculiar/asn1-asym-key@2.11.1"
+   ]
   },
   {
    "ref": "pkg:npm/%40peculiar/x509@2.2.0",
@@ -8612,6 +8608,10 @@
     "pkg:npm/pvtsutils@1.3.6",
     "pkg:npm/tsyringe@4.10.0"
    ]
+  },
+  {
+   "ref": "pkg:npm/reflect-metadata@0.2.2",
+   "dependsOn": []
   },
   {
    "ref": "pkg:npm/archiver@5.3.2",
@@ -8662,10 +8662,6 @@
    ]
   },
   {
-   "ref": "pkg:npm/tmp@0.2.7",
-   "dependsOn": []
-  },
-  {
    "ref": "pkg:npm/unzipper@0.12.5",
    "dependsOn": [
     "pkg:npm/bluebird@3.7.2",
@@ -8676,14 +8672,12 @@
    ]
   },
   {
-   "ref": "pkg:npm/uuid@11.1.1",
+   "ref": "pkg:npm/tmp@0.2.7",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/%40types/better-sqlite3@9.6.0",
-   "dependsOn": [
-    "pkg:npm/%40types/node@22.20.8"
-   ]
+   "ref": "pkg:npm/uuid@11.1.1",
+   "dependsOn": []
   },
   {
    "ref": "pkg:npm/%40fastify/ajv-compiler@4.0.9",
@@ -8698,6 +8692,13 @@
    "dependsOn": []
   },
   {
+   "ref": "pkg:npm/%40fastify/proxy-addr@5.1.3",
+   "dependsOn": [
+    "pkg:npm/%40fastify/forwarded@3.1.2",
+    "pkg:npm/ipaddr.js@2.5.0"
+   ]
+  },
+  {
    "ref": "pkg:npm/%40fastify/fast-json-stringify-compiler@5.2.0",
    "dependsOn": []
   },
@@ -8706,23 +8707,16 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/%40fastify/proxy-addr@5.1.3",
+   "ref": "pkg:npm/fast-json-stringify@7.4.1",
    "dependsOn": [
-    "pkg:npm/%40fastify/forwarded@3.1.2",
-    "pkg:npm/ipaddr.js@2.5.0"
+    "pkg:npm/%40fastify/merge-json-schemas@0.2.2",
+    "pkg:npm/json-schema-ref-resolver@3.0.1"
    ]
   },
   {
    "ref": "pkg:npm/avvio@9.3.1",
    "dependsOn": [
     "pkg:npm/fastq@1.20.5"
-   ]
-  },
-  {
-   "ref": "pkg:npm/fast-json-stringify@7.4.1",
-   "dependsOn": [
-    "pkg:npm/%40fastify/merge-json-schemas@0.2.2",
-    "pkg:npm/json-schema-ref-resolver@3.0.1"
    ]
   },
   {
@@ -8734,11 +8728,8 @@
    ]
   },
   {
-   "ref": "pkg:npm/light-my-request@6.8.4",
-   "dependsOn": [
-    "pkg:npm/%40fastify/deepmerge@3.2.4",
-    "pkg:npm/set-cookie-parser@4.1.0"
-   ]
+   "ref": "pkg:npm/process-warning@5.1.1",
+   "dependsOn": []
   },
   {
    "ref": "pkg:npm/pino@10.4.0",
@@ -8756,8 +8747,11 @@
    ]
   },
   {
-   "ref": "pkg:npm/process-warning@5.1.1",
-   "dependsOn": []
+   "ref": "pkg:npm/light-my-request@6.8.4",
+   "dependsOn": [
+    "pkg:npm/%40fastify/deepmerge@3.2.4",
+    "pkg:npm/set-cookie-parser@4.1.0"
+   ]
   },
   {
    "ref": "pkg:npm/rfdc@1.4.1",
@@ -8772,19 +8766,13 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/%40pdf-lib/upng@1.0.1",
-   "dependsOn": []
+   "ref": "pkg:npm/%40types/better-sqlite3@9.6.0",
+   "dependsOn": [
+    "pkg:npm/%40types/node@22.20.8"
+   ]
   },
   {
-   "ref": "pkg:npm/%40pdf-lib/standard-fonts@1.0.0",
-   "dependsOn": []
-  },
-  {
-   "ref": "pkg:npm/pako@1.0.11",
-   "dependsOn": []
-  },
-  {
-   "ref": "pkg:npm/tslib@1.14.1",
+   "ref": "pkg:npm/http_ece@1.2.1",
    "dependsOn": []
   },
   {
@@ -8796,22 +8784,18 @@
    ]
   },
   {
-   "ref": "pkg:npm/http_ece@1.2.1",
-   "dependsOn": []
+   "ref": "pkg:npm/https-proxy-agent@9.1.0",
+   "dependsOn": [
+    "pkg:npm/agent-base@9.0.0",
+    "pkg:npm/debug@4.4.3",
+    "pkg:npm/proxy-agent-negotiate@1.1.0"
+   ]
   },
   {
    "ref": "pkg:npm/jws@4.0.1",
    "dependsOn": [
     "pkg:npm/jwa@2.0.1",
     "pkg:npm/safe-buffer@5.2.1"
-   ]
-  },
-  {
-   "ref": "pkg:npm/https-proxy-agent@9.1.0",
-   "dependsOn": [
-    "pkg:npm/agent-base@9.0.0",
-    "pkg:npm/debug@4.4.3",
-    "pkg:npm/proxy-agent-negotiate@1.1.0"
    ]
   },
   {
@@ -8825,11 +8809,31 @@
    ]
   },
   {
+   "ref": "pkg:npm/%40pdf-lib/standard-fonts@1.0.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/pako@1.0.11",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/%40pdf-lib/upng@1.0.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/tslib@1.14.1",
+   "dependsOn": []
+  },
+  {
    "ref": "pkg:npm/scheduler@0.28.0",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/%40types/react-dom@19.3.0",
+   "ref": "pkg:npm/workbox-core@7.4.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/%40types/trusted-types@2.0.7",
    "dependsOn": []
   },
   {
@@ -8837,11 +8841,7 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/cookie-es@3.1.1",
-   "dependsOn": []
-  },
-  {
-   "ref": "pkg:npm/workbox-core@7.4.1",
+   "ref": "pkg:npm/%40types/react-dom@19.3.0",
    "dependsOn": []
   },
   {
@@ -8851,11 +8851,21 @@
    ]
   },
   {
-   "ref": "pkg:npm/%40types/trusted-types@2.0.7",
+   "ref": "pkg:npm/cookie-es@3.1.1",
    "dependsOn": []
   },
   {
    "ref": "pkg:npm/tslib@2.9.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/%40peculiar/asn1-cms@2.11.1",
+   "dependsOn": [
+    "pkg:npm/%40peculiar/asn1-x509-attr@2.11.1"
+   ]
+  },
+  {
+   "ref": "pkg:npm/%40peculiar/utils@2.0.3",
    "dependsOn": []
   },
   {
@@ -8865,18 +8875,8 @@
    ]
   },
   {
-   "ref": "pkg:npm/%40peculiar/utils@2.0.3",
-   "dependsOn": []
-  },
-  {
    "ref": "pkg:npm/%40peculiar/asn1-csr@2.11.1",
    "dependsOn": []
-  },
-  {
-   "ref": "pkg:npm/%40peculiar/asn1-cms@2.11.1",
-   "dependsOn": [
-    "pkg:npm/%40peculiar/asn1-x509-attr@2.11.1"
-   ]
   },
   {
    "ref": "pkg:npm/%40peculiar/asn1-pkcs9@2.11.1",
@@ -8920,18 +8920,18 @@
    ]
   },
   {
-   "ref": "pkg:npm/zip-stream@4.1.1",
-   "dependsOn": [
-    "pkg:npm/archiver-utils@3.0.4",
-    "pkg:npm/compress-commons@4.1.2"
-   ]
-  },
-  {
    "ref": "pkg:npm/tar-stream@2.2.0",
    "dependsOn": [
     "pkg:npm/bl@4.1.0",
     "pkg:npm/end-of-stream@1.4.5",
     "pkg:npm/fs-constants@1.0.0"
+   ]
+  },
+  {
+   "ref": "pkg:npm/zip-stream@4.1.1",
+   "dependsOn": [
+    "pkg:npm/archiver-utils@3.0.4",
+    "pkg:npm/compress-commons@4.1.2"
    ]
   },
   {
@@ -8946,10 +8946,6 @@
    ]
   },
   {
-   "ref": "pkg:npm/string_decoder@1.4.0",
-   "dependsOn": []
-  },
-  {
    "ref": "pkg:npm/%40fast-csv/parse@4.3.6",
    "dependsOn": [
     "pkg:npm/lodash.groupby@4.6.0",
@@ -8959,6 +8955,10 @@
   },
   {
    "ref": "pkg:npm/inherits@2.0.4",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/string_decoder@1.4.0",
    "dependsOn": []
   },
   {
@@ -8980,21 +8980,17 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/xmlchars@2.2.0",
-   "dependsOn": []
-  },
-  {
    "ref": "pkg:npm/lie@3.3.0",
    "dependsOn": [
     "pkg:npm/immediate@3.0.6"
    ]
   },
   {
-   "ref": "pkg:npm/bluebird@3.7.2",
+   "ref": "pkg:npm/duplexer2@0.1.4",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/duplexer2@0.1.4",
+   "ref": "pkg:npm/bluebird@3.7.2",
    "dependsOn": []
   },
   {
@@ -9009,14 +9005,12 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/node-int64@0.4.0",
+   "ref": "pkg:npm/xmlchars@2.2.0",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/%40types/node@22.20.8",
-   "dependsOn": [
-    "pkg:npm/undici-types@6.21.0"
-   ]
+   "ref": "pkg:npm/node-int64@0.4.0",
+   "dependsOn": []
   },
   {
    "ref": "pkg:npm/ajv@8.20.0",
@@ -9031,10 +9025,6 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/%40fastify/forwarded@3.1.2",
-   "dependsOn": []
-  },
-  {
    "ref": "pkg:npm/fast-uri@4.2.4",
    "dependsOn": []
   },
@@ -9043,10 +9033,8 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/fastq@1.20.5",
-   "dependsOn": [
-    "pkg:npm/reusify@1.1.0"
-   ]
+   "ref": "pkg:npm/%40fastify/forwarded@3.1.2",
+   "dependsOn": []
   },
   {
    "ref": "pkg:npm/%40fastify/merge-json-schemas@0.2.2",
@@ -9059,14 +9047,20 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/fast-querystring@1.1.2",
+   "ref": "pkg:npm/fastq@1.20.5",
    "dependsOn": [
-    "pkg:npm/fast-decode-uri-component@1.0.1"
+    "pkg:npm/reusify@1.1.0"
    ]
   },
   {
    "ref": "pkg:npm/fast-deep-equal@3.1.3",
    "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/fast-querystring@1.1.2",
+   "dependsOn": [
+    "pkg:npm/fast-decode-uri-component@1.0.1"
+   ]
   },
   {
    "ref": "pkg:npm/safe-regex2@5.1.2",
@@ -9075,19 +9069,11 @@
    ]
   },
   {
-   "ref": "pkg:npm/%40fastify/deepmerge@3.2.4",
-   "dependsOn": []
-  },
-  {
-   "ref": "pkg:npm/set-cookie-parser@4.1.0",
+   "ref": "pkg:npm/%40pinojs/redact@0.4.0",
    "dependsOn": []
   },
   {
    "ref": "pkg:npm/atomic-sleep@1.0.0",
-   "dependsOn": []
-  },
-  {
-   "ref": "pkg:npm/%40pinojs/redact@0.4.0",
    "dependsOn": []
   },
   {
@@ -9099,14 +9085,18 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/quick-format-unescaped@4.0.4",
-   "dependsOn": []
-  },
-  {
    "ref": "pkg:npm/pino-abstract-transport@3.0.0",
    "dependsOn": [
     "pkg:npm/split2@4.2.0"
    ]
+  },
+  {
+   "ref": "pkg:npm/quick-format-unescaped@4.0.4",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/real-require@1.0.0",
+   "dependsOn": []
   },
   {
    "ref": "pkg:npm/safe-stable-stringify@2.5.0",
@@ -9117,11 +9107,15 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/thread-stream@4.2.1",
+   "ref": "pkg:npm/%40fastify/deepmerge@3.2.4",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/real-require@1.0.0",
+   "ref": "pkg:npm/set-cookie-parser@4.1.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/thread-stream@4.2.1",
    "dependsOn": []
   },
   {
@@ -9129,11 +9123,31 @@
    "dependsOn": []
   },
   {
+   "ref": "pkg:npm/%40types/node@22.20.8",
+   "dependsOn": [
+    "pkg:npm/undici-types@6.21.0"
+   ]
+  },
+  {
    "ref": "pkg:npm/minimalistic-assert@1.0.1",
    "dependsOn": []
   },
   {
+   "ref": "pkg:npm/agent-base@9.0.0",
+   "dependsOn": []
+  },
+  {
    "ref": "pkg:npm/safer-buffer@2.1.2",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/debug@4.4.3",
+   "dependsOn": [
+    "pkg:npm/ms@2.1.3"
+   ]
+  },
+  {
+   "ref": "pkg:npm/proxy-agent-negotiate@1.1.0",
    "dependsOn": []
   },
   {
@@ -9148,20 +9162,6 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/agent-base@9.0.0",
-   "dependsOn": []
-  },
-  {
-   "ref": "pkg:npm/debug@4.4.3",
-   "dependsOn": [
-    "pkg:npm/ms@2.1.3"
-   ]
-  },
-  {
-   "ref": "pkg:npm/proxy-agent-negotiate@1.1.0",
-   "dependsOn": []
-  },
-  {
    "ref": "pkg:npm/csstype@3.2.4",
    "dependsOn": []
   },
@@ -9170,15 +9170,15 @@
    "dependsOn": []
   },
   {
+   "ref": "pkg:npm/%40peculiar/asn1-x509-attr@2.11.1",
+   "dependsOn": []
+  },
+  {
    "ref": "pkg:npm/%40peculiar/asn1-pkcs8@2.11.1",
    "dependsOn": []
   },
   {
    "ref": "pkg:npm/%40peculiar/asn1-pfx@2.11.1",
-   "dependsOn": []
-  },
-  {
-   "ref": "pkg:npm/%40peculiar/asn1-x509-attr@2.11.1",
    "dependsOn": []
   },
   {
@@ -9197,19 +9197,19 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/lodash.flatten@4.4.0",
-   "dependsOn": []
-  },
-  {
    "ref": "pkg:npm/lodash.difference@4.5.0",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/lodash.isplainobject@4.0.6",
+   "ref": "pkg:npm/lodash.flatten@4.4.0",
    "dependsOn": []
   },
   {
    "ref": "pkg:npm/lodash.union@4.6.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/lodash.isplainobject@4.0.6",
    "dependsOn": []
   },
   {
@@ -9223,6 +9223,22 @@
    ]
   },
   {
+   "ref": "pkg:npm/end-of-stream@1.4.5",
+   "dependsOn": [
+    "pkg:npm/once@1.4.0"
+   ]
+  },
+  {
+   "ref": "pkg:npm/bl@4.1.0",
+   "dependsOn": [
+    "pkg:npm/buffer@5.7.1"
+   ]
+  },
+  {
+   "ref": "pkg:npm/fs-constants@1.0.0",
+   "dependsOn": []
+  },
+  {
    "ref": "pkg:npm/archiver-utils@3.0.4",
    "dependsOn": []
   },
@@ -9233,31 +9249,15 @@
    ]
   },
   {
-   "ref": "pkg:npm/bl@4.1.0",
-   "dependsOn": [
-    "pkg:npm/buffer@5.7.1"
-   ]
-  },
-  {
-   "ref": "pkg:npm/end-of-stream@1.4.5",
-   "dependsOn": [
-    "pkg:npm/once@1.4.0"
-   ]
-  },
-  {
-   "ref": "pkg:npm/fs-constants@1.0.0",
-   "dependsOn": []
-  },
-  {
    "ref": "pkg:npm/lodash.escaperegexp@4.1.2",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/lodash.isboolean@3.0.3",
+   "ref": "pkg:npm/%40types/node@14.18.63",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/%40types/node@14.18.63",
+   "ref": "pkg:npm/lodash.isboolean@3.0.3",
    "dependsOn": []
   },
   {
@@ -9281,7 +9281,7 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/isarray@1.0.0",
+   "ref": "pkg:npm/lodash.uniq@4.5.0",
    "dependsOn": []
   },
   {
@@ -9289,7 +9289,7 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/lodash.uniq@4.5.0",
+   "ref": "pkg:npm/isarray@1.0.0",
    "dependsOn": []
   },
   {
@@ -9301,15 +9301,11 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/jsonfile@6.2.1",
-   "dependsOn": []
-  },
-  {
    "ref": "pkg:npm/string_decoder@1.1.1",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/universalify@2.0.1",
+   "ref": "pkg:npm/jsonfile@6.2.1",
    "dependsOn": []
   },
   {
@@ -9317,15 +9313,19 @@
    "dependsOn": []
   },
   {
+   "ref": "pkg:npm/universalify@2.0.1",
+   "dependsOn": []
+  },
+  {
    "ref": "pkg:npm/fast-uri@3.1.9",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/undici-types@6.21.0",
+   "ref": "pkg:npm/json-schema-traverse@1.0.0",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/json-schema-traverse@1.0.0",
+   "ref": "pkg:npm/require-from-string@2.0.2",
    "dependsOn": []
   },
   {
@@ -9337,7 +9337,7 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/require-from-string@2.0.2",
+   "ref": "pkg:npm/fast-decode-uri-component@1.0.1",
    "dependsOn": []
   },
   {
@@ -9345,15 +9345,7 @@
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/fast-decode-uri-component@1.0.1",
-   "dependsOn": []
-  },
-  {
-   "ref": "pkg:npm/ecdsa-sig-formatter@1.0.11",
-   "dependsOn": []
-  },
-  {
-   "ref": "pkg:npm/ms@2.1.3",
+   "ref": "pkg:npm/undici-types@6.21.0",
    "dependsOn": []
   },
   {
@@ -9361,7 +9353,15 @@
    "dependsOn": []
   },
   {
+   "ref": "pkg:npm/ms@2.1.3",
+   "dependsOn": []
+  },
+  {
    "ref": "pkg:npm/buffer-equal-constant-time@1.0.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/ecdsa-sig-formatter@1.0.11",
    "dependsOn": []
   },
   {
@@ -9369,12 +9369,6 @@
    "dependsOn": [
     "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.14",
     "pkg:npm/brace-expansion@5.1.6"
-   ]
-  },
-  {
-   "ref": "pkg:npm/crc32-stream@4.0.3",
-   "dependsOn": [
-    "pkg:npm/crc-32@1.2.2"
    ]
   },
   {
@@ -9388,6 +9382,12 @@
    "dependsOn": []
   },
   {
+   "ref": "pkg:npm/once@1.4.0",
+   "dependsOn": [
+    "pkg:npm/wrappy@1.0.2"
+   ]
+  },
+  {
    "ref": "pkg:npm/buffer@5.7.1",
    "dependsOn": [
     "pkg:npm/base64-js@1.5.1",
@@ -9395,17 +9395,17 @@
    ]
   },
   {
-   "ref": "pkg:npm/once@1.4.0",
+   "ref": "pkg:npm/crc32-stream@4.0.3",
    "dependsOn": [
-    "pkg:npm/wrappy@1.0.2"
+    "pkg:npm/crc-32@1.2.2"
    ]
   },
   {
-   "ref": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.14",
+   "ref": "pkg:npm/balanced-match@1.0.2",
    "dependsOn": []
   },
   {
-   "ref": "pkg:npm/crc-32@1.2.2",
+   "ref": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.14",
    "dependsOn": []
   },
   {
@@ -9413,10 +9413,6 @@
    "dependsOn": [
     "pkg:npm/balanced-match@4.0.4"
    ]
-  },
-  {
-   "ref": "pkg:npm/balanced-match@1.0.2",
-   "dependsOn": []
   },
   {
    "ref": "pkg:npm/wrappy@1.0.2",
@@ -9428,6 +9424,10 @@
   },
   {
    "ref": "pkg:npm/ieee754@1.2.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/crc-32@1.2.2",
    "dependsOn": []
   },
   {

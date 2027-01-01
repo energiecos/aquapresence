@@ -14,7 +14,7 @@
 
 **AquaPresence remplace les feuilles d’appel, le planning envoyé par message et le décompte des heures en fin de mois.** L’entraîneur fait l’appel sur son téléphone, même sans réseau. Le bureau voit la semaine, les présences et les heures au même endroit.
 
-Application web en français pour les clubs de natation. Libre, gratuite et hébergée par le club. Version actuelle : **2.40.0**.
+Application web en français pour les clubs de natation. Libre, gratuite et hébergée par le club. Version actuelle : **2.41.0**.
 
 ## Au bord du bassin
 

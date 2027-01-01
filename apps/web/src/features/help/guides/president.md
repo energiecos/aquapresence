@@ -114,7 +114,7 @@ En bas de l’écran, choisir la zone scolaire, puis **Préparer** à côté de 
 
 ### Publier une annonce
 
-Ouvrir **Messages → Annonces**, puis **Nouvelle alerte**. Renseigner le titre, le message, le type, les destinataires et la période d’affichage, puis **Enregistrer**. L’annonce s’affiche à l’ouverture de l’application pour les comptes concernés.
+Ouvrir **Messages → Annonces**, puis **Nouvelle annonce**. Renseigner le titre, le message, le type, les destinataires et la période d’affichage, puis **Enregistrer**. L’annonce s’affiche à l’ouverture de l’application pour les comptes concernés.
 
 Les familles n’ont pas de compte. Les prévenir par les moyens habituels du club.
 

@@ -3,9 +3,7 @@ import { useReplacements } from "./Replacements";
 import {
   dayFr,
   MESSAGES_PER_PAGE,
-  noticeSchema,
   formatDateTimeFr,
-  messageView,
   messagesResponse,
   type ClubMessage,
   type MessageResponse,
@@ -22,19 +20,19 @@ import { Sheet } from "../../components/ui/Sheet";
 import { api } from "../../lib/api";
 import { Async, ErrorNote } from "../admin/ui";
 import { useAuth } from "../auth/AuthContext";
+import { NoticeLines, useNotices } from "../layout/Notices";
 import { PageHeader } from "../layout/PageHeader";
 
-/** One list, the most recent first: a filter instead of four boxes. */
-const filters = {
-  "": "Tout",
-  traiter: "À traiter",
+/** One list, the most recent first. A state and a kind, alone or together: « À traiter » + « Idées ». */
+const states = { traiter: "À traiter", archives: "Archives" };
+const views: Record<MessageView, string> = {
   prive: "Privés",
   idees: "Idées",
   groupes: "Transmissions",
   signalements: "Signalements",
-  archives: "Archives",
 };
-type Filter = keyof typeof filters;
+const keys = <K extends string>(o: Record<K, string>) => Object.keys(o) as K[];
+type Filter = { view?: MessageView; state?: keyof typeof states };
 const actions = {
   idees: "Proposer une idée",
   groupes: "Écrire à un groupe",
@@ -54,13 +52,11 @@ type Team = MessageResponse["groups"][number];
 type Context = { id: string; groupId: string; groupName: string; date: string; startTime: string };
 const sessionText = (s: Context) => s.groupName + " · " + dayFr(s.date) + " à " + s.startTime;
 
-function useMessages(filter: Filter, groupId = "", page = 1, openOnly = filter === "traiter") {
+function useMessages({ view, state }: Filter, groupId = "", page = 1) {
   const { user } = useAuth();
-  const view = messageView.safeParse(filter).data ?? "tout";
-  const params = new URLSearchParams({ view, page: String(page) });
+  const params = new URLSearchParams({ view: view ?? "tout", page: String(page) });
   if (groupId) params.set("groupId", groupId);
-  if (filter === "archives") params.set("archived", "1");
-  if (openOnly) params.set("openOnly", "1");
+  if (state) params.set(state === "archives" ? "archived" : "openOnly", "1");
   return useQuery({
     queryKey: ["communications", user?.id, user?.role, params.toString()],
     queryFn: ({ signal }) =>
@@ -360,33 +356,26 @@ export function usePending() {
 export function CommunicationsPage() {
   const { user } = useAuth();
   const [params] = useSearchParams();
-  const asked = params.get("ouverts") === "1" ? "traiter" : (params.get("vue") ?? "");
+  const asked = params.get("vue");
   // Address of the versions before 2.40, still in notifications.
   if (asked === "remplacements") return <Navigate to="/remplacements" replace />;
-  const filter = asked in filters ? (asked as Filter) : "";
+  const view = keys(views).find((v) => v === asked);
+  const state = keys(states).find((s) => s === params.get("etat"));
   // A browser history change must never carry an open private draft into another audience.
-  return <Mailbox key={user?.id + "-" + filter} filter={filter} />;
+  return <Mailbox key={[user?.id, view, state].join()} view={view} state={state} />;
 }
 
-function Mailbox({ filter }: { filter: Filter }) {
+function Mailbox({ view, state }: Filter) {
   const { user } = useAuth();
   const [, setParams] = useSearchParams();
   const { counts, waiting } = useUnread();
-  const notices = useQuery({
-    queryKey: ["notices", user?.id],
-    queryFn: async ({ signal }) =>
-      noticeSchema
-        .array()
-        .parse((await api<{ notices: unknown[] }>("/api/notices", { signal })).notices),
-    gcTime: 0,
-    retry: false,
-  });
+  const notices = useNotices();
   const [compose, setCompose] = useState<MessageView | "choose">();
   const [sent, setSent] = useState(false);
   const [page, setPage] = useState(1);
   const [group, selectGroup] = useState("");
   const admin = user?.role === "admin";
-  const q = useMessages(filter, filter === "groupes" ? group : "", page);
+  const q = useMessages({ view, state }, view === "groupes" ? group : "", page);
   const teams = q.isSuccess ? q.data.groups : [];
   const unread = q.isSuccess ? q.data.items.filter((m) => m.unread) : [];
   const targets: { to: MessageView; icon: IconName; title: string; hint: string }[] = [
@@ -413,6 +402,24 @@ function Mailbox({ filter }: { filter: Filter }) {
       hint: "Pour le club ou l’application.",
     },
   ];
+  const chip = (label: string, pressed: boolean, next: Filter, unread = 0) => (
+    <button
+      key={label}
+      type="button"
+      className="chip"
+      aria-pressed={pressed}
+      onClick={() =>
+        setParams({ ...(next.view && { vue: next.view }), ...(next.state && { etat: next.state }) })
+      }
+    >
+      {label}
+      {unread > 0 && (
+        <span title="Non lus" aria-label="non lus">
+          ({unread})
+        </span>
+      )}
+    </button>
+  );
   return (
     <div className="max-w-3xl space-y-4">
       <PageHeader>
@@ -426,32 +433,16 @@ function Mailbox({ filter }: { filter: Filter }) {
           <Icon name="edit" /> Écrire
         </Button>
       </PageHeader>
-      <div
-        role="group"
-        aria-label="Messages affichés"
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0"
-      >
-        {(Object.keys(filters) as Filter[]).map((f) => {
-          const view = messageView.safeParse(f).data;
-          return (
-            <button
-              key={f}
-              type="button"
-              className="chip"
-              aria-pressed={f === filter}
-              onClick={() => setParams(f ? { vue: f } : {})}
-            >
-              {filters[f]}
-              {view && !!counts?.[view] && (
-                <span title="Non lus" aria-label="non lus">
-                  ({counts[view]})
-                </span>
-              )}
-            </button>
-          );
-        })}
+      <div role="group" aria-label="Messages affichés" className="flex flex-wrap gap-2">
+        {chip("Tout", !view && !state, {})}
+        {keys(states).map((s) =>
+          chip(states[s], s === state, { view, state: s === state ? undefined : s }),
+        )}
+        {keys(views).map((v) =>
+          chip(views[v], v === view, { view: v === view ? undefined : v, state }, counts?.[v]),
+        )}
       </div>
-      {filter === "groupes" && teams.length > 1 && (
+      {view === "groupes" && teams.length > 1 && (
         <select
           className="chip max-w-full"
           aria-label="Filtrer par groupe"
@@ -474,7 +465,7 @@ function Mailbox({ filter }: { filter: Filter }) {
           Message envoyé.
         </p>
       )}
-      {filter === "" && page === 1 && (!!waiting || !!notices.data?.length) && (
+      {!view && !state && page === 1 && (!!waiting || !!notices.data?.length) && (
         <ul className="list" aria-label="À savoir">
           {!!waiting && (
             <li>
@@ -487,23 +478,15 @@ function Mailbox({ filter }: { filter: Filter }) {
               </Link>
             </li>
           )}
-          {notices.data?.map((n) => (
-            <li key={n.revision} className="flex gap-3 px-4 py-3">
-              <Icon name="bell" className="mt-0.5 size-5 shrink-0 text-warn" />
-              <div className="min-w-0">
-                <strong className="wrap-anywhere">{n.title}</strong>
-                <span className="block text-sm text-muted">Annonce du club</span>
-                <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{n.message}</p>
-              </div>
-            </li>
-          ))}
+          <NoticeLines items={notices.data ?? []} />
         </ul>
       )}
-      {filter === "signalements" && !admin && (
+      {view === "signalements" && !admin && (
         <p className="text-muted">
           Pour signaler un problème, ouvre l’appel concerné, puis le menu « … » en haut de l’écran.
         </p>
       )}
+      <h2 className="sr-only">Liste des messages</h2>
       <Async q={q}>
         {(data) => (
           <>
@@ -580,7 +563,7 @@ function Mailbox({ filter }: { filter: Filter }) {
 
 /** The team's instructions on a roll call, and the messages written from it. */
 export function useSessionMessages(session: Context) {
-  const q = useMessages("groupes", session.groupId, 1, true);
+  const q = useMessages({ view: "groupes", state: "traiter" }, session.groupId);
   const [compose, setCompose] = useState<MessageView>();
   const [sent, setSent] = useState("");
   const items = q.isSuccess ? q.data.items : [];

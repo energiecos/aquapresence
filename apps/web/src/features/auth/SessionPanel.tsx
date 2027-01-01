@@ -142,7 +142,7 @@ export function ConfirmIdentity() {
         open={open}
         onToggle={(e) => setOpen(e.currentTarget.open)}
       >
-        <summary className="cursor-pointer font-semibold">Confirmer mon identité</summary>
+        <summary className="font-semibold">Confirmer mon identité</summary>
         {open && (
           <form onSubmit={confirm} className="mt-3 space-y-3">
             <p className="text-sm">

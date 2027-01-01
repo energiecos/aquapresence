@@ -11,7 +11,7 @@ export function Count({ of, className }: { of?: Waiting; className?: string }) {
       role="status"
       aria-label={`${of.total} ${of.label}`}
       className={cn(
-        "grid h-5 min-w-5 place-items-center rounded-full bg-red-700 px-1 text-[11px] font-bold text-white",
+        "grid h-5 min-w-5 place-items-center rounded-full bg-red-700 px-1 text-xs font-bold text-white",
         className,
       )}
     >

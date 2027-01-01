@@ -46,9 +46,9 @@ export function CalendarPage({ alerts = false }: { alerts?: boolean }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">{alerts ? "Alertes de connexion" : "Fermetures"}</h2>
+        <h2 className="text-lg font-bold">{alerts ? "Annonces du club" : "Fermetures"}</h2>
         <Button onClick={() => edit("new")}>
-          {alerts ? "Nouvelle alerte" : "Nouvelle fermeture"}
+          {alerts ? "Nouvelle annonce" : "Nouvelle fermeture"}
         </Button>
       </div>
       <p className="text-muted">
@@ -69,7 +69,7 @@ export function CalendarPage({ alerts = false }: { alerts?: boolean }) {
         {(data) => {
           const list = data[section];
           return !list.length ? (
-            <Card>{alerts ? "Aucune alerte." : "Aucune fermeture enregistrée."}</Card>
+            <Card>{alerts ? "Aucune annonce." : "Aucune fermeture enregistrée."}</Card>
           ) : (
             list.map((item) => (
               <Card key={item.id} className="space-y-2">
@@ -132,7 +132,7 @@ export function CalendarPage({ alerts = false }: { alerts?: boolean }) {
       )}
       <ConfirmDialog
         open={!!deleting}
-        title={alerts ? "Supprimer l’alerte ?" : "Retirer la fermeture ?"}
+        title={alerts ? "Supprimer l’annonce ?" : "Retirer la fermeture ?"}
         message={deleting ? label(deleting) : ""}
         danger
         confirmLabel="Supprimer"
@@ -281,11 +281,7 @@ function Editor({
     );
   }
   return (
-    <Sheet
-      open
-      title={alerts ? "Alerte de connexion" : "Fermeture de l’établissement"}
-      onClose={close}
-    >
+    <Sheet open title={alerts ? "Annonce du club" : "Fermeture de l’établissement"} onClose={close}>
       <form className="space-y-4" onSubmit={submit}>
         {alerts ? (
           <>

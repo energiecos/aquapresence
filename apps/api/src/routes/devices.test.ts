@@ -85,6 +85,12 @@ it("adresse du service, autorisation, origine et confidentialité", async () => 
   await post(w.app, "/api/devices/remove", { kind: "alerts", id: saved.json().id }, w.coachCookie);
   expect(w.db.select().from(devicePush).all()).toHaveLength(0);
 });
+it("limite par compte : un compte trop actif ne gêne pas les autres sur le même réseau", async () => {
+  const remove = (cookie: string) => send("remove", { kind: "alerts", id: "inconnu" }, cookie);
+  for (let i = 0; i < 30; i++) expect((await remove(w.coachCookie)).statusCode).toBe(200);
+  expect((await remove(w.coachCookie)).statusCode).toBe(429);
+  expect((await remove(w.adminCookie)).statusCode).toBe(200);
+});
 it("silence de nuit, dédoublonnage, reprise et suppression après expiration", async () => {
   w.addSession(-1, { coachId: w.coach.id });
   expect((await send("alerts", { sub, prefs })).statusCode).toBe(200);

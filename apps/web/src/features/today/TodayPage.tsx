@@ -15,7 +15,7 @@ import { Card } from "../../components/ui/Card";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { useContextMenu, type MenuItem } from "../../components/ui/ContextMenu";
 import { Icon } from "../../components/ui/Icon";
-import { getMeta } from "../../db/dexie";
+import { db, getMeta } from "../../db/dexie";
 import {
   canWriteTeam,
   claimSession,
@@ -27,6 +27,8 @@ import {
   type TodaySession,
 } from "../../db/repository";
 import { useSyncState } from "../../db/sync";
+import { cn } from "../../lib/cn";
+import { useMedia } from "../../lib/useMedia";
 import { AssignSheet } from "../admin/AssignSheet";
 import { RemoveSessionsSheet, useRestoreSessions } from "../admin/RemoveSessionsSheet";
 import { useAuth } from "../auth/AuthContext";
@@ -35,6 +37,7 @@ import { PageHeader } from "../layout/PageHeader";
 import { useTrials } from "../trials/useTrials";
 import { BudgetPanel } from "./BudgetPanel";
 import { NewSessionSheet } from "./NewSessionSheet";
+import { NoGroupPanel } from "./NoGroupPanel";
 import { OfficePanel } from "./OfficePanel";
 import { ToDo } from "./ToDo";
 import { Week, dayName } from "./Week";
@@ -42,18 +45,15 @@ import { Week, dayName } from "./Week";
 const link =
   "action inline-flex min-h-12 items-center justify-center rounded-[.65rem] px-4 py-2 font-semibold";
 const messageOf = (e: unknown) => (e instanceof Error ? e.message : "Action impossible.");
-/** « vendredi 1 janvier » : the year says nothing here. */
-const shortDay = (d: string) =>
-  dayName(d)
-    .replace(/ \d{4}$/, "")
-    .replace(/ 1 /, " 1er ");
+/** « vendredi 1er janvier »: the year says nothing here. */
+const shortDay = (d: string) => dayName(d).replace(/ \d{4}$/, "");
 
 type RowProps = { s: TodaySession; onMenu(e: MouseEvent<HTMLElement>): void };
 
 const More = ({ s, onMenu }: RowProps) => (
   <button
     type="button"
-    className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-soft"
+    className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-soft max-sm:-mr-2"
     aria-haspopup="menu"
     aria-label={`Autres actions pour ${s.groupName}`}
     onClick={onMenu}
@@ -120,13 +120,11 @@ function SessionRow({ s, onMenu, children }: RowProps & { children: ReactNode })
         className="line flex-wrap justify-end"
         onContextMenu={onMenu}
       >
-        <time className="w-11 shrink-0 font-bold">{s.startTime}</time>
+        <time className="w-10.5 shrink-0 font-bold">{s.startTime}</time>
         <span className="h-9 w-1 shrink-0 rounded-full" style={{ backgroundColor: s.groupColor }} />
-        {/* On a very small phone, the buttons go below the name instead of cutting it. */}
-        <span className="min-w-32 flex-1">
-          <Link to={`/appel/${s.id}`} className="block font-semibold wrap-anywhere">
-            {s.groupName}
-          </Link>
+        {/* On a very small phone, the button goes below the name instead of cutting it. */}
+        <Link to={`/appel/${s.id}`} className="min-w-33 flex-1">
+          <span className="block font-semibold wrap-anywhere">{s.groupName}</span>
           <span className="block text-sm text-muted">
             <span className={s.coachName ? undefined : "font-semibold text-warn"}>
               {s.coachName ?? "Sans responsable"}
@@ -142,7 +140,7 @@ function SessionRow({ s, onMenu, children }: RowProps & { children: ReactNode })
             )}
             {s.lanes && ` · ${s.lanes}`}
           </span>
-        </span>
+        </Link>
         {children}
         <More s={s} onMenu={onMenu} />
       </div>
@@ -177,6 +175,12 @@ export function TodayPage() {
   const trials = useTrials().data?.trials.filter((t) => t.can.approve).length ?? 0;
   const { waiting } = useUnread();
   const { phase } = useSyncState();
+  const beside = useMedia("(width >= 80rem)"); // what waits goes beside the sessions
+  // Known once the club has been received: this account has no group and no session at all.
+  const noGroup = useLiveQuery(
+    async () =>
+      !!(await getMeta("since")) && !(await db.groups.count()) && !(await db.sessions.count()),
+  );
 
   const [replacing, setReplacing] = useState<TodaySession | null>(null);
   const [creating, setCreating] = useState(false);
@@ -292,19 +296,29 @@ export function TodayPage() {
           Reprendre
         </Button>
       );
+    const due = !office && can(s, "writeAttendance") && s.status !== "done";
     return (
-      <Link to={`/appel/${s.id}`} className={link + " border border-line bg-surface"}>
-        {office
-          ? "Ouvrir"
-          : can(s, "writeAttendance") && s.status !== "done"
-            ? "Faire l'appel"
-            : "Voir l'appel"}
+      <Link
+        to={`/appel/${s.id}`}
+        // The line already opens the call: a very small phone has no room for a second way.
+        className={cn(link, "border border-line bg-surface", !due && "max-[24rem]:hidden")}
+      >
+        {office ? (
+          "Ouvrir"
+        ) : due ? (
+          "Faire l'appel"
+        ) : (
+          <>
+            Voir<span className="max-sm:sr-only">&nbsp;l'appel</span>
+          </>
+        )}
       </Link>
     );
   };
+  const quiet = !office && !!noGroup;
   const day = shortDay(date);
   const Day = day.charAt(0).toUpperCase() + day.slice(1);
-  const sessions = (
+  const now = (error || restore.note || big.length > 0) && (
     <div className="min-w-0 space-y-5">
       {error && (
         <p role="alert" className="font-medium text-danger">
@@ -320,6 +334,10 @@ export function TodayPage() {
           onMenu={onMenu(s)}
         />
       ))}
+    </div>
+  );
+  const sessions = (
+    <div className="min-w-0 space-y-5">
       {!office && !treasurer && (
         <ToDo
           tasks={[
@@ -381,11 +399,13 @@ export function TodayPage() {
         {treasurer && <BudgetPanel />}
         {(!treasurer || teams.length > 0) && (
           <>
-            <Week
-              date={date}
-              current={current}
-              onChange={(d) => setSelected(d === current ? "" : d)}
-            />
+            {!quiet && (
+              <Week
+                date={date}
+                current={current}
+                onChange={(d) => setSelected(d === current ? "" : d)}
+              />
+            )}
             {periods
               ?.filter((p) => p.startDate <= date && p.endDate >= date)
               .map((p) => (
@@ -396,13 +416,22 @@ export function TodayPage() {
                   </p>
                 </Card>
               ))}
-            {office ? (
-              <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
-                {sessions}
+            {quiet ? (
+              <NoGroupPanel />
+            ) : office && beside ? (
+              <div className="grid grid-cols-[minmax(0,1fr)_23rem] items-start gap-6">
+                <div className="space-y-5">
+                  {now}
+                  {sessions}
+                </div>
                 <OfficePanel />
               </div>
             ) : (
-              <div className="max-w-3xl">{sessions}</div>
+              <div className={cn("grid grid-cols-1 gap-5", !office && "max-w-3xl")}>
+                {now}
+                {office && <OfficePanel />}
+                {sessions}
+              </div>
             )}
           </>
         )}

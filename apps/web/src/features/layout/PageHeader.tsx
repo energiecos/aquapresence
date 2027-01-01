@@ -50,7 +50,7 @@ export function PageHeader({
           <span className="mr-2 h-9 w-1 shrink-0 rounded-full" style={{ backgroundColor: color }} />
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-bold">
+          <h1 className="truncate text-xl font-bold max-[24rem]:text-lg">
             {title ?? sectionOf(menu(user), pathname)?.label}
           </h1>
           {subtitle && <p className="truncate text-sm text-muted">{subtitle}</p>}
